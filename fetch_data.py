@@ -21,7 +21,6 @@ def clean_num(val_str):
         return 0.0
 
 def parse_md_from_any_date_str(d_str):
-    """相容 '20261130'、'1151130'、'115/11/30'、'2026-11-30' 等格式，統一轉為 'MM/DD'"""
     s = str(d_str).strip()
     m_sep = re.search(r'(\d{1,2})[/-](\d{1,2})$', s)
     if m_sep:
@@ -31,8 +30,58 @@ def parse_md_from_any_date_str(d_str):
         return f"{int(digits[-4:-2]):02d}/{int(digits[-2:]):02d}"
     return None
 
-def get_us_market():
-    """抓取美股四大指數、科技股、ADR 與宏觀指標，並自動偵測美股是否休市"""
+def get_tx_night_session():
+    """抓取台灣期交所 (TAIFEX) 早上 05:00 收盤的台指期夜盤 (盤後交易時段) 收盤點數與漲跌幅"""
+    for offset in range(0, 6):
+        dt = NOW - datetime.timedelta(days=offset)
+        # 週日(6)與週一(0)清晨沒有前一晚夜盤結算；若週二~週六尚未過 05:15 則往前一天找
+        if dt.weekday() in (6, 0):
+            continue
+        if offset == 0 and (NOW.hour < 5 or (NOW.hour == 5 and NOW.minute < 15)):
+            continue
+
+        query_date = dt.strftime("%Y/%m/%d")
+        try:
+            url = "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
+            payload = {
+                "queryType": "2",
+                "marketCode": "1",  # 1 = 盤後交易時段 (夜盤 15:00 ~ 次日 05:00)
+                "commodity_id": "TX",
+                "queryDate": query_date
+            }
+            res = requests.post(url, data=payload, headers=HEADERS, timeout=12)
+            if res.status_code == 200:
+                soup = BeautifulSoup(res.text, "html.parser")
+                for tr in soup.find_all("tr"):
+                    tds = [td.get_text(strip=True) for td in tr.find_all("td")]
+                    # 尋找近月台指期合約列 (契約為 TX，且到期月份為數字)
+                    if len(tds) >= 8 and tds[0] == "TX" and re.match(r"^\d{6}$", tds[1]):
+                        close_p = clean_num(tds[5])
+                        diff_str = tds[6].replace("▲", "+").replace("▼", "-").strip()
+                        diff_val = clean_num(diff_str)
+                        if close_p > 10000:
+                            prev_p = close_p - diff_val
+                            pct = (diff_val / prev_p) * 100 if prev_p > 0 else 0.0
+                            return {
+                                "symbol": "TXN · 05:00收盤",
+                                "name": "台指期夜盤",
+                                "price": round(close_p, 0),
+                                "change_pct": round(pct, 2),
+                                "diff_pts": round(diff_val, 0)
+                            }
+        except Exception as e:
+            print(f"TAIFEX night session ({query_date}) error: {e}")
+
+    return {
+        "symbol": "TXN · 05:00收盤",
+        "name": "台指期夜盤",
+        "price": 0,
+        "change_pct": 0.0
+    }
+
+def get_us_market(existing_us_market=None):
+    """抓取美股四大指數、台指期夜盤、科技股、ADR 與宏觀指標"""
+    existing_us_market = existing_us_market or {}
     tickers = {
         "indices": {"^DJI": "道瓊指數", "^GSPC": "S&P 500", "^IXIC": "那斯達克", "^SOX": "費城半導體"},
         "mag7": {"AAPL": "Apple", "MSFT": "Microsoft", "NVDA": "NVIDIA", "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta", "TSLA": "Tesla"},
@@ -73,6 +122,16 @@ def get_us_market():
             except Exception as e:
                 print(f"Error fetching {symbol}: {e}")
 
+    # 第 5 格加入早上 05:00 收盤的台指期夜盤（若抓不到則沿用前次有效值）
+    tx_night = get_tx_night_session()
+    if tx_night.get("price", 0) <= 0:
+        old_indices = existing_us_market.get("indices", [])
+        old_tx = next((x for x in old_indices if "台指期" in x.get("name", "")), None)
+        if old_tx:
+            tx_night = old_tx
+    if tx_night.get("price", 0) > 0:
+        result["indices"].append(tx_night)
+
     result["market_status"] = {
         "is_closed": is_us_closed,
         "last_trade_date": latest_us_date_str,
@@ -81,10 +140,6 @@ def get_us_market():
     return result
 
 def get_tpex_margin_from_histock():
-    """
-    第一順位：直接抓取 HiStock 已結算好的全市場「上櫃融資餘額（億元）」現成總表，
-    一次取得近幾日精準官方結算金額並計算較前日增減（億元）
-    """
     otc_table_map = {}
     days_order = []
     candidate_urls = [
@@ -98,11 +153,9 @@ def get_tpex_margin_from_histock():
                 continue
             soup = BeautifulSoup(res.text, "html.parser")
             tables = soup.find_all("table")
-            if idx == 0:
-                target_tables = [t for t in tables if "融資餘額" in t.get_text()]
-            else:
-                target_tables = [t for t in tables if ("上櫃" in t.get_text() or "櫃買" in t.get_text()) and "融資餘額" in t.get_text()]
-
+            target_tables = [t for t in tables if "融資餘額" in t.get_text()] if idx == 0 else [
+                t for t in tables if ("上櫃" in t.get_text() or "櫃買" in t.get_text()) and "融資餘額" in t.get_text()
+            ]
             for tbl in target_tables:
                 for row in tbl.find_all("tr")[1:]:
                     tds = [td.get_text(strip=True) for td in row.find_all(["td", "th"])]
@@ -119,54 +172,37 @@ def get_tpex_margin_from_histock():
                             except ValueError:
                                 pass
                 if len(days_order) >= 2:
-                    # 21:30 前若表格已提前出現當日占位，確保取已結算之最新一筆與前一筆
-                    latest_d = days_order[0]
-                    prev_d = days_order[1]
-                    curr_b = otc_table_map[latest_d]
-                    prev_b = otc_table_map[prev_d]
+                    latest_d, prev_d = days_order[0], days_order[1]
+                    curr_b, prev_b = otc_table_map[latest_d], otc_table_map[prev_d]
                     return latest_d, curr_b, round(curr_b - prev_b, 1)
         except Exception as e:
-            print(f"HiStock 上櫃融資總表 ({u}) 抓取異常: {e}")
+            print(f"HiStock error ({u}): {e}")
     return "", 0.0, 0.0
 
 def get_tpex_margin_post(target_date):
-    """
-    第二順位備援：以 POST 請求向櫃買中心官方新版網頁報表端點查詢指定日期的全市場上櫃融資餘額（億元）
-    """
     d_west = target_date.strftime("%Y/%m/%d")
     req_h = dict(HEADERS)
     req_h["Referer"] = "https://www.tpex.org.tw/zh-tw/mainboard/trading/margin-trading/transactions.html"
     try:
-        url_post = "https://www.tpex.org.tw/www/zh-tw/margin/balance"
-        res = requests.post(url_post, data={"date": d_west, "id": "", "response": "json"}, headers=req_h, timeout=12)
+        res = requests.post("https://www.tpex.org.tw/www/zh-tw/margin/balance", data={"date": d_west, "id": "", "response": "json"}, headers=req_h, timeout=12)
         if res.status_code == 200 and res.text.strip().startswith("{"):
             j = res.json()
             for tbl in j.get("tables", []):
-                rows_to_check = tbl.get("summary", []) + tbl.get("tfoot", []) + tbl.get("data", [])[-3:]
-                for row in rows_to_check:
-                    big_nums = []
-                    for c in row:
-                        c_clean = str(c).replace(",", "").strip()
-                        if c_clean.isdigit() and int(c_clean) > 10000000:
-                            big_nums.append(int(c_clean))
+                for row in tbl.get("summary", []) + tbl.get("tfoot", []) + tbl.get("data", [])[-3:]:
+                    big_nums = [int(str(c).replace(",", "").strip()) for c in row if str(c).replace(",", "").strip().isdigit() and int(str(c).replace(",", "").strip()) > 10000000]
                     if len(big_nums) >= 2:
-                        # 通常為 [前日融資餘額(仟元), 今日融資餘額(仟元)]
-                        prev_b = round(big_nums[0] / 100000.0, 1)
-                        curr_b = round(big_nums[1] / 100000.0, 1)
+                        prev_b, curr_b = round(big_nums[0] / 100000.0, 1), round(big_nums[1] / 100000.0, 1)
                         if 300 <= curr_b <= 2500 and abs(curr_b - prev_b) < 100:
                             return curr_b, round(curr_b - prev_b, 1)
     except Exception as e:
-        print(f"櫃買中心 POST 查詢 [{d_west}] 異常: {e}")
+        print(f"TPEx POST [{d_west}] error: {e}")
     return 0.0, 0.0
 
 def get_tw_margin(existing_margin):
-    """獨立抓取上市(TWSE)與上櫃(TPEx)融資餘額，若當日尚未結算(21:30前)則保留最近有效數據"""
     prev_tpex_bal = existing_margin.get("tpex_balance", 0.0)
     prev_tpex_diff = existing_margin.get("tpex_diff", 0.0)
-    # 清除先前錯誤估算的數值（如 > 1800 億或異常波動）
     if prev_tpex_bal > 1800 or abs(prev_tpex_diff) >= 100:
-        prev_tpex_bal = 0.0
-        prev_tpex_diff = 0.0
+        prev_tpex_bal = prev_tpex_diff = 0.0
 
     margin = {
         "date": existing_margin.get("date", ""),
@@ -177,8 +213,7 @@ def get_tw_margin(existing_margin):
         "tpex_diff": prev_tpex_diff
     }
 
-    # 先取得上櫃融資億元總表
-    hs_date, hs_tpex_bal, hs_tpex_diff = get_tpex_margin_from_histock()
+    _, hs_tpex_bal, hs_tpex_diff = get_tpex_margin_from_histock()
     if hs_tpex_bal > 0:
         margin["tpex_balance"] = hs_tpex_bal
         margin["tpex_diff"] = hs_tpex_diff
@@ -192,17 +227,13 @@ def get_tw_margin(existing_margin):
 
         date_str = dt.strftime("%Y%m%d")
         found_twse = False
-
-        # 1. 上市融資餘額 (TWSE MI_MARGN)
         try:
-            twse_m_url = f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date={date_str}&selectType=MS"
-            res_m = requests.get(twse_m_url, headers=HEADERS, timeout=12).json()
+            res_m = requests.get(f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date={date_str}&selectType=MS", headers=HEADERS, timeout=12).json()
             if res_m.get("stat") == "OK":
                 for tbl in res_m.get("tables", []):
                     for row in tbl.get("data", []):
                         if "融資金額" in str(row[0]):
-                            prev_bal = clean_num(row[4]) / 1e5
-                            curr_bal = clean_num(row[5]) / 1e5
+                            prev_bal, curr_bal = clean_num(row[4]) / 1e5, clean_num(row[5]) / 1e5
                             if curr_bal > 0:
                                 margin["twse_balance"] = round(curr_bal, 1)
                                 margin["twse_diff"] = round(curr_bal - prev_bal, 1)
@@ -211,14 +242,12 @@ def get_tw_margin(existing_margin):
         except Exception as e:
             print(f"TWSE margin {date_str} error: {e}")
 
-        # 2. 若第一順位 HiStock 未抓到上櫃融資，啟動第二順位櫃買中心 POST 查詢補齊
         if found_twse:
             if hs_tpex_bal <= 0:
                 post_bal, post_diff = get_tpex_margin_post(dt)
                 if post_bal > 0:
                     margin["tpex_balance"] = post_bal
                     margin["tpex_diff"] = post_diff
-
             margin["date"] = dt.strftime("%m/%d")
             if NOW.weekday() < 5 and (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 15)) and dt.date() < NOW.date():
                 margin["status_label"] = f"{margin['date']} 數據（當日約 21:30 公布）"
@@ -229,7 +258,6 @@ def get_tw_margin(existing_margin):
     return margin
 
 def get_tw_chips(existing_chips):
-    """抓取上市(TWSE)與上櫃(TPEx)三大法人買賣超，並整合獨立融資餘額"""
     chips = {
         "date": existing_chips.get("date", NOW.strftime("%m/%d")),
         "is_closed": False,
@@ -238,44 +266,34 @@ def get_tw_chips(existing_chips):
         "margin": get_tw_margin(existing_chips.get("margin", {}))
     }
 
-    target_date = None
-    twse_inst_data = None
-
+    target_date, twse_inst_data = None, None
     for offset in range(0, 8):
         dt = NOW - datetime.timedelta(days=offset)
         if dt.weekday() >= 5:
             continue
         if offset == 0 and (NOW.hour < 15 or (NOW.hour == 15 and NOW.minute < 15)):
             continue
-
-        date_str = dt.strftime("%Y%m%d")
         try:
-            url = f"https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&dayDate={date_str}&type=day"
-            res = requests.get(url, headers=HEADERS, timeout=12).json()
+            res = requests.get(f"https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&dayDate={dt.strftime('%Y%m%d')}&type=day", headers=HEADERS, timeout=12).json()
             if res.get("stat") == "OK" and res.get("data"):
-                target_date = dt
-                twse_inst_data = res["data"]
+                target_date, twse_inst_data = dt, res["data"]
                 break
         except Exception as e:
-            print(f"TWSE check {date_str} error: {e}")
+            print(f"TWSE check error: {e}")
 
     if not target_date:
         return chips
 
     chips["date"] = target_date.strftime("%m/%d")
-
-    if NOW.weekday() < 5 and (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 15)):
-        if target_date.date() < NOW.date():
-            chips["is_closed"] = True
-            chips["status_label"] = f"⏸ 台股今日休市（顯示 {chips['date']} 籌碼）"
+    if NOW.weekday() < 5 and (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 15)) and target_date.date() < NOW.date():
+        chips["is_closed"] = True
+        chips["status_label"] = f"⏸ 台股今日休市（顯示 {chips['date']} 籌碼）"
     elif NOW.weekday() < 5:
         chips["status_label"] = f"顯示前日 {chips['date']} 收盤籌碼"
 
-    # 1. 上市三大法人買賣超 (元 -> 億元)
     twse_foreign = twse_trust = twse_dealer = 0.0
     for row in twse_inst_data:
-        name = str(row[0])
-        diff = clean_num(row[3]) / 1e8
+        name, diff = str(row[0]), clean_num(row[3]) / 1e8
         if "自營商(自行買賣)" in name or "自營商(避險)" in name:
             twse_dealer += diff
         elif "投信" in name:
@@ -283,16 +301,12 @@ def get_tw_chips(existing_chips):
         elif "外資及陸資" in name:
             twse_foreign += diff
 
-    # 2. 上櫃三大法人買賣超（櫃買中心新版 JSON 介面）
     tpex_foreign = tpex_trust = tpex_dealer = 0.0
     try:
-        date_slash = target_date.strftime("%Y/%m/%d")
-        tpex_inst_url = f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily§=EW&date={date_slash}&response=json"
-        res_tpex = requests.get(tpex_inst_url, headers=HEADERS, timeout=12).json()
+        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily§=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
         for tbl in res_tpex.get("tables", []):
             for row in tbl.get("data", []):
-                label = str(row[0])
-                diff = clean_num(row[-1]) / 1e8
+                label, diff = str(row[0]), clean_num(row[-1]) / 1e8
                 if "外資及陸資" in label and "合計" in label:
                     tpex_foreign = diff
                 elif "投信" in label:
@@ -311,11 +325,9 @@ def get_tw_chips(existing_chips):
         "dealer": total_dealer,
         "total": round(total_foreign + total_trust + total_dealer, 1)
     }
-
     return chips
 
 def generate_ai_brief(market_data, tw_chips):
-    """呼叫 Gemini AI 生成今日一句話與 3 個盤前觀察重點"""
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         return {"one_liner": "請設定 GEMINI_API_KEY 以啟用自動盤勢分析", "points": []}
@@ -325,12 +337,12 @@ def generate_ai_brief(market_data, tw_chips):
     prompt = f"""
     你是一位專業的台股與美股戰情分析師。請根據以下最新數據產出繁體中文盤前摘要：
     - 美股是否休市：{"是（昨晚美股休市，今日聚焦台股自身資金與內資動向）" if is_us_closed else "否（正常交易）"}
-    - 美股四大指數：{json.dumps(market_data.get('indices', []), ensure_ascii=False)}
+    - 美股四大指數與台指期夜盤：{json.dumps(market_data.get('indices', []), ensure_ascii=False)}
     - 台灣 ADR：{json.dumps(market_data.get('adr', []), ensure_ascii=False)}
     - 台股最新籌碼：{json.dumps(tw_chips, ensure_ascii=False)}
 
     請嚴格回傳純 JSON 格式（不要包含 markdown 標記），包含兩個欄位：
-    1. "one_liner": 不超過 22 字的今日一句話核心定調（若美股休市請明確點出美股休市、聚焦台股內資）。
+    1. "one_liner": 不超過 22 字的今日一句話核心定調（可納入台指期夜盤表現）。
     2. "points": 包含 3 個物件的陣列，每個物件有 "title"（4-7字標題）與 "desc"（35字內對台股開盤、籌碼或族群的具體觀察）。
     """
     try:
@@ -347,7 +359,7 @@ def main():
         with open("data.json", "r", encoding="utf-8") as f:
             existing_data = json.load(f)
 
-    us_market = get_us_market()
+    us_market = get_us_market(existing_data.get("us_market", {}))
     tw_chips = get_tw_chips(existing_data.get("tw_chips", {}))
     ai_brief = generate_ai_brief(us_market, tw_chips)
 
