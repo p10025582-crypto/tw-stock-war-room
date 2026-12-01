@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/01 20:28",
+  "updated_at": "2026/12/01 20:36",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -140,26 +140,26 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 83.81,
-        "change_pct": 1.71
+        "price": 83.88,
+        "change_pct": 1.8
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 20.54,
-        "change_pct": -6.47
+        "price": 20.55,
+        "change_pct": -6.42
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.2,
-        "change_pct": -0.18
+        "price": 104.22,
+        "change_pct": -0.16
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.89,
-        "change_pct": -0.29
+        "price": 32.889,
+        "change_pct": -0.3
       }
     ],
     "market_status": {
@@ -183,8 +183,8 @@
       "status_label": "11/30 數據（當日約 21:30 公布）",
       "twse_balance": 4310.6,
       "twse_diff": 8.9,
-      "tpex_balance": 0.0,
-      "tpex_diff": 0.0
+      "tpex_balance": 2193.2,
+      "tpex_diff": -0.9
     }
   },
   "ai_brief": {
