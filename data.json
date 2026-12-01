@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/02 07:30",
+  "updated_at": "2026/12/02 07:59",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -147,8 +147,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 86.12,
-        "change_pct": 4.51
+        "price": 86.17,
+        "change_pct": 4.58
       },
       {
         "symbol": "^VIX",
