@@ -1,0 +1,44 @@
+name: Auto Update Stock War Room
+
+on:
+  schedule:
+    # 1. 台灣時間 週一至週六 08:00 (UTC 00:00)
+    - cron: '0 0 * * 1-6'
+    # 2. 台灣時間 週一至週五 15:30 (UTC 07:30)
+    - cron: '30 7 * * 1-5'
+    # 3. 台灣時間 週日 20:00 (UTC 12:00)
+    - cron: '0 12 * * 0'
+  workflow_dispatch: # 允許隨時在網頁上手動點擊按鈕測試執行
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install yfinance requests google-genai
+
+      - name: Run data fetch script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python fetch_data.py
+
+      - name: Commit and push updated data.json
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add data.json
+          git commit -m "chore: auto-update market data" || exit 0
+          git push
