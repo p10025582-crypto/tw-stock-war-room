@@ -1,4 +1,6 @@
 import os
+import csv
+import io
 import json
 import datetime
 import requests
@@ -10,7 +12,8 @@ NOW = datetime.datetime.now(TW_TZ)
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "application/json, text/plain, */*"
+    "Accept": "application/json, text/plain, */*",
+    "Referer": "https://www.tpex.org.tw/zh-tw/mainboard/trading/margin-trading/transactions.html"
 }
 
 def clean_num(val_str):
@@ -18,15 +21,6 @@ def clean_num(val_str):
         return float(str(val_str).replace(",", "").strip())
     except:
         return 0.0
-
-def normalize_to_billion(raw_val):
-    """自動辨識數值單位（元 或 仟元）並統一換算為『億元』"""
-    val = abs(raw_val)
-    if val >= 1e10:        # 單位為「元」
-        return raw_val / 1e8
-    elif val >= 1e6:       # 單位為「仟元」
-        return raw_val / 1e5
-    return raw_val
 
 def get_us_market():
     """抓取美股四大指數、科技股、ADR 與宏觀指標，並自動偵測美股是否休市"""
@@ -79,91 +73,59 @@ def get_us_market():
 
 def get_tpex_margin(dt):
     """
-    1. 首選：櫃買中心官方 OpenAPI (tpex_mainboard_margin_balance + tpex_mainboard_daily_close_quotes)
-       依 SecuritiesCompanyCode 對照收盤價，將所有上櫃股票 MarginPurchaseBalance 加總並反推前日餘額
-    2. 備援：FinMind 開放資料 API
+    精準讀取櫃買中心官方『融資金額(仟元)』總計列：
+    1. 第一軌：櫃買中心新版 JSON API (tables[0].summary 中包含 '融資金額' 的那一列)
+    2. 第二軌：櫃買中心官方 CSV 下載檔 (margin_bal_download.php)
     """
-    # 第一軌：櫃買中心官方 OpenAPI（個股明細加總 × 收盤價）
+    date_slash = dt.strftime("%Y/%m/%d")
+    roc_date = f"{dt.year - 1911}/{dt.strftime('%m/%d')}"
+
+    # 第一軌：櫃買中心新版 JSON API
     try:
-        margin_url = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
-        quote_url = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
+        url = f"https://www.tpex.org.tw/www/zh-tw/margin/balance?date={date_slash}&response=json"
+        res = requests.get(url, headers=HEADERS, timeout=15).json()
+        for tbl in res.get("tables", []):
+            summary_rows = tbl.get("summary", [])
+            print(f"[TPEx JSON Summary {date_slash}]:", summary_rows)
+            for row in summary_rows:
+                row_str = "".join(str(x) for x in row)
+                # 明確鎖定「融資金額(仟元)」那一列，避開「融券張數」列
+                if "融資金額" in row_str and len(row) >= 6:
+                    # 欄位順序：[融資金額(仟元), 資買, 資賣, 資現償, 前日餘額, 今日餘額, ...]
+                    prev_b = clean_num(row[4]) / 1e5
+                    curr_b = clean_num(row[5]) / 1e5
+                    diff_b = curr_b - prev_b
+                    if curr_b > 0:
+                        return round(curr_b, 1), round(diff_b, 1)
+    except Exception as e:
+        print(f"TPEx JSON API error ({date_slash}): {e}")
 
-        m_res = requests.get(margin_url, headers=HEADERS, timeout=15).json()
-        q_res = requests.get(quote_url, headers=HEADERS, timeout=15).json()
-
-        if isinstance(m_res, list) and len(m_res) > 0 and isinstance(q_res, list) and len(q_res) > 0:
-            # 建立 {股票代號: 收盤價} 對照表
-            price_map = {}
-            for q in q_res:
-                code = str(q.get("SecuritiesCompanyCode", "")).strip()
-                close_val = clean_num(q.get("Close", 0))
-                if code and close_val > 0:
-                    price_map[code] = close_val
-
-            total_curr_ntd = 0.0
-            total_prev_ntd = 0.0
-
-            for item in m_res:
-                code = str(item.get("SecuritiesCompanyCode", "")).strip()
-                close_p = price_map.get(code, 0.0)
-                if close_p <= 0:
-                    continue
-
-                # 讀取官方 OpenAPI 精確欄位（單位：張）
-                curr_lots = clean_num(item.get("MarginPurchaseBalance", 0))
-                buy_lots = clean_num(item.get("MarginPurchase", 0))
-                sell_lots = clean_num(item.get("MarginSales", 0))
-                cash_red_lots = clean_num(item.get("CashRedemption", 0))
-
-                # 反推前日融資餘額張數 = 今日餘額 - 融資買進 + 融資賣出 + 現金償還
-                prev_lots = max(0.0, curr_lots - buy_lots + sell_lots + cash_red_lots)
-
-                total_curr_ntd += curr_lots * 1000.0 * close_p
-                total_prev_ntd += prev_lots * 1000.0 * close_p
-
-            if total_curr_ntd > 0:
-                curr_b = total_curr_ntd / 1e8
-                prev_b = total_prev_ntd / 1e8
+    # 第二軌：櫃買中心官方 CSV 下載（備援）
+    try:
+        csv_url = f"https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_download.php?l=zh-tw&d={roc_date}&s=0,asc,0"
+        res_csv = requests.get(csv_url, headers=HEADERS, timeout=15)
+        res_csv.encoding = "utf-8-sig"
+        reader = csv.reader(io.StringIO(res_csv.text))
+        for row in reader:
+            row_str = "".join(str(x) for x in row)
+            if "融資金額" in row_str and len(row) >= 6:
+                print(f"[TPEx CSV Summary {roc_date}]:", row)
+                prev_b = clean_num(row[4]) / 1e5
+                curr_b = clean_num(row[5]) / 1e5
                 diff_b = curr_b - prev_b
-                if 500 <= curr_b <= 3500 and abs(diff_b) < 120:
+                if curr_b > 0:
                     return round(curr_b, 1), round(diff_b, 1)
     except Exception as e:
-        print(f"TPEx OpenAPI margin error: {e}")
-
-    # 第二軌：FinMind 開放資料 API 備援
-    try:
-        start_dt = (dt - datetime.timedelta(days=10)).strftime("%Y-%m-%d")
-        end_dt = dt.strftime("%Y-%m-%d")
-        fm_url = "https://api.finmindtrade.com/api/v4/data"
-        params = {
-            "dataset": "TaiwanStockTotalMarginPurchaseShortSale",
-            "start_date": start_dt,
-            "end_date": end_dt
-        }
-        fm_res = requests.get(fm_url, params=params, headers=HEADERS, timeout=15).json()
-        if fm_res.get("status") == 200 and fm_res.get("data"):
-            tpex_rows = [
-                r for r in fm_res["data"]
-                if str(r.get("name", "")) == "MarginPurchaseMoney"
-                and str(r.get("market", "")).upper() in ["TPEX", "OTC"]
-            ]
-            if tpex_rows:
-                latest = tpex_rows[-1]
-                curr_b = normalize_to_billion(clean_num(latest.get("TodayBalance", 0)))
-                prev_b = normalize_to_billion(clean_num(latest.get("YesBalance", 0)))
-                diff_b = curr_b - prev_b
-                if 500 <= curr_b <= 3500 and abs(diff_b) < 120:
-                    return round(curr_b, 1), round(diff_b, 1)
-    except Exception as e:
-        print(f"FinMind TPEx margin error: {e}")
+        print(f"TPEx CSV API error ({roc_date}): {e}")
 
     return 0.0, 0.0
 
 def get_tw_margin(existing_margin):
     """獨立抓取上市(TWSE)與上櫃(TPEx)融資餘額，若當日尚未結算(21:30前)則保留最近有效數據"""
-    prev_tpex_diff = existing_margin.get("tpex_diff", 0.0)
     prev_tpex_bal = existing_margin.get("tpex_balance", 0.0)
-    if abs(prev_tpex_diff) >= 120:
+    prev_tpex_diff = existing_margin.get("tpex_diff", 0.0)
+    # 清除先前錯誤估算的數值（如 > 1800 億或異常波動）
+    if prev_tpex_bal > 1800 or abs(prev_tpex_diff) >= 100:
         prev_tpex_bal = 0.0
         prev_tpex_diff = 0.0
 
@@ -204,7 +166,7 @@ def get_tw_margin(existing_margin):
         except Exception as e:
             print(f"TWSE margin {date_str} error: {e}")
 
-        # 2. 上櫃融資餘額（櫃買中心官方 OpenAPI 個股加總 ＋ FinMind 備援）
+        # 2. 上櫃融資餘額（櫃買中心官方融資金額總計列）
         if found_twse:
             tpex_bal, tpex_diff = get_tpex_margin(dt)
             if tpex_bal > 0:
