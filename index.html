@@ -9,7 +9,7 @@
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap');
     body {
       font-family: 'Noto Sans TC', sans-serif;
-      background-color: #060911; /* 第 1 層：極深午夜黑底色 */
+      background-color: #05070c; /* 方案 2：高對比純黑底色 */
       color: #f1f5f9;
       font-size: 16px;
     }
@@ -22,57 +22,56 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    /* 第 2 層：深海藍灰主卡片 + 頂部高光邊線 + 立體陰影 */
+    /* 方案 2 主卡片：深炭灰底 + 銳利冷灰線框 (#3b4b68) */
     .card-bg {
-      background-color: #131c2e;
-      border: 1px solid #26344d;
-      border-top-color: #384b6e;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.55), 0 4px 10px -2px rgba(0, 0, 0, 0.4);
+      background-color: #111622;
+      border: 1.5px solid #3b4b68;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
     }
-    /* 第 3 層：亮一階鋼藍內部子卡片 */
+    /* 方案 2 內部子卡片：中灰藍底 + 清晰線框 */
     .sub-card-bg {
-      background-color: #1c273d;
-      border: 1px solid #2e3f5e;
-      border-top-color: #3f557d;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      background-color: #192234;
+      border: 1px solid #475a7d;
     }
+    /* 方案 2 卡片標題列：微漸層底條 + 底部銳利分隔線 */
     .card-header-bar {
-      background: linear-gradient(90deg, rgba(30, 44, 70, 0.85) 0%, rgba(19, 28, 46, 0) 100%);
-      border-bottom: 1px solid #26344d;
+      background: linear-gradient(90deg, #1d283d 0%, #131926 100%);
+      border-bottom: 1.5px solid #3b4b68;
     }
     .tab-active {
       background-color: #f59e0b;
-      color: #060911;
+      color: #05070c;
       font-weight: 800;
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+      border: 1.5px solid #fbbf24;
     }
     .tab-inactive {
-      background-color: #162033;
+      background-color: #111622;
       color: #cbd5e1;
-      border: 1px solid #26344d;
+      border: 1.5px solid #3b4b68;
     }
     .tab-inactive:hover {
-      background-color: #21304d;
+      background-color: #1c2538;
       color: #ffffff;
+      border-color: #566d96;
     }
   </style>
 </head>
 <body class="min-h-screen pb-14">
 
   <!-- 頂部戰情總覽列 -->
-  <header class="border-b border-slate-800/90 bg-[#0b101d]/95 backdrop-blur-md sticky top-0 z-30 shadow-2xl">
+  <header class="border-b-2 border-[#3b4b68] bg-[#0a0e17] sticky top-0 z-30 shadow-2xl">
     <div class="max-w-7xl mx-auto px-4 py-4">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
         
         <!-- 左側標題與更新狀態 -->
         <div class="flex items-start sm:items-center gap-3">
-          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-2xl shrink-0 shadow-lg shadow-amber-500/20">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-2xl shrink-0 border border-amber-300">
             戰
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xs sm:text-sm font-bold tracking-wider uppercase text-amber-400">TAIWAN & US MARKET BRIEF</span>
-              <span id="update-badge" class="text-xs sm:text-sm px-2.5 py-0.5 rounded-md bg-[#162033] text-slate-200 border border-[#2c3d5c] font-mono-num">
+              <span id="update-badge" class="text-xs sm:text-sm px-2.5 py-0.5 rounded bg-[#192234] text-slate-100 border border-[#475a7d] font-mono-num">
                 資料載入中...
               </span>
             </div>
@@ -83,7 +82,7 @@
         </div>
 
         <!-- 右側今日一句話總結 -->
-        <div class="bg-[#131c2e] border border-amber-500/50 border-t-amber-400/70 rounded-xl px-4 py-3 lg:max-w-md shadow-lg">
+        <div class="bg-[#111622] border-2 border-amber-500/70 rounded-xl px-4 py-3 lg:max-w-md">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="text-xs sm:text-sm font-bold text-amber-400 tracking-wider">⚡ AI 盤勢一句話定調</span>
             <span class="text-xs text-slate-400">紅漲綠跌 · 台灣時間</span>
@@ -112,11 +111,11 @@
   <main class="max-w-7xl mx-auto px-4 pt-6">
 
     <!-- ==================== 分頁 1：每日盤前早報 ==================== -->
-    <section id="tab-brief" class="space-y-7">
+    <section id="tab-brief" class="space-y-6">
 
       <!-- 置頂：未來 48 小時即將發生提醒卡 -->
-      <div class="bg-gradient-to-br from-[#1b2438] via-[#131c2e] to-[#111827] border border-amber-500/40 border-t-amber-400/60 rounded-2xl p-4 sm:p-5 shadow-xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-2.5 border-b border-slate-700/70">
+      <div class="bg-[#111622] border-2 border-amber-500/60 rounded-2xl overflow-hidden shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 sm:px-5 py-3 bg-gradient-to-r from-amber-500/20 to-[#111622] border-b border-amber-500/40">
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-xs sm:text-sm">即將發生</span>
             <h2 class="text-[17px] sm:text-lg font-bold text-amber-300">未來 48 小時重要事件倒數</h2>
@@ -125,20 +124,20 @@
             查看完整雙週行事曆 →
           </button>
         </div>
-        <div id="upcoming-events" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        <div id="upcoming-events" class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-4"></div>
       </div>
 
       <!-- 美股四大指數 -->
-      <div class="card-bg rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center justify-between flex-wrap gap-2 mb-4 pb-3 card-header-bar -mx-4 sm:-mx-5 px-4 sm:px-5 -mt-1 rounded-t-2xl">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs sm:text-sm font-bold">戰況</span>
+      <div class="card-bg rounded-2xl overflow-hidden">
+        <div class="flex items-center justify-between flex-wrap gap-2 px-4 sm:px-5 py-3.5 card-header-bar">
+          <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-5 rounded-full bg-amber-400"></span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/50 text-xs sm:text-sm font-bold">戰況</span>
             <h2 class="text-lg sm:text-xl font-black text-white">美股四大指數收盤</h2>
           </div>
-          <!-- 美股休市提示徽章 -->
-          <span id="us-closed-badge" class="hidden px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-300 text-xs sm:text-sm font-bold"></span>
+          <span id="us-closed-badge" class="hidden px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 text-xs sm:text-sm font-bold"></span>
         </div>
-        <div id="us-indices" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        <div id="us-indices" class="p-4 sm:p-5 grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
       <!-- 中間雙欄：左欄美股科技與ADR / 右欄台股籌碼與宏觀風向 -->
@@ -148,39 +147,42 @@
         <div class="lg:col-span-7 space-y-6">
           
           <!-- 科技七巨頭 -->
-          <div class="card-bg rounded-2xl p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-4 pb-3 card-header-bar -mx-4 sm:-mx-5 px-4 sm:px-5 -mt-1 rounded-t-2xl">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/40 text-xs sm:text-sm font-bold">主力</span>
+          <div class="card-bg rounded-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 card-header-bar">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-5 rounded-full bg-blue-400"></span>
+                <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/50 text-xs sm:text-sm font-bold">主力</span>
                 <h3 class="text-[17px] sm:text-lg font-bold text-white">美股科技七巨頭</h3>
               </div>
               <span class="text-xs sm:text-sm text-slate-300">隔夜漲跌幅</span>
             </div>
-            <div id="us-mag7" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
+            <div id="us-mag7" class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
           </div>
 
           <!-- AI 與半導體指標 -->
-          <div class="card-bg rounded-2xl p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-4 pb-3 card-header-bar -mx-4 sm:-mx-5 px-4 sm:px-5 -mt-1 rounded-t-2xl">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-400/40 text-xs sm:text-sm font-bold">焦點</span>
+          <div class="card-bg rounded-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 card-header-bar">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-5 rounded-full bg-purple-400"></span>
+                <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-400/50 text-xs sm:text-sm font-bold">焦點</span>
                 <h3 class="text-[17px] sm:text-lg font-bold text-white">AI 晶片與半導體關鍵股</h3>
               </div>
               <span class="text-xs sm:text-sm text-slate-300">牽動電子權值</span>
             </div>
-            <div id="us-semi" class="grid grid-cols-2 sm:grid-cols-5 gap-3.5"></div>
+            <div id="us-semi" class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-5 gap-3.5"></div>
           </div>
 
           <!-- 台灣 ADR 連動 -->
-          <div class="card-bg rounded-2xl p-4 sm:p-5">
-            <div class="flex items-center justify-between mb-4 pb-3 card-header-bar -mx-4 sm:-mx-5 px-4 sm:px-5 -mt-1 rounded-t-2xl">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/40 text-xs sm:text-sm font-bold">連動</span>
+          <div class="card-bg rounded-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 card-header-bar">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-5 rounded-full bg-rose-400"></span>
+                <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-400/50 text-xs sm:text-sm font-bold">連動</span>
                 <h3 class="text-[17px] sm:text-lg font-bold text-white">台灣 ADR 表現</h3>
               </div>
               <span class="text-xs sm:text-sm text-slate-300">開盤風向球</span>
             </div>
-            <div id="us-adr" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
+            <div id="us-adr" class="p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
           </div>
 
         </div>
@@ -188,53 +190,58 @@
         <!-- 右欄 (5欄)：台股籌碼(三大法人+上市櫃融資) 與 宏觀指標 -->
         <div class="lg:col-span-5 space-y-6">
 
-          <!-- 三大法人買賣超 (含抬頭與合計) -->
-          <div class="card-bg rounded-2xl p-4 sm:p-5">
-            <div class="flex items-start sm:items-center justify-between flex-wrap gap-2 pb-3 mb-4 card-header-bar -mx-4 sm:-mx-5 px-4 sm:px-5 -mt-1 rounded-t-2xl">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 text-xs sm:text-sm font-bold">籌碼</span>
+          <!-- 三大法人買賣超 -->
+          <div class="card-bg rounded-2xl overflow-hidden">
+            <div class="flex items-start sm:items-center justify-between flex-wrap gap-2 px-4 sm:px-5 py-3.5 card-header-bar">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-5 rounded-full bg-amber-400"></span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/50 text-xs sm:text-sm font-bold">籌碼</span>
                 <h3 class="text-[17px] sm:text-lg font-bold text-white">三大法人買賣超（上市＋上櫃）</h3>
               </div>
               <span id="chips-date" class="text-xs sm:text-sm text-slate-200 font-mono-num">單位：億元</span>
             </div>
-            <!-- 台股休市/交易日提示徽章 -->
-            <div id="tw-status-banner" class="hidden mb-3.5 px-3 py-2 rounded-lg bg-[#1c273d] border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-bold"></div>
-            <div id="institutional-box" class="space-y-3"></div>
+            <div class="p-4 sm:p-5">
+              <div id="tw-status-banner" class="hidden mb-3.5 px-3 py-2 rounded-lg bg-[#192234] border border-amber-400/60 text-amber-300 text-xs sm:text-sm font-bold"></div>
+              <div id="institutional-box" class="space-y-3"></div>
+            </div>
           </div>
 
-          <!-- 融資餘額 (上市 + 上櫃並列，含獨立資料日期標籤) -->
-          <div class="card-bg rounded-2xl p-4 sm:p-5">
-            <div class="flex items-center justify-between flex-wrap gap-1.5 pb-3 mb-4 card-header-bar -mx-4 sm:-mx-5 px-4 sm:px-5 -mt-1 rounded-t-2xl">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs sm:text-sm font-bold">槓桿</span>
+          <!-- 融資餘額 -->
+          <div class="card-bg rounded-2xl overflow-hidden">
+            <div class="flex items-center justify-between flex-wrap gap-1.5 px-4 sm:px-5 py-3.5 card-header-bar">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-5 rounded-full bg-emerald-400"></span>
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-xs sm:text-sm font-bold">槓桿</span>
                 <h3 class="text-[17px] sm:text-lg font-bold text-white">上市 / 上櫃融資餘額變化</h3>
               </div>
               <span id="margin-date" class="text-xs sm:text-sm text-amber-300 font-mono-num font-medium"></span>
             </div>
-            <div id="margin-box" class="grid grid-cols-2 gap-3.5"></div>
+            <div id="margin-box" class="p-4 sm:p-5 grid grid-cols-2 gap-3.5"></div>
           </div>
 
           <!-- 宏觀風向與匯率 -->
-          <div class="card-bg rounded-2xl p-4 sm:p-5">
-            <div class="flex items-center justify-between pb-3 mb-3 card-header-bar -mx-4 sm:-mx-5 px-4 sm:px-5 -mt-1 rounded-t-2xl">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 text-xs sm:text-sm font-bold">風向</span>
+          <div class="card-bg rounded-2xl overflow-hidden">
+            <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 card-header-bar">
+              <div class="flex items-center gap-2.5">
+                <span class="w-1.5 h-5 rounded-full bg-cyan-400"></span>
+                <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 text-xs sm:text-sm font-bold">風向</span>
                 <h3 class="text-[17px] sm:text-lg font-bold text-white">美債 · 原油 · VIX · 台幣匯率</h3>
               </div>
             </div>
-            <div id="macro-box" class="divide-y divide-slate-700/70"></div>
+            <div id="macro-box" class="px-4 sm:px-5 py-2 divide-y divide-[#2e3c56]"></div>
           </div>
 
         </div>
       </div>
 
       <!-- 底部：AI 觀點與看盤邏輯 -->
-      <div class="card-bg rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center gap-2 pb-3 mb-4 card-header-bar -mx-4 sm:-mx-5 px-4 sm:px-5 -mt-1 rounded-t-2xl">
+      <div class="card-bg rounded-2xl overflow-hidden">
+        <div class="flex items-center gap-2.5 px-4 sm:px-5 py-3.5 card-header-bar">
+          <span class="w-1.5 h-5 rounded-full bg-amber-400"></span>
           <span class="px-2.5 py-0.5 rounded bg-amber-500 text-slate-950 text-xs sm:text-sm font-black">觀點</span>
           <h3 class="text-lg sm:text-xl font-black text-white">今日看盤邏輯與觀察重點</h3>
         </div>
-        <div id="ai-points" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        <div id="ai-points" class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-4"></div>
       </div>
 
     </section>
@@ -247,9 +254,9 @@
           <p class="text-sm text-slate-300 mt-1">所有時間皆已自動換算為「台灣時間 (24小時制)」，每週日 20:00 自動推進一週。</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button onclick="filterCalendar('all', this)" class="cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 shadow">全部顯示</button>
-          <button onclick="filterCalendar('hot', this)" class="cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-[#1c273d] border border-[#2e3f5e] text-slate-200 hover:bg-[#263552]">🔥 只看決戰日</button>
-          <button onclick="filterCalendar('tw', this)" class="cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-[#1c273d] border border-[#2e3f5e] text-slate-200 hover:bg-[#263552]">🇹🇼 台股結算/制度</button>
+          <button onclick="filterCalendar('all', this)" class="cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 border border-amber-300">全部顯示</button>
+          <button onclick="filterCalendar('hot', this)" class="cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-[#192234] border border-[#475a7d] text-slate-200 hover:bg-[#24314a]">🔥 只看決戰日</button>
+          <button onclick="filterCalendar('tw', this)" class="cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-[#192234] border border-[#475a7d] text-slate-200 hover:bg-[#24314a]">🇹🇼 台股結算/制度</button>
         </div>
       </div>
 
@@ -420,9 +427,9 @@
 
     function formatPctColor(val) {
       const num = Number(val) || 0;
-      if (num > 0) return { text: `+${num.toFixed(2)}%`, cls: "text-rose-300 bg-rose-500/20 border-rose-400/40" };
-      if (num < 0) return { text: `${num.toFixed(2)}%`, cls: "text-emerald-300 bg-emerald-500/20 border-emerald-400/40" };
-      return { text: `0.00%`, cls: "text-slate-200 bg-slate-700/60 border-slate-600" };
+      if (num > 0) return { text: `+${num.toFixed(2)}%`, cls: "text-rose-300 bg-rose-500/20 border-rose-400/60" };
+      if (num < 0) return { text: `${num.toFixed(2)}%`, cls: "text-emerald-300 bg-emerald-500/20 border-emerald-400/60" };
+      return { text: `0.00%`, cls: "text-slate-200 bg-slate-700/70 border-slate-500" };
     }
 
     function formatAmountColor(val, unit = "億") {
@@ -436,7 +443,6 @@
       document.getElementById("update-badge").textContent = `更新：${data.updated_at || FALLBACK_DATA.updated_at} · ${data.version_label || '自動更新'}`;
       document.getElementById("ai-one-liner").textContent = (data.ai_brief && data.ai_brief.one_liner) ? data.ai_brief.one_liner : FALLBACK_DATA.ai_brief.one_liner;
 
-      // 美股休市標籤顯示
       const usStatus = data.us_market && data.us_market.market_status;
       const usBadge = document.getElementById("us-closed-badge");
       if (usStatus && usStatus.is_closed && usStatus.label) {
@@ -449,10 +455,10 @@
       // 1. 未來 48 小時即將發生
       const upcoming = pickList(data.upcoming_48h, FALLBACK_DATA.upcoming_48h);
       document.getElementById("upcoming-events").innerHTML = upcoming.map(ev => `
-        <div class="sub-card-bg ${ev.hot ? '!border-amber-400/70' : ''} rounded-xl p-4 flex flex-col justify-between">
+        <div class="sub-card-bg ${ev.hot ? '!border-amber-400 !border-2' : ''} rounded-xl p-4 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2 mb-2">
             <span class="font-mono-num text-sm font-bold text-amber-400">${ev.time}</span>
-            <span class="text-xs px-2.5 py-0.5 rounded font-medium ${ev.hot ? 'bg-rose-500/25 text-rose-200 border border-rose-400/50' : 'bg-[#263552] text-slate-200'}">${ev.tag}</span>
+            <span class="text-xs px-2.5 py-0.5 rounded font-medium border ${ev.hot ? 'bg-rose-500/25 text-rose-200 border-rose-400/60' : 'bg-[#24314a] border-[#475a7d] text-slate-200'}">${ev.tag}</span>
           </div>
           <p class="text-[15px] font-medium text-slate-100 leading-relaxed">${ev.title}</p>
         </div>
@@ -500,7 +506,7 @@
       renderMiniGrid(pickList(data.us_market && data.us_market.semi, FALLBACK_DATA.us_market.semi), "us-semi");
       renderMiniGrid(pickList(data.us_market && data.us_market.adr, FALLBACK_DATA.us_market.adr), "us-adr");
 
-      // 4. 三大法人買賣超 (含合計與台股休市提示)
+      // 4. 三大法人買賣超
       const chips = data.tw_chips || FALLBACK_DATA.tw_chips;
       const inst = chips.institutional || FALLBACK_DATA.tw_chips.institutional;
       document.getElementById("chips-date").textContent = `${chips.date || ''} · 億元`;
@@ -522,19 +528,19 @@
       document.getElementById("institutional-box").innerHTML = instRows.map(r => {
         const c = formatAmountColor(r.val);
         return `
-          <div class="flex items-center justify-between text-base px-2 py-1 rounded-lg hover:bg-[#1c273d]/60 transition">
+          <div class="flex items-center justify-between text-base px-2.5 py-1.5 rounded-lg border border-transparent hover:border-[#475a7d] hover:bg-[#192234] transition">
             <span class="text-slate-200 font-medium">${r.label}</span>
             <span class="font-mono-num font-bold text-lg ${c.cls}">${c.text}</span>
           </div>
         `;
       }).join("") + `
-        <div class="sub-card-bg rounded-xl px-3.5 py-3 mt-3 flex items-center justify-between">
+        <div class="sub-card-bg !border-amber-500/60 rounded-xl px-3.5 py-3 mt-3 flex items-center justify-between">
           <span class="text-base font-black text-amber-400">三大法人合計</span>
           <span class="font-mono-num font-black text-xl ${totalC.cls}">${totalC.text}</span>
         </div>
       `;
 
-      // 5. 上市 + 上櫃融資餘額（含獨立資料日期小標籤）
+      // 5. 上市 + 上櫃融資餘額
       const margin = chips.margin || FALLBACK_DATA.tw_chips.margin;
       document.getElementById("margin-date").textContent = margin.status_label || "";
       const twseBal = Number(margin.twse_balance) || 0;
@@ -584,16 +590,18 @@
       // 9. 財報與供應鏈
       const chains = pickList(data.earnings_chain, FALLBACK_DATA.earnings_chain);
       document.getElementById("earnings-list").innerHTML = chains.map((c, idx) => `
-        <div class="card-bg rounded-2xl p-4 sm:p-5 cursor-pointer hover:border-amber-400/60 transition" onclick="toggleChain(${idx})">
-          <div class="flex items-center justify-between flex-wrap gap-2 mb-2.5">
+        <div class="card-bg rounded-2xl overflow-hidden cursor-pointer hover:border-amber-400 transition" onclick="toggleChain(${idx})">
+          <div class="flex items-center justify-between flex-wrap gap-2 px-4 sm:px-5 py-3.5 card-header-bar">
             <h3 class="text-lg font-black text-white">${c.company}</h3>
-            <span class="text-xs sm:text-sm font-mono-num px-2.5 py-0.5 rounded bg-[#1c273d] border border-[#2e3f5e] text-amber-400">${c.time}</span>
+            <span class="text-xs sm:text-sm font-mono-num px-2.5 py-0.5 rounded bg-[#192234] border border-[#475a7d] text-amber-400">${c.time}</span>
           </div>
-          <p class="text-[15px] text-slate-200 leading-relaxed mb-3.5">${c.focus}</p>
-          <div id="chain-detail-${idx}" class="sub-card-bg rounded-xl p-3.5">
-            <div class="text-sm font-bold text-amber-400 mb-2.5">↳ 連動台股族群：${c.chain_title}</div>
-            <div class="flex flex-wrap gap-2">
-              ${c.stocks.map(s => `<span class="px-3 py-1 rounded-lg bg-[#263552] border border-[#384c73] text-slate-100 text-sm font-medium">${s}</span>`).join("")}
+          <div class="p-4 sm:p-5">
+            <p class="text-[15px] text-slate-200 leading-relaxed mb-3.5">${c.focus}</p>
+            <div id="chain-detail-${idx}" class="sub-card-bg rounded-xl p-3.5">
+              <div class="text-sm font-bold text-amber-400 mb-2.5">↳ 連動台股族群：${c.chain_title}</div>
+              <div class="flex flex-wrap gap-2">
+                ${c.stocks.map(s => `<span class="px-3 py-1 rounded-lg bg-[#24314a] border border-[#4d628a] text-slate-100 text-sm font-medium">${s}</span>`).join("")}
+              </div>
             </div>
           </div>
         </div>
@@ -602,9 +610,9 @@
 
     function renderCalendar(weeks, filterType) {
       document.getElementById("calendar-grid").innerHTML = weeks.map(w => `
-        <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-4">
-          <h3 class="text-lg font-black text-amber-400 pb-3 card-header-bar -mx-4 sm:-mx-5 px-4 sm:px-5 -mt-1 rounded-t-2xl">${w.week_title}</h3>
-          <div class="space-y-3.5">
+        <div class="card-bg rounded-2xl overflow-hidden">
+          <h3 class="text-lg font-black text-amber-400 px-4 sm:px-5 py-3.5 card-header-bar">${w.week_title}</h3>
+          <div class="p-4 sm:p-5 space-y-3.5">
             ${w.days.map(d => {
               const filteredItems = d.items.filter(i => {
                 if (filterType === 'hot') return i.type === 'hot' || d.status === 'hot';
@@ -616,7 +624,7 @@
               const isToday = d.status === 'today';
               const isHot = d.status === 'hot';
               return `
-                <div class="sub-card-bg rounded-xl p-3.5 ${isToday ? '!border-amber-400 !bg-amber-500/15' : isHot ? '!border-rose-400/60 !bg-rose-500/10' : ''} ${isPast ? 'opacity-60' : ''}">
+                <div class="sub-card-bg rounded-xl p-3.5 ${isToday ? '!border-amber-400 !border-2 !bg-amber-500/15' : isHot ? '!border-rose-400 !border-2 !bg-rose-500/10' : ''} ${isPast ? 'opacity-60' : ''}">
                   <div class="flex items-center justify-between mb-2.5">
                     <div class="flex items-center gap-2 flex-wrap">
                       <span class="font-mono-num font-black text-base ${isToday ? 'text-amber-400' : 'text-white'}">${d.date}</span>
@@ -645,10 +653,10 @@
 
     function filterCalendar(type, btnEl) {
       document.querySelectorAll('.cal-filter').forEach(btn => {
-        btn.className = "cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-[#1c273d] border border-[#2e3f5e] text-slate-200 hover:bg-[#263552]";
+        btn.className = "cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-[#192234] border border-[#475a7d] text-slate-200 hover:bg-[#24314a]";
       });
       if (btnEl) {
-        btnEl.className = "cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 shadow";
+        btnEl.className = "cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 border border-amber-300";
       }
       renderCalendar(pickList(currentData.calendar_weeks, FALLBACK_DATA.calendar_weeks), type);
     }
