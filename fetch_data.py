@@ -78,8 +78,31 @@ def get_us_market():
     return result
 
 def get_tpex_margin(dt):
-    """精準欄位對齊＋雙軌抓取上櫃(TPEx)全市場融資餘額（單位：億元）"""
-    # 第一軌：FinMind 台灣股市開放資料庫 API（具名欄位 YesBalance / TodayBalance，絕不抓錯位）
+    """精準解析櫃買中心新版 JSON 與官方 OpenAPI 取得上櫃全市場融資餘額（億元）"""
+    # 第一軌：櫃買中心新版官方 JSON 介面 (tables[0].summary 總計列)
+    try:
+        date_slash = dt.strftime("%Y/%m/%d")
+        url = f"https://www.tpex.org.tw/www/zh-tw/margin/balance?date={date_slash}&response=json"
+        res = requests.get(url, headers=HEADERS, timeout=12).json()
+        for tbl in res.get("tables", []):
+            fields = [str(f) for f in tbl.get("fields", [])]
+            # 找出所有「前日餘額」與「今日餘額」的欄位位置（第1組為融資金額，第2組為融券張數）
+            prev_indices = [i for i, f in enumerate(fields) if "前日餘額" in f]
+            curr_indices = [i for i, f in enumerate(fields) if "今日餘額" in f]
+            if prev_indices and curr_indices:
+                p_idx, c_idx = prev_indices[0], curr_indices[0]
+                summary_rows = tbl.get("summary", [])
+                for row in summary_rows:
+                    if len(row) > max(p_idx, c_idx):
+                        prev_b = normalize_to_billion(clean_num(row[p_idx]))
+                        curr_b = normalize_to_billion(clean_num(row[c_idx]))
+                        diff_b = curr_b - prev_b
+                        if 500 <= curr_b <= 3000 and abs(diff_b) < 100:
+                            return round(curr_b, 1), round(diff_b, 1)
+    except Exception as e:
+        print(f"TPEx new API error: {e}")
+
+    # 第二軌：FinMind 開放資料 API 備援
     try:
         start_dt = (dt - datetime.timedelta(days=10)).strftime("%Y-%m-%d")
         end_dt = dt.strftime("%Y-%m-%d")
@@ -101,50 +124,29 @@ def get_tpex_margin(dt):
                 curr_b = normalize_to_billion(clean_num(latest.get("TodayBalance", 0)))
                 prev_b = normalize_to_billion(clean_num(latest.get("YesBalance", 0)))
                 diff_b = curr_b - prev_b
-                if 500 <= curr_b <= 3000 and abs(diff_b) < 150:
+                if 500 <= curr_b <= 3000 and abs(diff_b) < 100:
                     return round(curr_b, 1), round(diff_b, 1)
     except Exception as e:
         print(f"FinMind TPEx margin error: {e}")
-
-    # 第二軌：櫃買中心新版官方 JSON 介面（嚴格比對 fields 欄位標題名稱）
-    try:
-        date_slash = dt.strftime("%Y/%m/%d")
-        url = f"https://www.tpex.org.tw/www/zh-tw/margin/balance?date={date_slash}&response=json"
-        res = requests.get(url, headers=HEADERS, timeout=12).json()
-        for tbl in res.get("tables", []):
-            fields = [str(f) for f in tbl.get("fields", [])]
-            prev_idx = next((i for i, f in enumerate(fields) if "前日餘額" in f and "資" in f), -1)
-            curr_idx = next((i for i, f in enumerate(fields) if "今日餘額" in f and "資" in f), -1)
-            # 若標題未包含「資」，找第一組前日餘額/今日餘額（融資通常在融券左側）
-            if prev_idx == -1:
-                prev_idx = next((i for i, f in enumerate(fields) if "前日餘額" in f), -1)
-            if curr_idx == -1:
-                curr_idx = next((i for i, f in enumerate(fields) if "今日餘額" in f), -1)
-
-            if prev_idx != -1 and curr_idx != -1:
-                all_rows = tbl.get("summary", []) + tbl.get("data", [])
-                for row in all_rows:
-                    row_text = "".join(str(x) for x in row)
-                    if ("融資金額" in row_text or "合計" in row_text) and len(row) > max(prev_idx, curr_idx):
-                        prev_b = normalize_to_billion(clean_num(row[prev_idx]))
-                        curr_b = normalize_to_billion(clean_num(row[curr_idx]))
-                        diff_b = curr_b - prev_b
-                        if 500 <= curr_b <= 3000 and abs(diff_b) < 150:
-                            return round(curr_b, 1), round(diff_b, 1)
-    except Exception as e:
-        print(f"TPEx new API error: {e}")
 
     return 0.0, 0.0
 
 def get_tw_margin(existing_margin):
     """獨立抓取上市(TWSE)與上櫃(TPEx)融資餘額，若當日尚未結算(21:30前)則保留最近有效數據"""
+    prev_tpex_diff = existing_margin.get("tpex_diff", 0.0)
+    prev_tpex_bal = existing_margin.get("tpex_balance", 0.0)
+    # 若上次殘留異常單日波動（如 >= 100 億），自動洗掉重抓
+    if abs(prev_tpex_diff) >= 100:
+        prev_tpex_bal = 0.0
+        prev_tpex_diff = 0.0
+
     margin = {
         "date": existing_margin.get("date", ""),
         "status_label": "",
         "twse_balance": existing_margin.get("twse_balance", 0.0),
         "twse_diff": existing_margin.get("twse_diff", 0.0),
-        "tpex_balance": existing_margin.get("tpex_balance", 0.0),
-        "tpex_diff": existing_margin.get("tpex_diff", 0.0)
+        "tpex_balance": prev_tpex_bal,
+        "tpex_diff": prev_tpex_diff
     }
 
     for offset in range(0, 8):
