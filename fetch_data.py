@@ -78,38 +78,19 @@ def get_us_market():
     return result
 
 def get_tpex_margin(dt):
-    """雙軌抓取上櫃(TPEx)全市場融資餘額（單位：億元）"""
-    # 第一軌：櫃買中心新版官方 JSON 介面
-    try:
-        date_slash = dt.strftime("%Y/%m/%d")
-        url = f"https://www.tpex.org.tw/www/zh-tw/margin/balance?date={date_slash}&response=json"
-        res = requests.get(url, headers=HEADERS, timeout=12).json()
-        for tbl in res.get("tables", []):
-            # 檢查 summary 合計列與 data 明細列
-            all_rows = tbl.get("summary", []) + tbl.get("data", [])
-            for row in all_rows:
-                row_text = "".join(str(x) for x in row)
-                if "融資金額" in row_text or "合計" in row_text:
-                    # 找出落在 500 億 ~ 3000 億之間的「前日餘額」與「今日餘額」
-                    nums = [normalize_to_billion(clean_num(x)) for x in row]
-                    cands = [n for n in nums if 500 <= n <= 3000]
-                    if len(cands) >= 2:
-                        prev_b, curr_b = cands[0], cands[1]
-                        return round(curr_b, 1), round(curr_b - prev_b, 1)
-    except Exception as e:
-        print(f"TPEx new API error: {e}")
-
-    # 第二軌：FinMind 台灣股市開放資料庫 API（穩定 JSON 備援）
+    """精準欄位對齊＋雙軌抓取上櫃(TPEx)全市場融資餘額（單位：億元）"""
+    # 第一軌：FinMind 台灣股市開放資料庫 API（具名欄位 YesBalance / TodayBalance，絕不抓錯位）
     try:
         start_dt = (dt - datetime.timedelta(days=10)).strftime("%Y-%m-%d")
+        end_dt = dt.strftime("%Y-%m-%d")
         fm_url = "https://api.finmindtrade.com/api/v4/data"
         params = {
             "dataset": "TaiwanStockTotalMarginPurchaseShortSale",
-            "start_date": start_dt
+            "start_date": start_dt,
+            "end_date": end_dt
         }
         fm_res = requests.get(fm_url, params=params, headers=HEADERS, timeout=15).json()
         if fm_res.get("status") == 200 and fm_res.get("data"):
-            # 篩選上櫃(TPEx / OTC) 的融資金額 (MarginPurchaseMoney)
             tpex_rows = [
                 r for r in fm_res["data"]
                 if str(r.get("name", "")) == "MarginPurchaseMoney"
@@ -119,10 +100,39 @@ def get_tpex_margin(dt):
                 latest = tpex_rows[-1]
                 curr_b = normalize_to_billion(clean_num(latest.get("TodayBalance", 0)))
                 prev_b = normalize_to_billion(clean_num(latest.get("YesBalance", 0)))
-                if curr_b > 0:
-                    return round(curr_b, 1), round(curr_b - prev_b, 1)
+                diff_b = curr_b - prev_b
+                if 500 <= curr_b <= 3000 and abs(diff_b) < 150:
+                    return round(curr_b, 1), round(diff_b, 1)
     except Exception as e:
         print(f"FinMind TPEx margin error: {e}")
+
+    # 第二軌：櫃買中心新版官方 JSON 介面（嚴格比對 fields 欄位標題名稱）
+    try:
+        date_slash = dt.strftime("%Y/%m/%d")
+        url = f"https://www.tpex.org.tw/www/zh-tw/margin/balance?date={date_slash}&response=json"
+        res = requests.get(url, headers=HEADERS, timeout=12).json()
+        for tbl in res.get("tables", []):
+            fields = [str(f) for f in tbl.get("fields", [])]
+            prev_idx = next((i for i, f in enumerate(fields) if "前日餘額" in f and "資" in f), -1)
+            curr_idx = next((i for i, f in enumerate(fields) if "今日餘額" in f and "資" in f), -1)
+            # 若標題未包含「資」，找第一組前日餘額/今日餘額（融資通常在融券左側）
+            if prev_idx == -1:
+                prev_idx = next((i for i, f in enumerate(fields) if "前日餘額" in f), -1)
+            if curr_idx == -1:
+                curr_idx = next((i for i, f in enumerate(fields) if "今日餘額" in f), -1)
+
+            if prev_idx != -1 and curr_idx != -1:
+                all_rows = tbl.get("summary", []) + tbl.get("data", [])
+                for row in all_rows:
+                    row_text = "".join(str(x) for x in row)
+                    if ("融資金額" in row_text or "合計" in row_text) and len(row) > max(prev_idx, curr_idx):
+                        prev_b = normalize_to_billion(clean_num(row[prev_idx]))
+                        curr_b = normalize_to_billion(clean_num(row[curr_idx]))
+                        diff_b = curr_b - prev_b
+                        if 500 <= curr_b <= 3000 and abs(diff_b) < 150:
+                            return round(curr_b, 1), round(diff_b, 1)
+    except Exception as e:
+        print(f"TPEx new API error: {e}")
 
     return 0.0, 0.0
 
@@ -165,7 +175,7 @@ def get_tw_margin(existing_margin):
         except Exception as e:
             print(f"TWSE margin {date_str} error: {e}")
 
-        # 2. 上櫃融資餘額（雙軌抓取＋非零保護）
+        # 2. 上櫃融資餘額（精準欄位＋非零與合理波動保護）
         if found_twse:
             tpex_bal, tpex_diff = get_tpex_margin(dt)
             if tpex_bal > 0:
@@ -240,7 +250,7 @@ def get_tw_chips(existing_chips):
     tpex_foreign = tpex_trust = tpex_dealer = 0.0
     try:
         date_slash = target_date.strftime("%Y/%m/%d")
-        tpex_inst_url = f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={date_slash}&response=json"
+        tpex_inst_url = f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily§=EW&date={date_slash}&response=json"
         res_tpex = requests.get(tpex_inst_url, headers=HEADERS, timeout=12).json()
         for tbl in res_tpex.get("tables", []):
             for row in tbl.get("data", []):
