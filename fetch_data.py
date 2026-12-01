@@ -78,28 +78,48 @@ def get_us_market():
     return result
 
 def get_tpex_margin(dt):
-    """首選櫃買中心官方 OpenAPI (tpex_mainboard_margin_balance) 計算全上櫃融資餘額（億元）"""
-    # 第一軌：櫃買中心官方 OpenAPI
+    """
+    1. 首選：櫃買中心官方 OpenAPI (tpex_mainboard_margin_balance + tpex_mainboard_daily_close_quotes)
+       依 SecuritiesCompanyCode 對照收盤價，將所有上櫃股票 MarginPurchaseBalance 加總並反推前日餘額
+    2. 備援：FinMind 開放資料 API
+    """
+    # 第一軌：櫃買中心官方 OpenAPI（個股明細加總 × 收盤價）
     try:
-        open_url = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
-        open_res = requests.get(open_url, headers=HEADERS, timeout=15).json()
-        if isinstance(open_res, list) and len(open_res) > 0:
-            total_prev_ntd = 0.0
+        margin_url = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
+        quote_url = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
+
+        m_res = requests.get(margin_url, headers=HEADERS, timeout=15).json()
+        q_res = requests.get(quote_url, headers=HEADERS, timeout=15).json()
+
+        if isinstance(m_res, list) and len(m_res) > 0 and isinstance(q_res, list) and len(q_res) > 0:
+            # 建立 {股票代號: 收盤價} 對照表
+            price_map = {}
+            for q in q_res:
+                code = str(q.get("SecuritiesCompanyCode", "")).strip()
+                close_val = clean_num(q.get("Close", 0))
+                if code and close_val > 0:
+                    price_map[code] = close_val
+
             total_curr_ntd = 0.0
-            for item in open_res:
-                # 相容各種可能的大小寫欄位名稱（股價 / 前日餘額張數 / 今日餘額張數）
-                close_p = clean_num(
-                    item.get("Close") or item.get("ClosingPrice") or item.get("收盤") or 0
-                )
-                prev_lots = clean_num(
-                    item.get("MarginPreviousBalance") or item.get("MarginPurchasePreviousBalance") or item.get("前日餘額") or 0
-                )
-                curr_lots = clean_num(
-                    item.get("MarginTodayBalance") or item.get("MarginPurchaseTodayBalance") or item.get("今日餘額") or 0
-                )
-                if close_p > 0:
-                    total_prev_ntd += prev_lots * 1000 * close_p
-                    total_curr_ntd += curr_lots * 1000 * close_p
+            total_prev_ntd = 0.0
+
+            for item in m_res:
+                code = str(item.get("SecuritiesCompanyCode", "")).strip()
+                close_p = price_map.get(code, 0.0)
+                if close_p <= 0:
+                    continue
+
+                # 讀取官方 OpenAPI 精確欄位（單位：張）
+                curr_lots = clean_num(item.get("MarginPurchaseBalance", 0))
+                buy_lots = clean_num(item.get("MarginPurchase", 0))
+                sell_lots = clean_num(item.get("MarginSales", 0))
+                cash_red_lots = clean_num(item.get("CashRedemption", 0))
+
+                # 反推前日融資餘額張數 = 今日餘額 - 融資買進 + 融資賣出 + 現金償還
+                prev_lots = max(0.0, curr_lots - buy_lots + sell_lots + cash_red_lots)
+
+                total_curr_ntd += curr_lots * 1000.0 * close_p
+                total_prev_ntd += prev_lots * 1000.0 * close_p
 
             if total_curr_ntd > 0:
                 curr_b = total_curr_ntd / 1e8
@@ -184,7 +204,7 @@ def get_tw_margin(existing_margin):
         except Exception as e:
             print(f"TWSE margin {date_str} error: {e}")
 
-        # 2. 上櫃融資餘額（櫃買中心官方 OpenAPI ＋ FinMind 雙軌）
+        # 2. 上櫃融資餘額（櫃買中心官方 OpenAPI 個股加總 ＋ FinMind 備援）
         if found_twse:
             tpex_bal, tpex_diff = get_tpex_margin(dt)
             if tpex_bal > 0:
