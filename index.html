@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台股戰情室 · 盤前速報與雙週財經行事曆</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap');
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .gold-gradient-text {
+      background: linear-gradient(90deg, #fcd34d 0%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card-bg {
+      background-color: #111827;
+      border: 1px solid #1e293b;
+    }
+    .tab-active {
+      background-color: #f59e0b;
+      color: #090d16;
+      font-weight: 700;
+    }
+    .tab-inactive {
+      background-color: #1e293b;
+      color: #94a3b8;
+    }
+    .tab-inactive:hover {
+      background-color: #334155;
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- 頂部戰情總覽列 -->
+  <header class="border-b border-slate-800 bg-[#0d1320] sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        
+        <!-- 左側標題與更新狀態 -->
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-xl shrink-0 shadow-md">
+            戰
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold tracking-wider uppercase text-amber-400">TAIWAN & US MARKET BRIEF</span>
+              <span id="update-badge" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-mono-num">
+                載入最新數據中...
+              </span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white mt-0.5">
+              台股戰情室 <span class="gold-gradient-text">盤前速報 & 雙週行事曆</span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- 右側今日一句話總結 -->
+        <div class="bg-slate-900/90 border border-amber-500/40 rounded-xl px-4 py-2.5 lg:max-w-md">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[11px] font-bold text-amber-400 tracking-wider">⚡ AI 盤勢一句話定調</span>
+            <span class="text-[11px] text-slate-400">紅漲綠跌 · 台灣時間</span>
+          </div>
+          <p id="ai-one-liner" class="text-sm sm:text-base font-bold text-white leading-snug">
+            費半帶頭強彈，科技股重新接掌市場反彈主軸
+          </p>
+        </div>
+      </div>
+
+      <!-- 主分頁切換列 -->
+      <div class="flex items-center gap-2 mt-4 overflow-x-auto pb-1">
+        <button onclick="switchTab('brief')" id="btn-brief" class="tab-active px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
+          📊 每日盤前早報
+        </button>
+        <button onclick="switchTab('calendar')" id="btn-calendar" class="tab-inactive px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
+          📅 雙週財經行事曆 (當週＋下週)
+        </button>
+        <button onclick="switchTab('earnings')" id="btn-earnings" class="tab-inactive px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
+          🔗 指標財報與台股供應鏈
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-5">
+
+    <!-- ==================== 分頁 1：每日盤前早報 ==================== -->
+    <section id="tab-brief" class="space-y-5">
+
+      <!-- 置頂：未來 48 小時即將發生提醒卡 -->
+      <div class="bg-gradient-to-r from-amber-500/15 via-slate-900 to-slate-900 border border-amber-500/40 rounded-2xl p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-xs">即將發生</span>
+            <h2 class="text-sm sm:text-base font-bold text-amber-300">未來 48 小時重要事件倒數（已換算台灣時間）</h2>
+          </div>
+          <button onclick="switchTab('calendar')" class="text-xs text-amber-400 hover:text-amber-300 underline text-left sm:text-right">
+            查看完整雙週行事曆 →
+          </button>
+        </div>
+        <div id="upcoming-events" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <!-- 由 JS 動態填入 -->
+        </div>
+      </div>
+
+      <!-- 美股四大指數 -->
+      <div>
+        <div class="flex items-center gap-2 mb-2.5">
+          <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold">戰況</span>
+          <h2 class="text-base font-bold text-white">美股四大指數收盤</h2>
+        </div>
+        <div id="us-indices" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- 由 JS 動態填入 -->
+        </div>
+      </div>
+
+      <!-- 中間雙欄：左欄美股科技與ADR / 右欄台股籌碼與宏觀風向 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- 左欄 (7欄)：科技七巨頭、AI半導體、台灣ADR -->
+        <div class="lg:col-span-7 space-y-5">
+          
+          <!-- 科技七巨頭 -->
+          <div class="card-bg rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30 text-xs font-bold">主力</span>
+                <h3 class="text-sm font-bold text-white">美股科技七巨頭</h3>
+              </div>
+              <span class="text-xs text-slate-400">隔夜收盤漲跌幅</span>
+            </div>
+            <div id="us-mag7" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          </div>
+
+          <!-- AI 與半導體指標 -->
+          <div class="card-bg rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-400 border border-purple-500/30 text-xs font-bold">焦點</span>
+                <h3 class="text-sm font-bold text-white">AI 晶片與半導體關鍵股</h3>
+              </div>
+              <span class="text-xs text-slate-400">牽動台股電子權值</span>
+            </div>
+            <div id="us-semi" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+          </div>
+
+          <!-- 台灣 ADR 連動 -->
+          <div class="card-bg rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold">連動</span>
+                <h3 class="text-sm font-bold text-white">台灣 ADR 表現</h3>
+              </div>
+              <span class="text-xs text-slate-400">台股開盤風向球</span>
+            </div>
+            <div id="us-adr" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+          </div>
+
+        </div>
+
+        <!-- 右欄 (5欄)：台股籌碼(三大法人+上市櫃融資) 與 宏觀指標 -->
+        <div class="lg:col-span-5 space-y-5">
+
+          <!-- 三大法人買賣超 (含抬頭與合計) -->
+          <div class="card-bg rounded-2xl p-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold">籌碼</span>
+                <h3 class="text-sm font-bold text-white">三大法人買賣超（上市＋上櫃合計）</h3>
+              </div>
+              <span id="chips-date" class="text-xs text-slate-400 font-mono-num">單位：億元</span>
+            </div>
+            <div id="institutional-box" class="space-y-2.5">
+              <!-- 由 JS 動態填入 -->
+            </div>
+          </div>
+
+          <!-- 融資餘額 (上市 + 上櫃並列) -->
+          <div class="card-bg rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold">槓桿</span>
+                <h3 class="text-sm font-bold text-white">上市 / 上櫃融資餘額變化</h3>
+              </div>
+              <span class="text-xs text-slate-400">散戶追價熱度</span>
+            </div>
+            <div id="margin-box" class="grid grid-cols-2 gap-3">
+              <!-- 由 JS 動態填入 -->
+            </div>
+          </div>
+
+          <!-- 宏觀風向與匯率 -->
+          <div class="card-bg rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-bold">風向</span>
+                <h3 class="text-sm font-bold text-white">美債 · 原油 · VIX · 台幣匯率</h3>
+              </div>
+            </div>
+            <div id="macro-box" class="divide-y divide-slate-800/80">
+              <!-- 由 JS 動態填入 -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 底部：AI 觀點與看盤邏輯 -->
+      <div class="card-bg rounded-2xl p-4">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-xs font-black">觀點</span>
+          <h3 class="text-base font-bold text-white">今日看盤邏輯與觀察重點</h3>
+        </div>
+        <div id="ai-points" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- 由 JS 動態填入 -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== 分頁 2：雙週財經行事曆 ==================== -->
+    <section id="tab-calendar" class="hidden space-y-4">
+      <div class="card-bg rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">雙週財經重要行事曆（當週 W1 ＋ 下週 W2）</h2>
+          <p class="text-xs text-slate-400 mt-0.5">所有美股財報與總經數據皆已自動換算為「台灣時間 (24小時制)」，每週日 20:00 自動滾動推進一週。</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="filterCalendar('all')" class="cal-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">全部顯示</button>
+          <button onclick="filterCalendar('hot')" class="cal-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">🔥 只看決戰日</button>
+          <button onclick="filterCalendar('tw')" class="cal-filter px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">🇹🇼 台股制度/結算</button>
+        </div>
+      </div>
+
+      <div id="calendar-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- 由 JS 動態填入當週與下週 -->
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：財報與台股供應鏈對照 ==================== -->
+    <section id="tab-earnings" class="hidden space-y-4">
+      <div class="card-bg rounded-2xl p-4">
+        <h2 class="text-lg font-bold text-white">美股關鍵財報與台股供應鏈連動對照</h2>
+        <p class="text-xs text-slate-400 mt-0.5">點擊卡片可展開或收合受惠族群與台股代表性標的（時間皆為台灣時間）。</p>
+      </div>
+      <div id="earnings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 由 JS 動態填入 -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // 預設備援資料（當 data.json 尚未產生時自動顯示）
+    const FALLBACK_DATA = {
+      updated_at: "2026/12/01 08:00",
+      version_label: "盤前早報版 (預設範例)",
+      ai_brief: {
+        one_liner: "費半帶頭強彈，科技股重新接掌市場反彈主軸",
+        points: [
+          { title: "1. MSCI 調整生效", desc: "MSCI 季度調整今日收盤後生效，留意 13:30 尾盤被動資金大幅換手與爆量。" },
+          { title: "2. 台積電 ADR 強勢", desc: "台積電 ADR 上漲 3.21%，觀察今日晶圓代工與先進封裝設備鏈能否領軍突破。" },
+          { title: "3. AI 硬體資本支出", desc: "企業軟體巨頭加碼轉型 AI 基礎建設，關注台股 AI 伺服器與散熱族群資金熱度。" }
+        ]
+      },
+      us_market: {
+        indices: [
+          { symbol: "^DJI", name: "道瓊指數", price: 50774.94, change_pct: 1.18 },
+          { symbol: "^GSPC", name: "S&P 500", price: 7297.49, change_pct: 1.60 },
+          { symbol: "^IXIC", name: "那斯達克", price: 24129.50, change_pct: 2.31 },
+          { symbol: "^SOX", name: "費城半導體", price: 9186.71, change_pct: 4.69 }
+        ],
+        mag7: [
+          { symbol: "AAPL", name: "Apple", price: 358.54, change_pct: 0.83 },
+          { symbol: "MSFT", name: "Microsoft", price: 492.85, change_pct: 0.60 },
+          { symbol: "NVDA", name: "NVIDIA", price: 150.49, change_pct: 0.80 },
+          { symbol: "GOOGL", name: "Alphabet", price: 274.96, change_pct: 0.68 },
+          { symbol: "AMZN", name: "Amazon", price: 254.12, change_pct: 3.96 },
+          { symbol: "META", name: "Meta", price: 628.96, change_pct: 3.13 },
+          { symbol: "TSLA", name: "Tesla", price: 400.00, change_pct: 5.22 }
+        ],
+        semi: [
+          { symbol: "AMD", name: "AMD", price: 424.54, change_pct: 4.56 },
+          { symbol: "MU", name: "美光", price: 646.95, change_pct: 7.60 },
+          { symbol: "INTC", name: "英特爾", price: 57.40, change_pct: 5.38 },
+          { symbol: "AVGO", name: "博通", price: 316.96, change_pct: 6.70 },
+          { symbol: "MRVL", name: "Marvell", price: 171.55, change_pct: 6.22 }
+        ],
+        adr: [
+          { symbol: "TSM", name: "台積電 ADR", price: 353.34, change_pct: 3.21 },
+          { symbol: "ASX", name: "日月光 ADR", price: 31.34, change_pct: 6.27 },
+          { symbol: "UMC", name: "聯電 ADR", price: 13.44, change_pct: 1.90 },
+          { symbol: "CHT", name: "中華電信 ADR", price: 50.29, change_pct: 0.54 }
+        ],
+        macro: [
+          { symbol: "^TNX", name: "美債 10 年期殖利率", price: 4.94, change_pct: 1.85 },
+          { symbol: "CL=F", name: "WTI 原油期貨", price: 83.08, change_pct: -0.72 },
+          { symbol: "^VIX", name: "VIX 恐慌指數", price: 23.81, change_pct: -11.16 },
+          { symbol: "DX-Y.NYB", name: "美元指數", price: 104.01, change_pct: 0.33 },
+          { symbol: "TWD=X", name: "美元 / 新台幣匯率", price: 32.935, change_pct: -0.04 }
+        ]
+      },
+      tw_chips: {
+        date: "最新盤後",
+        institutional: { foreign: -491.8, trust: 212.1, dealer: 128.7, total: -151.0 },
+        margin: { twse_balance: 4301.7, twse_diff: -43.1, tpex_balance: 1124.5, tpex_diff: 8.6 }
+      },
+      upcoming_48h: [
+        { time: "今日 23:00", title: "美國 11 月 ISM 製造業 PMI & JOLTS 職位空缺", tag: "總經數據", hot: false },
+        { time: "明日 05:00", title: "Marvell、Credo 盤後財報公布（檢視 ASIC 訂單）", tag: "美股財報", hot: true },
+        { time: "明日 21:15", title: "美國 11 月 ADP 民間就業報告（小非農）", tag: "就業前哨", hot: false }
+      ],
+      calendar_weeks: [
+        {
+          week_title: "當週行事曆 (W1 · 11/30 - 12/04)",
+          days: [
+            { date: "11/30 (一)", status: "past", title: "MSCI 調整生效 ＋ AWS 大會", items: [
+              { time: "13:30", text: "MSCI 半年度調整收盤生效，尾盤被動資金換股", type: "tw" },
+              { time: "全天", text: "AWS re:Invent 開幕（關注自研晶片 Trainium 進度）", type: "tech" }
+            ]},
+            { date: "12/01 (二)", status: "today", title: "今日重點 · 製造業 PMI", items: [
+              { time: "23:00", text: "美國 ISM 製造業 PMI / JOLTS 職位空缺數", type: "macro" },
+              { time: "全天", text: "Fed 進入 12 月利率會議前靜默期", type: "macro" }
+            ]},
+            { date: "12/02 (三)", status: "future", title: "Marvell 財報 ＋ 小非農", items: [
+              { time: "05:00", text: "Marvell、Credo 盤後財報（台灣時間週三清晨）", type: "earnings" },
+              { time: "13:30", text: "台股週選擇權結算", type: "tw" },
+              { time: "21:15", text: "美國 11 月 ADP 民間就業數據（小非農）", type: "macro" }
+            ]},
+            { date: "12/03 (四)", status: "future", title: "Salesforce 財報 ＋ 服務業 PMI", items: [
+              { time: "05:00", text: "Salesforce、Snowflake 盤後財報公布", type: "earnings" },
+              { time: "21:30", text: "美國上週初領失業金人數", type: "macro" },
+              { time: "23:00", text: "美國 11 月 ISM 服務業 PMI", type: "macro" }
+            ]},
+            { date: "12/04 (五)", status: "hot", title: "🔥 本週決戰日 · 非農就業報告", items: [
+              { time: "16:20", text: "台灣央行公布 11 月底外匯存底", type: "tw" },
+              { time: "盤後", text: "台灣 50 指數定期審核成分股調整公告", type: "tw" },
+              { time: "21:30", text: "美國 11 月非農就業人口 & 失業率（牽動降息預期）", type: "hot" }
+            ]}
+          ]
+        },
+        {
+          week_title: "下週提前預警 (W2 · 12/07 - 12/11)",
+          days: [
+            { date: "12/07 (一)", status: "future", title: "11 月營收密集公布期", items: [
+              { time: "盤後", text: "上市櫃公司陸續公告 11 月合併營收", type: "tw" }
+            ]},
+            { date: "12/08 (二)", status: "future", title: "美國 NFIB 小型企業信心指數", items: [
+              { time: "19:00", text: "美國 11 月 NFIB 小型企業樂觀指數", type: "macro" }
+            ]},
+            { date: "12/09 (三)", status: "hot", title: "🔥 美國 CPI 通膨數據", items: [
+              { time: "13:30", text: "台股週選擇權結算", type: "tw" },
+              { time: "21:30", text: "美國 11 月消費者物價指數 (CPI) & 核心 CPI", type: "hot" }
+            ]},
+            { date: "12/10 (四)", status: "hot", title: "🔥 FOMC 利率決議 ＋ 營收截止", items: [
+              { time: "03:00", text: "聯準會 FOMC 公布利率決議 & 點陣圖", type: "hot" },
+              { time: "03:30", text: "聯準會主席鮑爾召開貨幣政策記者會", type: "hot" },
+              { time: "盤後", text: "台股上市櫃 11 月營收公布最後截止日", type: "tw" }
+            ]},
+            { date: "12/11 (五)", status: "future", title: "美國 PPI 生產者物價指數", items: [
+              { time: "21:30", text: "美國 11 月 PPI 年增率與月增率", type: "macro" }
+            ]}
+          ]
+        }
+      ],
+      earnings_chain: [
+        {
+          company: "Marvell 邁威爾 (MRVL)",
+          time: "12/02 (三) 台灣時間 05:00",
+          focus: "觀察重點：客製化 AI 晶片 (ASIC) 營收佔比與資料中心光通訊需求財測",
+          chain_title: "台股 ASIC 設計服務、高速 PCB 與光通訊",
+          stocks: ["世芯-KY (3661)", "創意 (3443)", "聯亞 (3081)", "台光電 (2383)", "金像電 (2368)"]
+        },
+        {
+          company: "Credo Technology (CRDO)",
+          time: "12/02 (三) 台灣時間 05:00",
+          focus: "觀察重點：AI 伺服器機櫃內主動式電纜 (AEC) 滲透率與超大規模雲端客戶拉貨動能",
+          chain_title: "台股高速傳輸線材與連接器族群",
+          stocks: ["貿聯-KY (3665)", "嘉澤 (3533)", "凡甲 (3526)", "湧德 (3689)"]
+        },
+        {
+          company: "Salesforce (CRM)",
+          time: "12/03 (四) 台灣時間 05:00",
+          focus: "觀察重點：企業端 AI Agent 軟體商業化變現速度，驗證雲端巨頭資本支出能否回收",
+          chain_title: "台股 AI 伺服器組裝與液冷散熱供應鏈",
+          stocks: ["鴻海 (2317)", "廣達 (2382)", "緯穎 (6669)", "奇鋐 (3017)", "雙鴻 (3324)"]
+        },
+        {
+          company: "AWS re:Invent 全球大會",
+          time: "11/30 - 12/04 全週",
+          focus: "觀察重點：新一代 Trainium 晶片量產時程與資料中心電力、液冷機櫃規格升級",
+          chain_title: "台股晶圓代工、高階 CCL 與電源散熱",
+          stocks: ["台積電 (2330)", "台燿 (6274)", "台達電 (2308)", "勤誠 (8210)"]
+        }
+      ]
+    };
+
+    // 格式化台股紅漲綠跌顏色
+    function formatPctColor(val) {
+      if (val > 0) return { text: `+${val.toFixed(2)}%`, cls: "text-rose-400 bg-rose-500/15 border-rose-500/30" };
+      if (val < 0) return { text: `${val.toFixed(2)}\%`, cls: "text-emerald-400 bg-emerald-500/15 border-emerald-500/30" }; return { text: `0.00\%`, cls: "text-slate-300 bg-slate-800 border-slate-700" }; }  function formatAmountColor(val, unit = "億") { if (val > 0) return { text: `+${val.toFixed(1)}${unit}`, cls: "text-rose-400" }; if (val < 0) return { text: `${val.toFixed(1)}${unit}`, cls: "text-emerald-400" }; return { text: `0.0${unit}`, cls: "text-slate-300" };
+    }
+
+    // 渲染完整儀表板
+    function renderDashboard(data) {
+      document.getElementById("update-badge").textContent = `最後更新：${data.updated_at} ·${data.version_label || '自動更新'}`;
+      if (data.ai_brief?.one_liner) {
+        document.getElementById("ai-one-liner").textContent = data.ai_brief.one_liner;
+      }
+
+      // 1. 未來 48 小時即將發生
+      const upcoming = data.upcoming_48h || FALLBACK_DATA.upcoming_48h;
+      document.getElementById("upcoming-events").innerHTML = upcoming.map(ev => `
+        <div class="bg-slate-900/90 border ${ev.hot ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl p-3 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="font-mono-num text-xs
