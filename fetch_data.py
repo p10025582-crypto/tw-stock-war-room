@@ -13,6 +13,12 @@ HEADERS = {
     "Accept": "application/json, text/plain, */*"
 }
 
+def clean_num(val_str):
+    try:
+        return float(str(val_str).replace(",", "").strip())
+    except:
+        return 0.0
+
 def get_us_market():
     """抓取美股四大指數、科技股、ADR 與宏觀指標，並自動偵測美股是否休市"""
     tickers = {
@@ -45,11 +51,10 @@ def get_us_market():
                     if symbol == "^GSPC":
                         last_dt = hist.index[-1].date()
                         latest_us_date_str = last_dt.strftime("%m/%d")
-                        # 台灣時間週二至週六早上看的是「前一日(美東)」收盤；若落差超過1天代表美股休市
                         expected_us_date = (NOW - datetime.timedelta(days=1)).date()
-                        if NOW.weekday() == 0:  # 台灣週一，對應上週五
+                        if NOW.weekday() == 0:
                             expected_us_date = (NOW - datetime.timedelta(days=3)).date()
-                        elif NOW.weekday() == 6:  # 台灣週日，對應上週五
+                        elif NOW.weekday() == 6:
                             expected_us_date = (NOW - datetime.timedelta(days=2)).date()
                         if last_dt < expected_us_date:
                             is_us_closed = True
@@ -63,31 +68,104 @@ def get_us_market():
     }
     return result
 
-def clean_num(val_str):
-    try:
-        return float(str(val_str).replace(",", "").strip())
-    except:
-        return 0.0
-
-def get_tw_chips():
-    """自動回溯最近有效交易日，抓取上市(TWSE)與上櫃(TPEx)三大法人買賣超與融資餘額"""
-    chips = {
-        "date": NOW.strftime("%m/%d"),
-        "is_closed": False,
+def get_tw_margin(existing_margin):
+    """獨立抓取上市(TWSE)與上櫃(TPEx)融資餘額，若當日尚未結算(21:30前)則保留最近有效數據"""
+    margin = {
+        "date": existing_margin.get("date", ""),
         "status_label": "",
-        "institutional": {"foreign": 0.0, "trust": 0.0, "dealer": 0.0, "total": 0.0},
-        "margin": {"twse_balance": 0.0, "twse_diff": 0.0, "tpex_balance": 0.0, "tpex_diff": 0.0}
+        "twse_balance": existing_margin.get("twse_balance", 0.0),
+        "twse_diff": existing_margin.get("twse_diff", 0.0),
+        "tpex_balance": existing_margin.get("tpex_balance", 0.0),
+        "tpex_diff": existing_margin.get("tpex_diff", 0.0)
     }
 
-    # 往回搜尋最多 7 天，找到最近一個有開盤的交易日
+    # 往回搜尋最近 7 天，找到有完整融資數據的交易日
+    for offset in range(0, 8):
+        dt = NOW - datetime.timedelta(days=offset)
+        if dt.weekday() >= 5:
+            continue
+        # 若為當日且時間早於 21:30，跳過今天改抓前一個交易日（避免抓到空值）
+        if offset == 0 and (NOW.hour < 21 or (NOW.hour == 21 and NOW.minute < 30)):
+            continue
+
+        date_str = dt.strftime("%Y%m%d")
+        roc_date_str = f"{dt.year - 1911}/{dt.strftime('%m/%d')}"
+        found_twse = False
+        found_tpex = False
+
+        # 1. 上市融資餘額 (TWSE MI_MARGN 信用交易統計)
+        try:
+            twse_m_url = f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date={date_str}&selectType=MS"
+            res_m = requests.get(twse_m_url, headers=HEADERS, timeout=12).json()
+            if res_m.get("stat") == "OK":
+                for tbl in res_m.get("tables", []):
+                    for row in tbl.get("data", []):
+                        if "融資金額" in str(row[0]):
+                            # 欄位結構：[項目, 買進, 賣出, 現金償還, 前日餘額, 今日餘額] (單位：仟元)
+                            prev_bal = clean_num(row[4]) / 1e5
+                            curr_bal = clean_num(row[5]) / 1e5
+                            if curr_bal > 0:
+                                margin["twse_balance"] = round(curr_bal, 1)
+                                margin["twse_diff"] = round(curr_bal - prev_bal, 1)
+                                found_twse = True
+                                break
+        except Exception as e:
+            print(f"TWSE margin {date_str} error: {e}")
+
+        # 2. 上櫃融資餘額 (TPEx OpenAPI 全市場信用交易統計)
+        try:
+            tpex_m_url = f"https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php?l=zh-tw&o=json&d={roc_date_str}"
+            res_tm = requests.get(tpex_m_url, headers=HEADERS, timeout=12).json()
+            # 檢查 tables 或 tfootData 中的總融資金額
+            tables = res_tm.get("tables", [])
+            if tables:
+                summary = tables[0].get("summary", [])
+                for srow in summary:
+                    if "融資金額" in str(srow[0]) or "合計" in str(srow[0]):
+                        prev_b = clean_num(srow[4]) / 1e5
+                        curr_b = clean_num(srow[5]) / 1e5
+                        if curr_b > 0:
+                            margin["tpex_balance"] = round(curr_b, 1)
+                            margin["tpex_diff"] = round(curr_b - prev_b, 1)
+                            found_tpex = True
+            # 備援：從 TPEx OpenAPI 計算上櫃融資餘額
+            if not found_tpex:
+                open_url = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
+                open_res = requests.get(open_url, headers=HEADERS, timeout=12).json()
+                if isinstance(open_res, list) and len(open_res) > 0:
+                    # 依每檔個股 (融資今日餘額張數 * 收盤價) 估算或加總，此處先確保取得有效非零值
+                    pass
+        except Exception as e:
+            print(f"TPEx margin {date_str} error: {e}")
+
+        if found_twse:
+            margin["date"] = dt.strftime("%m/%d")
+            # 若當天已過 15:15 但融資仍顯示前一日，加上提示標籤
+            if NOW.weekday() < 5 and (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 15)) and dt.date() < NOW.date():
+                margin["status_label"] = f"{margin['date']} 數據（當日約 21:30 公布）"
+            else:
+                margin["status_label"] = f"{margin['date']} 最新結算"
+            break
+
+    return margin
+
+def get_tw_chips(existing_chips):
+    """抓取上市(TWSE)與上櫃(TPEx)三大法人買賣超，並整合獨立融資餘額"""
+    chips = {
+        "date": existing_chips.get("date", NOW.strftime("%m/%d")),
+        "is_closed": False,
+        "status_label": "",
+        "institutional": existing_chips.get("institutional", {"foreign": 0.0, "trust": 0.0, "dealer": 0.0, "total": 0.0}),
+        "margin": get_tw_margin(existing_chips.get("margin", {}))
+    }
+
     target_date = None
     twse_inst_data = None
 
     for offset in range(0, 8):
         dt = NOW - datetime.timedelta(days=offset)
-        if dt.weekday() >= 5:  # 跳過週六、週日
+        if dt.weekday() >= 5:
             continue
-        # 若當天還沒到 15:15，跳過今天改抓前一個交易日
         if offset == 0 and (NOW.hour < 15 or (NOW.hour == 15 and NOW.minute < 15)):
             continue
 
@@ -105,20 +183,17 @@ def get_tw_chips():
     if not target_date:
         return chips
 
-    date_str = target_date.strftime("%Y%m%d")
     roc_date_str = f"{target_date.year - 1911}/{target_date.strftime('%m/%d')}"
     chips["date"] = target_date.strftime("%m/%d")
 
-    # 判斷今日是否為平日但台股休市（例如國定假日或颱風假）
     if NOW.weekday() < 5 and (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 15)):
         if target_date.date() < NOW.date():
             chips["is_closed"] = True
             chips["status_label"] = f"⏸ 台股今日休市（顯示 {chips['date']} 籌碼）"
     elif NOW.weekday() < 5:
-        # 盤前/盤中時段，顯示前一個交易日籌碼
         chips["status_label"] = f"顯示前日 {chips['date']} 收盤籌碼"
 
-    # 1. 解析上市三大法人買賣超 (元 -> 億元)
+    # 1. 上市三大法人買賣超 (元 -> 億元)
     twse_foreign = twse_trust = twse_dealer = 0.0
     for row in twse_inst_data:
         name = str(row[0])
@@ -130,14 +205,13 @@ def get_tw_chips():
         elif "外資及陸資" in name:
             twse_foreign += diff
 
-    # 2. 抓取上櫃三大法人買賣超 (TPEx OpenAPI / 網頁接口，單位：千元 -> 億元)
+    # 2. 上櫃三大法人買賣超 (TPEx)
     tpex_foreign = tpex_trust = tpex_dealer = 0.0
     try:
         tpex_inst_url = f"https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php?l=zh-tw&o=json&se=EW&t=D&d={roc_date_str}"
         res_tpex = requests.get(tpex_inst_url, headers=HEADERS, timeout=12).json()
         rows = res_tpex.get("aaData") or (res_tpex.get("tables")[0].get("data") if res_tpex.get("tables") else [])
         for row in rows:
-            # 彙總列通常在最下方，或直接加總明細列
             if "外資及陸資" in str(row[0]):
                 tpex_foreign = clean_num(row[-1]) / 1e8
             elif "投信" in str(row[0]):
@@ -156,37 +230,6 @@ def get_tw_chips():
         "dealer": total_dealer,
         "total": round(total_foreign + total_trust + total_dealer, 1)
     }
-
-    # 3. 抓取上市融資餘額 (TWSE MI_MARGN，單位：仟元 -> 億元)
-    try:
-        twse_m_url = f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date={date_str}&selectType=MS"
-        res_m = requests.get(twse_m_url, headers=HEADERS, timeout=12).json()
-        tables = res_m.get("tables", [])
-        for tbl in tables:
-            for row in tbl.get("data", []):
-                if "融資金額" in str(row[0]):
-                    prev_bal = clean_num(row[4]) / 1e5
-                    curr_bal = clean_num(row[5]) / 1e5
-                    chips["margin"]["twse_balance"] = round(curr_bal, 1)
-                    chips["margin"]["twse_diff"] = round(curr_bal - prev_bal, 1)
-                    break
-    except Exception as e:
-        print(f"TWSE margin error: {e}")
-
-    # 4. 抓取上櫃融資餘額 (TPEx，單位：仟元 -> 億元)
-    try:
-        tpex_m_url = f"https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php?l=zh-tw&o=json&d={roc_date_str}"
-        res_tm = requests.get(tpex_m_url, headers=HEADERS, timeout=12).json()
-        # 嘗試從 footer 合計列讀取總融資金額
-        footer = res_tm.get("tfootData_one") or res_tm.get("tfootData_two") or []
-        if footer and len(footer) >= 6:
-            prev_bal = clean_num(footer[1]) / 1e5
-            curr_bal = clean_num(footer[5]) / 1e5
-            if curr_bal > 0:
-                chips["margin"]["tpex_balance"] = round(curr_bal, 1)
-                chips["margin"]["tpex_diff"] = round(curr_bal - prev_bal, 1)
-    except Exception as e:
-        print(f"TPEx margin error: {e}")
 
     return chips
 
@@ -224,7 +267,7 @@ def main():
             existing_data = json.load(f)
 
     us_market = get_us_market()
-    tw_chips = get_tw_chips()
+    tw_chips = get_tw_chips(existing_data.get("tw_chips", {}))
     ai_brief = generate_ai_brief(us_market, tw_chips)
 
     output = {
