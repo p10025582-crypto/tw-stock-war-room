@@ -68,6 +68,55 @@ def get_us_market():
     }
     return result
 
+def get_tpex_margin_for_date(roc_date_str):
+    """雙軌抓取上櫃(TPEx)全市場融資餘額（單位：億元）"""
+    # 第一軌：櫃買中心信用交易總表 (tfootData_one / tfootData_two)
+    try:
+        tpex_m_url = f"https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php?l=zh-tw&o=json&d={roc_date_str}"
+        res_tm = requests.get(tpex_m_url, headers=HEADERS, timeout=12).json()
+        
+        for key in ["tfootData_one", "tfootData_two"]:
+            footer = res_tm.get(key)
+            if isinstance(footer, list) and len(footer) >= 6:
+                # 櫃買中心 total 欄位結構：[合計, 前日資買, 資賣, 資現償, 前日融資餘額(仟元), 今日融資餘額(仟元)...]
+                # 尋找最合理的千元金額欄位（上櫃全市場融資餘額通常介於 600 億 ~ 2000 億，即 60,000,000 ~ 200,000,000 仟元）
+                nums = [clean_num(x) for x in footer]
+                candidates = [n for n in nums if 50_000_000 <= n <= 300_000_000]
+                if len(candidates) >= 2:
+                    prev_b = candidates[0] / 1e5
+                    curr_b = candidates[1] / 1e5
+                    return round(curr_b, 1), round(curr_b - prev_b, 1)
+    except Exception as e:
+        print(f"TPEx track 1 ({roc_date_str}) error: {e}")
+
+    # 第二軌：官方 OpenAPI 逐檔加總（僅在最新交易日有效）
+    try:
+        open_url = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
+        open_res = requests.get(open_url, headers=HEADERS, timeout=15).json()
+        if isinstance(open_res, list) and len(open_res) > 0:
+            # 確認資料日期是否相符（OpenAPI Date 格式通常為民國年 YYYMMDD，如 1151130）
+            api_date = str(open_res[0].get("Date", ""))
+            expected_roc = roc_date_str.replace("/", "")
+            if api_date == expected_roc:
+                total_prev_ntd = 0.0
+                total_curr_ntd = 0.0
+                for item in open_res:
+                    # 融資前日餘額/今日餘額單位為「張」，收盤價單位為「元」，相乘再乘 1000 為新台幣元
+                    close_p = clean_num(item.get("Close", 0))
+                    prev_lots = clean_num(item.get("MarginPreviousBalance", 0))
+                    curr_lots = clean_num(item.get("MarginTodayBalance", 0))
+                    if close_p > 0:
+                        total_prev_ntd += prev_lots * 1000 * close_p
+                        total_curr_ntd += curr_lots * 1000 * close_p
+                if total_curr_ntd > 0:
+                    curr_b = total_curr_ntd / 1e8
+                    prev_b = total_prev_ntd / 1e8
+                    return round(curr_b, 1), round(curr_b - prev_b, 1)
+    except Exception as e:
+        print(f"TPEx track 2 OpenAPI error: {e}")
+
+    return 0.0, 0.0
+
 def get_tw_margin(existing_margin):
     """獨立抓取上市(TWSE)與上櫃(TPEx)融資餘額，若當日尚未結算(21:30前)則保留最近有效數據"""
     margin = {
@@ -79,21 +128,18 @@ def get_tw_margin(existing_margin):
         "tpex_diff": existing_margin.get("tpex_diff", 0.0)
     }
 
-    # 往回搜尋最近 7 天，找到有完整融資數據的交易日
     for offset in range(0, 8):
         dt = NOW - datetime.timedelta(days=offset)
         if dt.weekday() >= 5:
             continue
-        # 若為當日且時間早於 21:30，跳過今天改抓前一個交易日（避免抓到空值）
         if offset == 0 and (NOW.hour < 21 or (NOW.hour == 21 and NOW.minute < 30)):
             continue
 
         date_str = dt.strftime("%Y%m%d")
         roc_date_str = f"{dt.year - 1911}/{dt.strftime('%m/%d')}"
         found_twse = False
-        found_tpex = False
 
-        # 1. 上市融資餘額 (TWSE MI_MARGN 信用交易統計)
+        # 1. 上市融資餘額 (TWSE MI_MARGN)
         try:
             twse_m_url = f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date={date_str}&selectType=MS"
             res_m = requests.get(twse_m_url, headers=HEADERS, timeout=12).json()
@@ -101,7 +147,6 @@ def get_tw_margin(existing_margin):
                 for tbl in res_m.get("tables", []):
                     for row in tbl.get("data", []):
                         if "融資金額" in str(row[0]):
-                            # 欄位結構：[項目, 買進, 賣出, 現金償還, 前日餘額, 今日餘額] (單位：仟元)
                             prev_bal = clean_num(row[4]) / 1e5
                             curr_bal = clean_num(row[5]) / 1e5
                             if curr_bal > 0:
@@ -112,35 +157,14 @@ def get_tw_margin(existing_margin):
         except Exception as e:
             print(f"TWSE margin {date_str} error: {e}")
 
-        # 2. 上櫃融資餘額 (TPEx OpenAPI 全市場信用交易統計)
-        try:
-            tpex_m_url = f"https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php?l=zh-tw&o=json&d={roc_date_str}"
-            res_tm = requests.get(tpex_m_url, headers=HEADERS, timeout=12).json()
-            # 檢查 tables 或 tfootData 中的總融資金額
-            tables = res_tm.get("tables", [])
-            if tables:
-                summary = tables[0].get("summary", [])
-                for srow in summary:
-                    if "融資金額" in str(srow[0]) or "合計" in str(srow[0]):
-                        prev_b = clean_num(srow[4]) / 1e5
-                        curr_b = clean_num(srow[5]) / 1e5
-                        if curr_b > 0:
-                            margin["tpex_balance"] = round(curr_b, 1)
-                            margin["tpex_diff"] = round(curr_b - prev_b, 1)
-                            found_tpex = True
-            # 備援：從 TPEx OpenAPI 計算上櫃融資餘額
-            if not found_tpex:
-                open_url = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
-                open_res = requests.get(open_url, headers=HEADERS, timeout=12).json()
-                if isinstance(open_res, list) and len(open_res) > 0:
-                    # 依每檔個股 (融資今日餘額張數 * 收盤價) 估算或加總，此處先確保取得有效非零值
-                    pass
-        except Exception as e:
-            print(f"TPEx margin {date_str} error: {e}")
-
+        # 2. 上櫃融資餘額（雙軌抓取＋非零保護）
         if found_twse:
+            tpex_bal, tpex_diff = get_tpex_margin_for_date(roc_date_str)
+            if tpex_bal > 0:
+                margin["tpex_balance"] = tpex_bal
+                margin["tpex_diff"] = tpex_diff
+
             margin["date"] = dt.strftime("%m/%d")
-            # 若當天已過 15:15 但融資仍顯示前一日，加上提示標籤
             if NOW.weekday() < 5 and (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 15)) and dt.date() < NOW.date():
                 margin["status_label"] = f"{margin['date']} 數據（當日約 21:30 公布）"
             else:
