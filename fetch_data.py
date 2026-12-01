@@ -1,9 +1,9 @@
 import os
-import csv
-import io
+import re
 import json
 import datetime
 import requests
+from bs4 import BeautifulSoup
 import yfinance as yf
 from google import genai
 
@@ -11,9 +11,7 @@ TW_TZ = datetime.timezone(datetime.timedelta(hours=8))
 NOW = datetime.datetime.now(TW_TZ)
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "application/json, text/plain, */*",
-    "Referer": "https://www.tpex.org.tw/zh-tw/mainboard/trading/margin-trading/transactions.html"
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 }
 
 def clean_num(val_str):
@@ -21,6 +19,17 @@ def clean_num(val_str):
         return float(str(val_str).replace(",", "").strip())
     except:
         return 0.0
+
+def parse_md_from_any_date_str(d_str):
+    """相容 '20261130'、'1151130'、'115/11/30'、'2026-11-30' 等格式，統一轉為 'MM/DD'"""
+    s = str(d_str).strip()
+    m_sep = re.search(r'(\d{1,2})[/-](\d{1,2})$', s)
+    if m_sep:
+        return f"{int(m_sep.group(1)):02d}/{int(m_sep.group(2)):02d}"
+    digits = re.sub(r'\D', '', s)
+    if len(digits) >= 6:
+        return f"{int(digits[-4:-2]):02d}/{int(digits[-2:]):02d}"
+    return None
 
 def get_us_market():
     """抓取美股四大指數、科技股、ADR 與宏觀指標，並自動偵測美股是否休市"""
@@ -71,53 +80,83 @@ def get_us_market():
     }
     return result
 
-def get_tpex_margin(dt):
+def get_tpex_margin_from_histock():
     """
-    精準讀取櫃買中心官方『融資金額(仟元)』總計列：
-    1. 第一軌：櫃買中心新版 JSON API (tables[0].summary 中包含 '融資金額' 的那一列)
-    2. 第二軌：櫃買中心官方 CSV 下載檔 (margin_bal_download.php)
+    第一順位：直接抓取 HiStock 已結算好的全市場「上櫃融資餘額（億元）」現成總表，
+    一次取得近幾日精準官方結算金額並計算較前日增減（億元）
     """
-    date_slash = dt.strftime("%Y/%m/%d")
-    roc_date = f"{dt.year - 1911}/{dt.strftime('%m/%d')}"
+    otc_table_map = {}
+    days_order = []
+    candidate_urls = [
+        "https://histock.tw/stock/three.aspx?m=otcmg",
+        "https://histock.tw/stock/three.aspx?m=mg"
+    ]
+    for idx, u in enumerate(candidate_urls):
+        try:
+            res = requests.get(u, headers=HEADERS, timeout=12)
+            if res.status_code != 200:
+                continue
+            soup = BeautifulSoup(res.text, "html.parser")
+            tables = soup.find_all("table")
+            if idx == 0:
+                target_tables = [t for t in tables if "融資餘額" in t.get_text()]
+            else:
+                target_tables = [t for t in tables if ("上櫃" in t.get_text() or "櫃買" in t.get_text()) and "融資餘額" in t.get_text()]
 
-    # 第一軌：櫃買中心新版 JSON API
+            for tbl in target_tables:
+                for row in tbl.find_all("tr")[1:]:
+                    tds = [td.get_text(strip=True) for td in row.find_all(["td", "th"])]
+                    if len(tds) >= 2:
+                        m_d = parse_md_from_any_date_str(tds[0])
+                        if m_d:
+                            clean_v = tds[1].replace(",", "").replace("億", "").strip()
+                            try:
+                                v_f = float(clean_v)
+                                if 300 <= v_f <= 2500:
+                                    otc_table_map[m_d] = round(v_f, 1)
+                                    if m_d not in days_order:
+                                        days_order.append(m_d)
+                            except ValueError:
+                                pass
+                if len(days_order) >= 2:
+                    # 21:30 前若表格已提前出現當日占位，確保取已結算之最新一筆與前一筆
+                    latest_d = days_order[0]
+                    prev_d = days_order[1]
+                    curr_b = otc_table_map[latest_d]
+                    prev_b = otc_table_map[prev_d]
+                    return latest_d, curr_b, round(curr_b - prev_b, 1)
+        except Exception as e:
+            print(f"HiStock 上櫃融資總表 ({u}) 抓取異常: {e}")
+    return "", 0.0, 0.0
+
+def get_tpex_margin_post(target_date):
+    """
+    第二順位備援：以 POST 請求向櫃買中心官方新版網頁報表端點查詢指定日期的全市場上櫃融資餘額（億元）
+    """
+    d_west = target_date.strftime("%Y/%m/%d")
+    req_h = dict(HEADERS)
+    req_h["Referer"] = "https://www.tpex.org.tw/zh-tw/mainboard/trading/margin-trading/transactions.html"
     try:
-        url = f"https://www.tpex.org.tw/www/zh-tw/margin/balance?date={date_slash}&response=json"
-        res = requests.get(url, headers=HEADERS, timeout=15).json()
-        for tbl in res.get("tables", []):
-            summary_rows = tbl.get("summary", [])
-            print(f"[TPEx JSON Summary {date_slash}]:", summary_rows)
-            for row in summary_rows:
-                row_str = "".join(str(x) for x in row)
-                # 明確鎖定「融資金額(仟元)」那一列，避開「融券張數」列
-                if "融資金額" in row_str and len(row) >= 6:
-                    # 欄位順序：[融資金額(仟元), 資買, 資賣, 資現償, 前日餘額, 今日餘額, ...]
-                    prev_b = clean_num(row[4]) / 1e5
-                    curr_b = clean_num(row[5]) / 1e5
-                    diff_b = curr_b - prev_b
-                    if curr_b > 0:
-                        return round(curr_b, 1), round(diff_b, 1)
+        url_post = "https://www.tpex.org.tw/www/zh-tw/margin/balance"
+        res = requests.post(url_post, data={"date": d_west, "id": "", "response": "json"}, headers=req_h, timeout=12)
+        if res.status_code == 200 and res.text.strip().startswith("{"):
+            j = res.json()
+            for tbl in j.get("tables", []):
+                rows_to_check = tbl.get("summary", []) + tbl.get("tfoot", []) + tbl.get("data", [])[-3:]
+                for row in rows_to_check:
+                    big_nums = []
+                    for c in row:
+                        c_clean = str(c).replace(",", "").strip()
+                        if c_clean.isdigit() and int(c_clean) > 10000000:
+                            big_nums.append(int(c_clean))
+                    if len(big_nums) >= 2:
+                        # 通常為 [前日融資餘額(仟元), 今日融資餘額(仟元)]
+                        prev_b = round(big_nums[0] / 100000.0, 1)
+                        curr_b = round(big_nums[1] / 100000.0, 1)
+                        if 300 <= curr_b <= 2500 and abs(curr_b - prev_b) < 100:
+                            return curr_b, round(curr_b - prev_b, 1)
     except Exception as e:
-        print(f"TPEx JSON API error ({date_slash}): {e}")
-
-    # 第二軌：櫃買中心官方 CSV 下載（備援）
-    try:
-        csv_url = f"https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_download.php?l=zh-tw&d={roc_date}&s=0,asc,0"
-        res_csv = requests.get(csv_url, headers=HEADERS, timeout=15)
-        res_csv.encoding = "utf-8-sig"
-        reader = csv.reader(io.StringIO(res_csv.text))
-        for row in reader:
-            row_str = "".join(str(x) for x in row)
-            if "融資金額" in row_str and len(row) >= 6:
-                print(f"[TPEx CSV Summary {roc_date}]:", row)
-                prev_b = clean_num(row[4]) / 1e5
-                curr_b = clean_num(row[5]) / 1e5
-                diff_b = curr_b - prev_b
-                if curr_b > 0:
-                    return round(curr_b, 1), round(diff_b, 1)
-    except Exception as e:
-        print(f"TPEx CSV API error ({roc_date}): {e}")
-
+        print(f"櫃買中心 POST 查詢 [{d_west}] 異常: {e}")
     return 0.0, 0.0
 
 def get_tw_margin(existing_margin):
@@ -137,6 +176,12 @@ def get_tw_margin(existing_margin):
         "tpex_balance": prev_tpex_bal,
         "tpex_diff": prev_tpex_diff
     }
+
+    # 先取得上櫃融資億元總表
+    hs_date, hs_tpex_bal, hs_tpex_diff = get_tpex_margin_from_histock()
+    if hs_tpex_bal > 0:
+        margin["tpex_balance"] = hs_tpex_bal
+        margin["tpex_diff"] = hs_tpex_diff
 
     for offset in range(0, 8):
         dt = NOW - datetime.timedelta(days=offset)
@@ -166,12 +211,13 @@ def get_tw_margin(existing_margin):
         except Exception as e:
             print(f"TWSE margin {date_str} error: {e}")
 
-        # 2. 上櫃融資餘額（櫃買中心官方融資金額總計列）
+        # 2. 若第一順位 HiStock 未抓到上櫃融資，啟動第二順位櫃買中心 POST 查詢補齊
         if found_twse:
-            tpex_bal, tpex_diff = get_tpex_margin(dt)
-            if tpex_bal > 0:
-                margin["tpex_balance"] = tpex_bal
-                margin["tpex_diff"] = tpex_diff
+            if hs_tpex_bal <= 0:
+                post_bal, post_diff = get_tpex_margin_post(dt)
+                if post_bal > 0:
+                    margin["tpex_balance"] = post_bal
+                    margin["tpex_diff"] = post_diff
 
             margin["date"] = dt.strftime("%m/%d")
             if NOW.weekday() < 5 and (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 15)) and dt.date() < NOW.date():
