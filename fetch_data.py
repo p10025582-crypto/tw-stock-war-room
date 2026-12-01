@@ -5,12 +5,16 @@ import requests
 import yfinance as yf
 from google import genai
 
-# 設定台灣時區 (UTC+8)
 TW_TZ = datetime.timezone(datetime.timedelta(hours=8))
 NOW = datetime.datetime.now(TW_TZ)
 
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*"
+}
+
 def get_us_market():
-    """抓取美股四大指數、科技股、ADR 與宏觀指標"""
+    """抓取美股四大指數、科技股、ADR 與宏觀指標，並自動偵測美股是否休市"""
     tickers = {
         "indices": {"^DJI": "道瓊指數", "^GSPC": "S&P 500", "^IXIC": "那斯達克", "^SOX": "費城半導體"},
         "mag7": {"AAPL": "Apple", "MSFT": "Microsoft", "NVDA": "NVIDIA", "GOOGL": "Alphabet", "AMZN": "Amazon", "META": "Meta", "TSLA": "Tesla"},
@@ -18,13 +22,16 @@ def get_us_market():
         "adr": {"TSM": "台積電 ADR", "ASX": "日月光 ADR", "UMC": "聯電 ADR", "CHT": "中華電信 ADR"},
         "macro": {"^TNX": "美債10年期", "CL=F": "WTI原油", "^VIX": "VIX恐慌指數", "DX-Y.NYB": "美元指數", "TWD=X": "美元/台幣"}
     }
-    
+
     result = {}
+    latest_us_date_str = ""
+    is_us_closed = False
+
     for category, items in tickers.items():
         result[category] = []
         for symbol, name in items.items():
             try:
-                hist = yf.Ticker(symbol).history(period="5d")
+                hist = yf.Ticker(symbol).history(period="7d")
                 if len(hist) >= 2:
                     close = hist["Close"].iloc[-1]
                     prev = hist["Close"].iloc[-2]
@@ -32,67 +39,175 @@ def get_us_market():
                     result[category].append({
                         "symbol": symbol,
                         "name": name,
-                        "price": round(float(close), 2),
+                        "price": round(float(close), 3 if symbol == "TWD=X" else 2),
                         "change_pct": round(float(pct), 2)
                     })
+                    if symbol == "^GSPC":
+                        last_dt = hist.index[-1].date()
+                        latest_us_date_str = last_dt.strftime("%m/%d")
+                        # 台灣時間週二至週六早上看的是「前一日(美東)」收盤；若落差超過1天代表美股休市
+                        expected_us_date = (NOW - datetime.timedelta(days=1)).date()
+                        if NOW.weekday() == 0:  # 台灣週一，對應上週五
+                            expected_us_date = (NOW - datetime.timedelta(days=3)).date()
+                        elif NOW.weekday() == 6:  # 台灣週日，對應上週五
+                            expected_us_date = (NOW - datetime.timedelta(days=2)).date()
+                        if last_dt < expected_us_date:
+                            is_us_closed = True
             except Exception as e:
                 print(f"Error fetching {symbol}: {e}")
+
+    result["market_status"] = {
+        "is_closed": is_us_closed,
+        "last_trade_date": latest_us_date_str,
+        "label": f"🌙 美股昨日休市（顯示 {latest_us_date_str} 收盤）" if is_us_closed else ""
+    }
     return result
 
+def clean_num(val_str):
+    try:
+        return float(str(val_str).replace(",", "").strip())
+    except:
+        return 0.0
+
 def get_tw_chips():
-    """抓取台股上市櫃三大法人買賣超與融資餘額（盤後更新）"""
-    # 註：證交所 (TWSE) 與櫃買中心 (TPEx) Open API 每日約 15:00 後更新
+    """自動回溯最近有效交易日，抓取上市(TWSE)與上櫃(TPEx)三大法人買賣超與融資餘額"""
     chips = {
         "date": NOW.strftime("%m/%d"),
+        "is_closed": False,
+        "status_label": "",
         "institutional": {"foreign": 0.0, "trust": 0.0, "dealer": 0.0, "total": 0.0},
         "margin": {"twse_balance": 0.0, "twse_diff": 0.0, "tpex_balance": 0.0, "tpex_diff": 0.0}
     }
-    try:
-        # 1. 上市三大法人買賣超 (TWSE BFI82U)
-        res_twse = requests.get("https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json", timeout=10).json()
-        if res_twse.get("stat") == "OK":
-            for row in res_twse["data"]:
-                diff_billion = round(float(row[3].replace(",", "")) / 1e8, 1)
-                if "自營商(自行買賣)" in row[0]:
-                    chips["institutional"]["dealer"] += diff_billion
-                elif "自營商(避險)" in row[0]:
-                    chips["institutional"]["dealer"] += diff_billion
-                elif "投信" in row[0]:
-                    chips["institutional"]["trust"] = diff_billion
-                elif "外資及陸資" in row[0]:
-                    chips["institutional"]["foreign"] = diff_billion
-            chips["institutional"]["dealer"] = round(chips["institutional"]["dealer"], 1)
-            chips["institutional"]["total"] = round(
-                chips["institutional"]["foreign"] + chips["institutional"]["trust"] + chips["institutional"]["dealer"], 1
-            )
 
-        # 2. 上市融資餘額 (TWSE MI_MARGN)
-        res_margin = requests.get("https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?selectType=MS&response=json", timeout=10).json()
-        if res_margin.get("stat") == "OK":
-            for row in res_margin["tables"][0]["data"]:
-                if "融資金額" in row[0]:
-                    prev_bal = float(row[4].replace(",", "")) / 1e5 # 仟元轉億元
-                    curr_bal = float(row[5].replace(",", "")) / 1e5
+    # 往回搜尋最多 7 天，找到最近一個有開盤的交易日
+    target_date = None
+    twse_inst_data = None
+
+    for offset in range(0, 8):
+        dt = NOW - datetime.timedelta(days=offset)
+        if dt.weekday() >= 5:  # 跳過週六、週日
+            continue
+        # 若當天還沒到 15:15，跳過今天改抓前一個交易日
+        if offset == 0 and (NOW.hour < 15 or (NOW.hour == 15 and NOW.minute < 15)):
+            continue
+
+        date_str = dt.strftime("%Y%m%d")
+        try:
+            url = f"https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&dayDate={date_str}&type=day"
+            res = requests.get(url, headers=HEADERS, timeout=12).json()
+            if res.get("stat") == "OK" and res.get("data"):
+                target_date = dt
+                twse_inst_data = res["data"]
+                break
+        except Exception as e:
+            print(f"TWSE check {date_str} error: {e}")
+
+    if not target_date:
+        return chips
+
+    date_str = target_date.strftime("%Y%m%d")
+    roc_date_str = f"{target_date.year - 1911}/{target_date.strftime('%m/%d')}"
+    chips["date"] = target_date.strftime("%m/%d")
+
+    # 判斷今日是否為平日但台股休市（例如國定假日或颱風假）
+    if NOW.weekday() < 5 and (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 15)):
+        if target_date.date() < NOW.date():
+            chips["is_closed"] = True
+            chips["status_label"] = f"⏸ 台股今日休市（顯示 {chips['date']} 籌碼）"
+    elif NOW.weekday() < 5:
+        # 盤前/盤中時段，顯示前一個交易日籌碼
+        chips["status_label"] = f"顯示前日 {chips['date']} 收盤籌碼"
+
+    # 1. 解析上市三大法人買賣超 (元 -> 億元)
+    twse_foreign = twse_trust = twse_dealer = 0.0
+    for row in twse_inst_data:
+        name = str(row[0])
+        diff = clean_num(row[3]) / 1e8
+        if "自營商(自行買賣)" in name or "自營商(避險)" in name:
+            twse_dealer += diff
+        elif "投信" in name:
+            twse_trust += diff
+        elif "外資及陸資" in name:
+            twse_foreign += diff
+
+    # 2. 抓取上櫃三大法人買賣超 (TPEx OpenAPI / 網頁接口，單位：千元 -> 億元)
+    tpex_foreign = tpex_trust = tpex_dealer = 0.0
+    try:
+        tpex_inst_url = f"https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php?l=zh-tw&o=json&se=EW&t=D&d={roc_date_str}"
+        res_tpex = requests.get(tpex_inst_url, headers=HEADERS, timeout=12).json()
+        rows = res_tpex.get("aaData") or (res_tpex.get("tables")[0].get("data") if res_tpex.get("tables") else [])
+        for row in rows:
+            # 彙總列通常在最下方，或直接加總明細列
+            if "外資及陸資" in str(row[0]):
+                tpex_foreign = clean_num(row[-1]) / 1e8
+            elif "投信" in str(row[0]):
+                tpex_trust = clean_num(row[-1]) / 1e8
+            elif "自營商" in str(row[0]) and "合計" in str(row[0]):
+                tpex_dealer = clean_num(row[-1]) / 1e8
+    except Exception as e:
+        print(f"TPEx inst error: {e}")
+
+    total_foreign = round(twse_foreign + tpex_foreign, 1)
+    total_trust = round(twse_trust + tpex_trust, 1)
+    total_dealer = round(twse_dealer + tpex_dealer, 1)
+    chips["institutional"] = {
+        "foreign": total_foreign,
+        "trust": total_trust,
+        "dealer": total_dealer,
+        "total": round(total_foreign + total_trust + total_dealer, 1)
+    }
+
+    # 3. 抓取上市融資餘額 (TWSE MI_MARGN，單位：仟元 -> 億元)
+    try:
+        twse_m_url = f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date={date_str}&selectType=MS"
+        res_m = requests.get(twse_m_url, headers=HEADERS, timeout=12).json()
+        tables = res_m.get("tables", [])
+        for tbl in tables:
+            for row in tbl.get("data", []):
+                if "融資金額" in str(row[0]):
+                    prev_bal = clean_num(row[4]) / 1e5
+                    curr_bal = clean_num(row[5]) / 1e5
                     chips["margin"]["twse_balance"] = round(curr_bal, 1)
                     chips["margin"]["twse_diff"] = round(curr_bal - prev_bal, 1)
+                    break
     except Exception as e:
-        print(f"Error fetching TW chips: {e}")
+        print(f"TWSE margin error: {e}")
+
+    # 4. 抓取上櫃融資餘額 (TPEx，單位：仟元 -> 億元)
+    try:
+        tpex_m_url = f"https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php?l=zh-tw&o=json&d={roc_date_str}"
+        res_tm = requests.get(tpex_m_url, headers=HEADERS, timeout=12).json()
+        # 嘗試從 footer 合計列讀取總融資金額
+        footer = res_tm.get("tfootData_one") or res_tm.get("tfootData_two") or []
+        if footer and len(footer) >= 6:
+            prev_bal = clean_num(footer[1]) / 1e5
+            curr_bal = clean_num(footer[5]) / 1e5
+            if curr_bal > 0:
+                chips["margin"]["tpex_balance"] = round(curr_bal, 1)
+                chips["margin"]["tpex_diff"] = round(curr_bal - prev_bal, 1)
+    except Exception as e:
+        print(f"TPEx margin error: {e}")
+
     return chips
 
-def generate_ai_brief(market_data):
+def generate_ai_brief(market_data, tw_chips):
     """呼叫 Gemini AI 生成今日一句話與 3 個盤前觀察重點"""
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         return {"one_liner": "請設定 GEMINI_API_KEY 以啟用自動盤勢分析", "points": []}
-    
+
+    is_us_closed = market_data.get("market_status", {}).get("is_closed", False)
     client = genai.Client(api_key=api_key)
     prompt = f"""
-    你是一位專業的台股與美股戰情分析師。請根據以下最新收盤數據，產出繁體中文盤前摘要：
-    數據：{json.dumps(market_data['indices'], ensure_ascii=False)} / ADR：{json.dumps(market_data['adr'], ensure_ascii=False)}
-    
+    你是一位專業的台股與美股戰情分析師。請根據以下最新數據產出繁體中文盤前摘要：
+    - 美股是否休市：{"是（昨晚美股休市，今日聚焦台股自身資金與內資動向）" if is_us_closed else "否（正常交易）"}
+    - 美股四大指數：{json.dumps(market_data.get('indices', []), ensure_ascii=False)}
+    - 台灣 ADR：{json.dumps(market_data.get('adr', []), ensure_ascii=False)}
+    - 台股最新籌碼：{json.dumps(tw_chips, ensure_ascii=False)}
+
     請嚴格回傳純 JSON 格式（不要包含 markdown 標記），包含兩個欄位：
-    1. "one_liner": 不超過 20 字的今日一句話核心定調。
-    2. "points": 包含 3 個物件的陣列，每個物件有 "title"（4-6字標題）與 "desc"（35字內對台股開盤與族群的具體觀察）。
+    1. "one_liner": 不超過 22 字的今日一句話核心定調（若美股休市請明確點出美股休市、聚焦台股內資）。
+    2. "points": 包含 3 個物件的陣列，每個物件有 "title"（4-7字標題）與 "desc"（35字內對台股開盤、籌碼或族群的具體觀察）。
     """
     try:
         response = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
@@ -100,18 +215,17 @@ def generate_ai_brief(market_data):
         return json.loads(text)
     except Exception as e:
         print(f"AI generation error: {e}")
-        return {"one_liner": "美股收盤數據已更新，留意台積電 ADR 與權值股開盤表現", "points": []}
+        return {"one_liner": "市場數據已更新，留意權值股與法人籌碼動向", "points": []}
 
 def main():
-    # 讀取既有 data.json（保留手動或週日更新的行事曆資料）
     existing_data = {}
     if os.path.exists("data.json"):
         with open("data.json", "r", encoding="utf-8") as f:
             existing_data = json.load(f)
 
     us_market = get_us_market()
-    tw_chips = get_tw_chips() if NOW.hour >= 15 else existing_data.get("tw_chips", get_tw_chips())
-    ai_brief = generate_ai_brief(us_market)
+    tw_chips = get_tw_chips()
+    ai_brief = generate_ai_brief(us_market, tw_chips)
 
     output = {
         "updated_at": NOW.strftime("%Y/%m/%d %H:%M"),
@@ -119,7 +233,9 @@ def main():
         "us_market": us_market,
         "tw_chips": tw_chips,
         "ai_brief": ai_brief,
-        "calendar": existing_data.get("calendar", []) # 可在此擴充財經行事曆爬蟲
+        "upcoming_48h": existing_data.get("upcoming_48h", []),
+        "calendar_weeks": existing_data.get("calendar_weeks", []),
+        "earnings_chain": existing_data.get("earnings_chain", [])
     }
 
     with open("data.json", "w", encoding="utf-8") as f:
