@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/01 16:46",
+  "updated_at": "2026/12/01 19:39",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -140,36 +140,43 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 83.82,
-        "change_pct": 1.72
+        "price": 83.38,
+        "change_pct": 1.19
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 21.34,
-        "change_pct": -2.82
+        "price": 20.44,
+        "change_pct": -6.92
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.19,
-        "change_pct": -0.19
+        "price": 104.18,
+        "change_pct": -0.2
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.91,
-        "change_pct": -0.25
+        "price": 32.89,
+        "change_pct": -0.29
       }
-    ]
+    ],
+    "market_status": {
+      "is_closed": false,
+      "last_trade_date": "11/30",
+      "label": ""
+    }
   },
   "tw_chips": {
     "date": "12/01",
+    "is_closed": false,
+    "status_label": "",
     "institutional": {
-      "foreign": 0.0,
-      "trust": 0.0,
-      "dealer": 0.0,
-      "total": 0.0
+      "foreign": 17.0,
+      "trust": 238.3,
+      "dealer": 2.0,
+      "total": 257.3
     },
     "margin": {
       "twse_balance": 0.0,
@@ -179,8 +186,10 @@
     }
   },
   "ai_brief": {
-    "one_liner": "美股收盤數據已更新，留意台積電 ADR 與權值股開盤表現",
+    "one_liner": "市場數據已更新，留意權值股與法人籌碼動向",
     "points": []
   },
-  "calendar": []
+  "upcoming_48h": [],
+  "calendar_weeks": [],
+  "earnings_chain": []
 }
