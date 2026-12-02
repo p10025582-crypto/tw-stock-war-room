@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/02 10:02",
+  "updated_at": "2026/12/02 10:17",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -147,8 +147,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 86.5,
-        "change_pct": 4.98
+        "price": 86.58,
+        "change_pct": 5.07
       },
       {
         "symbol": "^VIX",
@@ -165,8 +165,8 @@
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.909,
-        "change_pct": 0.11
+        "price": 32.939,
+        "change_pct": 0.2
       }
     ],
     "market_status": {
@@ -186,12 +186,12 @@
       "total": 265.4
     },
     "margin": {
-      "date": "11/27",
-      "status_label": "11/27 最新結算",
-      "twse_balance": 4301.7,
-      "twse_diff": -43.1,
-      "tpex_balance": 1300.0,
-      "tpex_diff": 3.1
+      "date": "12/01",
+      "status_label": "12/01 最新結算",
+      "twse_balance": 4340.5,
+      "twse_diff": 29.9,
+      "tpex_balance": 1310.1,
+      "tpex_diff": 8.8
     }
   },
   "ai_brief": {
@@ -207,11 +207,187 @@
       },
       {
         "title": "法人動向與櫃買融資",
-        "desc": "前日外資 +17.6 億、投信 +245.8 億，上櫃融資增減 +3.1 億，觀察中小型股延續性。"
+        "desc": "前日外資 +17.6 億、投信 +245.8 億，上櫃融資增減 +8.8 億，觀察中小型股延續性。"
       }
     ]
   },
-  "upcoming_48h": [],
-  "calendar_weeks": [],
+  "upcoming_48h": [
+    {
+      "time": "今日 13:30",
+      "tag": "總經/結算",
+      "title": "台股週選擇權結算",
+      "hot": false
+    },
+    {
+      "time": "明日 21:30",
+      "tag": "總經/結算",
+      "title": "美國當週初領失業金人數",
+      "hot": false
+    },
+    {
+      "time": "週五 12/04 21:30",
+      "tag": "總經/結算",
+      "title": "美國非農就業報告 & 失業率（牽動降息預期）",
+      "hot": true
+    }
+  ],
+  "calendar_weeks": [
+    {
+      "week_label": "本週重點時程 (W1) (11/30 - 12/04)",
+      "days": [
+        {
+          "date": "週一 11/30",
+          "md": "11/30",
+          "is_today": false,
+          "is_past": true,
+          "events": [
+            {
+              "time": "09:00",
+              "type": "MACRO",
+              "title": "本週國際股市與台股開盤資金動向觀察",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週二 12/01",
+          "md": "12/01",
+          "is_today": false,
+          "is_past": true,
+          "events": [
+            {
+              "time": "14:30",
+              "type": "EARNINGS",
+              "title": "台股上市櫃法說會與法人籌碼調整",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週三 12/02",
+          "md": "12/02",
+          "is_today": true,
+          "is_past": false,
+          "events": [
+            {
+              "time": "13:30",
+              "type": "MACRO",
+              "title": "台股週選擇權結算",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週四 12/03",
+          "md": "12/03",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "21:30",
+              "type": "MACRO",
+              "title": "美國當週初領失業金人數",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週五 12/04",
+          "md": "12/04",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "21:30",
+              "type": "MACRO",
+              "title": "🔥 美國非農就業報告 & 失業率（牽動降息預期）",
+              "hot": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week_label": "下週提前預警 (W2) (12/07 - 12/11)",
+      "days": [
+        {
+          "date": "週一 12/07",
+          "md": "12/07",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "14:00",
+              "type": "EARNINGS",
+              "title": "上市櫃 11 月營收陸續公告",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週二 12/08",
+          "md": "12/08",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "14:30",
+              "type": "EARNINGS",
+              "title": "台股上市櫃法說會與法人籌碼調整",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週三 12/09",
+          "md": "12/09",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "13:30",
+              "type": "MACRO",
+              "title": "台股週選擇權結算",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週四 12/10",
+          "md": "12/10",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "21:30",
+              "type": "MACRO",
+              "title": "美國當週初領失業金人數",
+              "hot": false
+            },
+            {
+              "time": "17:00",
+              "type": "EARNINGS",
+              "title": "🔥 上市櫃 11 月營收公布最後截止日",
+              "hot": true
+            }
+          ]
+        },
+        {
+          "date": "週五 12/11",
+          "md": "12/11",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "22:00",
+              "type": "MACRO",
+              "title": "美國密西根大學消費者信心指數 / 總經數據",
+              "hot": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "earnings_chain": []
 }
