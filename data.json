@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/02 07:59",
+  "updated_at": "2026/12/02 08:08",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -165,8 +165,8 @@
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.9,
-        "change_pct": -0.26
+        "price": 32.901,
+        "change_pct": 0.09
       }
     ],
     "market_status": {
