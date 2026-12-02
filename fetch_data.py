@@ -346,7 +346,7 @@ def generate_ai_brief(market_data, tw_chips):
     2. "points": 包含 3 個物件的陣列，每個物件有 "title"（4-7字標題）與 "desc"（35字內對台股開盤、籌碼或族群的具體觀察）。
     """
     try:
-        response = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+        response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
         text = response.text.strip().removeprefix("```json").removesuffix("```").strip()
         return json.loads(text)
     except Exception as e:
