@@ -1,5 +1,6 @@
 import os
 import re
+import math
 import json
 import datetime
 import requests
@@ -14,9 +15,17 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 }
 
+def is_valid_num(val):
+    try:
+        f = float(val)
+        return not (math.isnan(f) or math.isinf(f))
+    except:
+        return False
+
 def clean_num(val_str):
     try:
-        return float(str(val_str).replace(",", "").strip())
+        f = float(str(val_str).replace(",", "").strip())
+        return f if is_valid_num(f) else 0.0
     except:
         return 0.0
 
@@ -34,7 +43,6 @@ def get_tx_night_session():
     """抓取台灣期交所 (TAIFEX) 早上 05:00 收盤的台指期夜盤 (盤後交易時段) 收盤點數與漲跌幅"""
     for offset in range(0, 6):
         dt = NOW - datetime.timedelta(days=offset)
-        # 週日(6)與週一(0)清晨沒有前一晚夜盤結算；若週二~週六尚未過 05:15 則往前一天找
         if dt.weekday() in (6, 0):
             continue
         if offset == 0 and (NOW.hour < 5 or (NOW.hour == 5 and NOW.minute < 15)):
@@ -45,7 +53,7 @@ def get_tx_night_session():
             url = "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
             payload = {
                 "queryType": "2",
-                "marketCode": "1",  # 1 = 盤後交易時段 (夜盤 15:00 ~ 次日 05:00)
+                "marketCode": "1",
                 "commodity_id": "TX",
                 "queryDate": query_date
             }
@@ -54,7 +62,6 @@ def get_tx_night_session():
                 soup = BeautifulSoup(res.text, "html.parser")
                 for tr in soup.find_all("tr"):
                     tds = [td.get_text(strip=True) for td in tr.find_all("td")]
-                    # 尋找近月台指期合約列 (契約為 TX，且到期月份為數字)
                     if len(tds) >= 8 and tds[0] == "TX" and re.match(r"^\d{6}$", tds[1]):
                         close_p = clean_num(tds[5])
                         diff_str = tds[6].replace("▲", "+").replace("▼", "-").strip()
@@ -80,7 +87,7 @@ def get_tx_night_session():
     }
 
 def get_us_market(existing_us_market=None):
-    """抓取美股四大指數、台指期夜盤、科技股、ADR 與宏觀指標"""
+    """抓取美股四大指數、台指期夜盤、科技股、ADR 與宏觀指標（自動過濾 NaN）"""
     existing_us_market = existing_us_market or {}
     tickers = {
         "indices": {"^DJI": "道瓊指數", "^GSPC": "S&P 500", "^IXIC": "那斯達克", "^SOX": "費城半導體"},
@@ -96,40 +103,53 @@ def get_us_market(existing_us_market=None):
 
     for category, items in tickers.items():
         result[category] = []
+        old_map = {x.get("symbol"): x for x in existing_us_market.get(category, []) if isinstance(x, dict)}
         for symbol, name in items.items():
+            fetched = False
             try:
                 hist = yf.Ticker(symbol).history(period="7d")
-                if len(hist) >= 2:
-                    close = hist["Close"].iloc[-1]
-                    prev = hist["Close"].iloc[-2]
+                # 過濾掉 Close 為 NaN 的列
+                valid_closes = [float(v) for v in hist["Close"].tolist() if is_valid_num(v) and float(v) > 0]
+                if len(valid_closes) >= 2:
+                    close = valid_closes[-1]
+                    prev = valid_closes[-2]
                     pct = ((close - prev) / prev) * 100
-                    result[category].append({
-                        "symbol": symbol,
-                        "name": name,
-                        "price": round(float(close), 3 if symbol == "TWD=X" else 2),
-                        "change_pct": round(float(pct), 2)
-                    })
-                    if symbol == "^GSPC":
-                        last_dt = hist.index[-1].date()
-                        latest_us_date_str = last_dt.strftime("%m/%d")
-                        expected_us_date = (NOW - datetime.timedelta(days=1)).date()
-                        if NOW.weekday() == 0:
-                            expected_us_date = (NOW - datetime.timedelta(days=3)).date()
-                        elif NOW.weekday() == 6:
-                            expected_us_date = (NOW - datetime.timedelta(days=2)).date()
-                        if last_dt < expected_us_date:
-                            is_us_closed = True
+                    if is_valid_num(close) and is_valid_num(pct):
+                        result[category].append({
+                            "symbol": symbol,
+                            "name": name,
+                            "price": round(close, 3 if symbol == "TWD=X" else 2),
+                            "change_pct": round(pct, 2)
+                        })
+                        fetched = True
+                        if symbol == "^GSPC":
+                            valid_idx = hist.dropna(subset=["Close"]).index
+                            last_dt = valid_idx[-1].date()
+                            latest_us_date_str = last_dt.strftime("%m/%d")
+                            expected_us_date = (NOW - datetime.timedelta(days=1)).date()
+                            if NOW.weekday() == 0:
+                                expected_us_date = (NOW - datetime.timedelta(days=3)).date()
+                            elif NOW.weekday() == 6:
+                                expected_us_date = (NOW - datetime.timedelta(days=2)).date()
+                            if last_dt < expected_us_date:
+                                is_us_closed = True
             except Exception as e:
                 print(f"Error fetching {symbol}: {e}")
 
+            # 若本次遇到 NaN 或連線失敗，自動沿用前一次有效數值（避免出現 NaN）
+            if not fetched and symbol in old_map:
+                old_item = old_map[symbol]
+                if is_valid_num(old_item.get("price")) and is_valid_num(old_item.get("change_pct")):
+                    result[category].append(old_item)
+
     # 第 5 格加入早上 05:00 收盤的台指期夜盤（若抓不到則沿用前次有效值）
     tx_night = get_tx_night_session()
-    if tx_night.get("price", 0) <= 0:
+    if not is_valid_num(tx_night.get("price")) or tx_night.get("price", 0) <= 0:
         old_indices = existing_us_market.get("indices", [])
-        old_tx = next((x for x in old_indices if "台指期" in x.get("name", "")), None)
+        old_tx = next((x for x in old_indices if "台指期" in x.get("name", "") and is_valid_num(x.get("price"))), None)
         if old_tx:
             tx_night = old_tx
-    if tx_night.get("price", 0) > 0:
+    if is_valid_num(tx_night.get("price")) and tx_night.get("price", 0) > 0:
         result["indices"].append(tx_night)
 
     result["market_status"] = {
@@ -165,7 +185,7 @@ def get_tpex_margin_from_histock():
                             clean_v = tds[1].replace(",", "").replace("億", "").strip()
                             try:
                                 v_f = float(clean_v)
-                                if 300 <= v_f <= 2500:
+                                if is_valid_num(v_f) and 300 <= v_f <= 2500:
                                     otc_table_map[m_d] = round(v_f, 1)
                                     if m_d not in days_order:
                                         days_order.append(m_d)
@@ -201,14 +221,14 @@ def get_tpex_margin_post(target_date):
 def get_tw_margin(existing_margin):
     prev_tpex_bal = existing_margin.get("tpex_balance", 0.0)
     prev_tpex_diff = existing_margin.get("tpex_diff", 0.0)
-    if prev_tpex_bal > 1800 or abs(prev_tpex_diff) >= 100:
+    if not is_valid_num(prev_tpex_bal) or prev_tpex_bal > 1800 or abs(prev_tpex_diff) >= 100:
         prev_tpex_bal = prev_tpex_diff = 0.0
 
     margin = {
         "date": existing_margin.get("date", ""),
         "status_label": "",
-        "twse_balance": existing_margin.get("twse_balance", 0.0),
-        "twse_diff": existing_margin.get("twse_diff", 0.0),
+        "twse_balance": existing_margin.get("twse_balance", 0.0) if is_valid_num(existing_margin.get("twse_balance")) else 0.0,
+        "twse_diff": existing_margin.get("twse_diff", 0.0) if is_valid_num(existing_margin.get("twse_diff")) else 0.0,
         "tpex_balance": prev_tpex_bal,
         "tpex_diff": prev_tpex_diff
     }
@@ -353,17 +373,31 @@ def generate_ai_brief(market_data, tw_chips):
         print(f"AI generation error: {e}")
         return {"one_liner": "市場數據已更新，留意權值股與法人籌碼動向", "points": []}
 
+def sanitize_json_obj(obj):
+    """遞迴清理任何潛在的 NaN / Infinity，確保瀏覽器 JSON.parse 絕不報錯"""
+    if isinstance(obj, float):
+        return 0.0 if (math.isnan(obj) or math.isinf(obj)) else obj
+    if isinstance(obj, dict):
+        return {k: sanitize_json_obj(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [sanitize_json_obj(v) for v in obj]
+    return obj
+
 def main():
     existing_data = {}
     if os.path.exists("data.json"):
-        with open("data.json", "r", encoding="utf-8") as f:
-            existing_data = json.load(f)
+        try:
+            with open("data.json", "r", encoding="utf-8") as f:
+                raw = f.read().replace(": NaN", ": 0").replace(":NaN", ":0")
+                existing_data = json.loads(raw)
+        except Exception as e:
+            print(f"讀取舊 data.json 異常（將重建）: {e}")
 
     us_market = get_us_market(existing_data.get("us_market", {}))
     tw_chips = get_tw_chips(existing_data.get("tw_chips", {}))
     ai_brief = generate_ai_brief(us_market, tw_chips)
 
-    output = {
+    output = sanitize_json_obj({
         "updated_at": NOW.strftime("%Y/%m/%d %H:%M"),
         "version_label": "盤後籌碼更新版" if NOW.hour >= 15 else "盤前早報版",
         "us_market": us_market,
@@ -372,10 +406,10 @@ def main():
         "upcoming_48h": existing_data.get("upcoming_48h", []),
         "calendar_weeks": existing_data.get("calendar_weeks", []),
         "earnings_chain": existing_data.get("earnings_chain", [])
-    }
+    })
 
     with open("data.json", "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
+        json.dump(output, f, ensure_ascii=False, indent=2, allow_nan=False)
     print("data.json 更新成功！")
 
 if __name__ == "__main__":
