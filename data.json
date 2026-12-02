@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026/12/03 05:02",
+  "updated_at": "2026/12/03 07:01",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
       {
         "symbol": "^DJI",
         "name": "道瓊指數",
-        "price": 51257.38,
+        "price": 51257.32,
         "change_pct": 0.63
       },
       {
         "symbol": "^GSPC",
         "name": "S&P 500",
-        "price": 7401.42,
+        "price": 7401.26,
         "change_pct": -0.04
       },
       {
@@ -30,9 +30,9 @@
       {
         "symbol": "TXN · 05:00收盤",
         "name": "台指期夜盤",
-        "price": 42279.0,
-        "change_pct": 1.79,
-        "diff_pts": 743.0
+        "price": 41394.0,
+        "change_pct": 0.67,
+        "diff_pts": 277.0
       }
     ],
     "mag7": [
@@ -115,8 +115,8 @@
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 370.73,
-        "change_pct": -2.01
+        "price": 370.61,
+        "change_pct": -2.04
       },
       {
         "symbol": "ASX",
@@ -127,14 +127,14 @@
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 13.97,
-        "change_pct": -4.45
+        "price": 13.96,
+        "change_pct": -4.51
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 49.37,
-        "change_pct": -0.74
+        "price": 49.36,
+        "change_pct": -0.76
       }
     ],
     "macro": [
@@ -147,25 +147,25 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 87.18,
-        "change_pct": 0.89
+        "price": 87.44,
+        "change_pct": 1.19
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 18.22,
-        "change_pct": -5.4
+        "price": 18.38,
+        "change_pct": -4.57
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.82,
+        "price": 104.83,
         "change_pct": 0.1
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.965,
+        "price": 32.966,
         "change_pct": 0.28
       }
     ],
@@ -195,7 +195,7 @@
     }
   },
   "ai_brief": {
-    "one_liner": "台指期夜盤收 42,279（+743點），觀察外資現貨買賣動向",
+    "one_liner": "台指期夜盤收 41,394（+277點），觀察外資現貨買賣動向",
     "points": [
       {
         "title": "美股科技與費半表現",
@@ -203,7 +203,7 @@
       },
       {
         "title": "台指期夜盤籌碼風向",
-        "desc": "台指期夜盤 05:00 收在 42,279 點（+743 點 / +1.79%），反映隔夜資金對開盤預期。"
+        "desc": "台指期夜盤 05:00 收在 41,394 點（+277 點 / +0.67%），反映隔夜資金對開盤預期。"
       },
       {
         "title": "法人動向與櫃買融資",
