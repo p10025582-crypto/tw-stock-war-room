@@ -18,13 +18,11 @@
       font-family: 'JetBrains Mono', monospace;
       font-variant-numeric: tabular-nums;
     }
-    /* 方案 2：高對比銳利線框主卡片 */
     .card-bg {
       background-color: #111622;
       border: 1px solid #3b4b68;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
-    /* 內部子數據方塊 */
     .sub-tile {
       background-color: #192234;
       border: 1px solid #334361;
@@ -53,7 +51,6 @@
   <header class="sticky top-0 z-40 backdrop-blur-md bg-[#05070c]/95 border-b border-[#3b4b68]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
-        <!-- 左側標題與狀態 -->
         <div class="flex items-start sm:items-center gap-3.5">
           <div class="w-11 h-11 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950 font-black text-2xl shrink-0 shadow-lg shadow-amber-500/25">
             戰
@@ -71,7 +68,6 @@
           </div>
         </div>
 
-        <!-- 右側 AI 一句話核心定調 -->
         <div class="bg-[#111622] border border-amber-500/60 rounded-xl px-4 py-3 lg:max-w-xl">
           <div class="flex items-center justify-between gap-2 text-xs sm:text-sm text-amber-400 font-extrabold mb-1">
             <span>⚡ AI 盤勢一句話定調</span>
@@ -83,10 +79,8 @@
         </div>
       </div>
 
-      <!-- 休市狀態動態提醒橫幅 -->
       <div id="market-status-bar" class="hidden flex flex-wrap items-center gap-2 mt-3 pt-2.5 border-t border-slate-800"></div>
 
-      <!-- 頁籤切換器 -->
       <nav class="flex flex-wrap items-center gap-2.5 mt-3.5">
         <button onclick="switchTab('brief')" id="btn-brief" class="tab-active px-4 py-2 rounded-xl text-sm sm:text-[15px] transition cursor-pointer">
           📊 每日盤前早報
@@ -106,7 +100,6 @@
     <!-- ==================== 分頁一：每日盤前早報 ==================== -->
     <section id="tab-brief" class="space-y-6">
 
-      <!-- 置頂：未來 48 小時即將發生事件倒數 -->
       <div class="card-bg rounded-2xl p-4 sm:p-5 border-l-4 border-l-amber-500">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
           <div class="flex items-center gap-2.5">
@@ -120,7 +113,6 @@
         <div id="upcoming-events" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
       </div>
 
-      <!-- 美股四大指數 & 台指期夜盤收盤（5欄並列） -->
       <div>
         <div class="flex items-center justify-between gap-2 mb-3">
           <h2 class="text-[17px] sm:text-[19px] font-black text-white flex items-center gap-2.5">
@@ -132,12 +124,9 @@
         <div id="us-indices" class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-3.5"></div>
       </div>
 
-      <!-- 中段雙欄：左側美股科技半導體 ｜ 右側台股籌碼與融資 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-        <!-- 左側 7 欄：科技七巨頭、AI 半導體、台灣 ADR -->
         <div class="lg:col-span-7 space-y-6">
-          <!-- 科技七巨頭 -->
           <div class="card-bg rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-slate-800">
               <h3 class="text-[17px] sm:text-[19px] font-black text-white">🚀 美股科技七巨頭</h3>
@@ -146,7 +135,6 @@
             <div id="us-mag7" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
           </div>
 
-          <!-- AI 與半導體關鍵股（統一改為 4 欄確保字體放大後不擠壓） -->
           <div class="card-bg rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between gap-2 mb-3.5 pb-2.5 border-b border-slate-800">
               <h3 class="text-[17px] sm:text-[19px] font-black text-white">⚡ AI 晶片與半導體指標股</h3>
@@ -155,7 +143,6 @@
             <div id="us-semi" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
           </div>
 
-          <!-- 台灣 ADR & 宏觀指標 -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div class="card-bg rounded-2xl p-4 sm:p-5">
               <h3 class="text-[17px] sm:text-[18px] font-black text-amber-400 mb-3.5 pb-2 border-b border-slate-800">🇹🇼 台灣 ADR 表現</h3>
@@ -168,10 +155,8 @@
           </div>
         </div>
 
-        <!-- 右側 5 欄：台股三大法人買賣超 ＋ 上市櫃融資餘額 ＋ AI 觀點 -->
         <div class="lg:col-span-5 space-y-6">
 
-          <!-- 三大法人買賣超 -->
           <div class="card-bg rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between gap-2 mb-1">
               <h3 class="text-[17px] sm:text-[19px] font-black text-white">🏦 三大法人買賣超</h3>
@@ -181,7 +166,6 @@
             <div id="tw-institutional" class="space-y-2.5"></div>
           </div>
 
-          <!-- 上市與上櫃融資餘額 -->
           <div class="card-bg rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between flex-wrap gap-1.5 mb-3.5">
               <h3 class="text-[17px] sm:text-[19px] font-black text-white">💳 上市 / 上櫃融資餘額</h3>
@@ -190,7 +174,6 @@
             <div id="tw-margin" class="grid grid-cols-2 gap-3"></div>
           </div>
 
-          <!-- AI 盤前看盤邏輯 -->
           <div class="card-bg rounded-2xl p-4 sm:p-5 border-amber-500/60">
             <h3 class="text-[17px] sm:text-[19px] font-black text-amber-400 mb-3.5 pb-2 border-b border-slate-800">🧠 AI 盤前 3 大觀察重點</h3>
             <div id="ai-points" class="space-y-3"></div>
@@ -230,97 +213,76 @@
   </main>
 
   <script>
+    // 自動依據瀏覽器真實系統日期生成備援行事曆（即使離線或未更新也不會日期錯位）
+    function getClientDynamicCalendarFallback() {
+      const now = new Date();
+      const wd = now.getDay(); // 0=日, 1=一 ... 6=六
+      const diffToMon = wd === 0 ? 1 : (1 - wd);
+      const w1Mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+      const names = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+
+      const fmtMd = (d) => `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+      const todayMd = fmtMd(now);
+
+      const makeWeek = (monDate, prefix) => {
+        const friDate = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() + 4);
+        const days = [];
+        for (let i = 0; i < 5; i++) {
+          const d = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() + i);
+          const md = fmtMd(d);
+          const evs = [];
+          if (i === 0) evs.push({ time: "09:00", type: "MACRO", title: "本週國際股市與台股開盤資金動向觀察", hot: false });
+          if (i === 1) evs.push({ time: "14:30", type: "EARNINGS", title: "台股上市櫃法說會與法人籌碼調整", hot: false });
+          if (i === 2) evs.push({ time: "13:30", type: "MACRO", title: "台股週選擇權結算", hot: false });
+          if (i === 3) evs.push({ time: "21:30", type: "MACRO", title: "美國當週初領失業金人數", hot: false });
+          if (i === 4) evs.push({ time: "22:00", type: "MACRO", title: "美國總經數據與週末前國際盤風向", hot: false });
+          days.push({
+            date: `${names[d.getDay()]} ${md}`,
+            md: md,
+            is_today: md === todayMd,
+            is_past: d < new Date(now.getFullYear(), now.getMonth(), now.getDate()),
+            events: evs
+          });
+        }
+        return { week_label: `${prefix} (${fmtMd(monDate)} - ${fmtMd(friDate)})`, days };
+      };
+
+      return [
+        makeWeek(w1Mon, "本週重點時程 (W1)"),
+        makeWeek(new Date(w1Mon.getFullYear(), w1Mon.getMonth(), w1Mon.getDate() + 7), "下週提前預警 (W2)")
+      ];
+    }
+
     const FALLBACK_DATA = {
-      updated_at: "2026/12/02 07:00",
+      updated_at: "--/-- --:--",
       version_label: "盤前早報版",
       ai_brief: {
-        one_liner: "費半強彈領軍、台指期夜盤收紅，開盤留意權值與半導體表現",
+        one_liner: "正在同步最新市場數據...",
         points: [
-          { title: "美股科技與費半走強", desc: "費城半導體上漲 2.74%、那斯達克勁揚 1.45%，有利台股電子權值開盤氣勢。" },
-          { title: "台指期夜盤同步收漲", desc: "台指期夜盤於 05:00 收紅，顯示外資與夜盤資金偏多看待今日台股開盤。" },
-          { title: "留意法人與櫃買融資", desc: "觀察早盤現貨開出後外資回補力道，以及中小型題材股延續性。" }
+          { title: "數據同步中", desc: "請稍候或重新整理以取得最新盤前分析重點。" }
         ]
       },
       upcoming_48h: [
-        { time: "今日 23:00", tag: "總經數據", title: "美國 11 月 ISM 製造業 PMI & JOLTS 職位空缺", hot: false },
-        { time: "明日 05:00", tag: "美股財報", title: "Marvell、Credo 盤後財報公布（檢視 ASIC 訂單）", hot: false },
-        { time: "明日 21:15", tag: "就業前哨", title: "美國 11 月 ADP 民間就業報告（小非農）", hot: false }
+        { time: "本週 13:30", tag: "總經/結算", title: "台股週選擇權結算", hot: false },
+        { time: "週四 21:30", tag: "總經/結算", title: "美國當週初領失業金人數", hot: false },
+        { time: "週五 22:00", tag: "總經/結算", title: "美國總經數據與國際盤風向", hot: false }
       ],
       us_market: {
         market_status: { is_closed: false, label: "" },
-        indices: [
-          { symbol: "^DJI", name: "道瓊指數", price: 50823.73, change_pct: 0.18 },
-          { symbol: "^GSPC", name: "S&P 500", price: 7344.73, change_pct: 0.65 },
-          { symbol: "^IXIC", name: "那斯達克", price: 24479.21, change_pct: 1.45 },
-          { symbol: "^SOX", name: "費城半導體", price: 9438.71, change_pct: 2.74 },
-          { symbol: "TXN · 05:00收盤", name: "台指期夜盤", price: 28450, change_pct: 0.82, diff_pts: 232 }
-        ],
-        mag7: [
-          { symbol: "NVDA", name: "NVIDIA", price: 158.40, change_pct: 3.12 },
-          { symbol: "AAPL", name: "Apple", price: 242.10, change_pct: 0.54 },
-          { symbol: "MSFT", name: "Microsoft", price: 448.90, change_pct: 0.88 },
-          { symbol: "GOOGL", name: "Alphabet", price: 186.20, change_pct: 1.15 },
-          { symbol: "AMZN", name: "Amazon", price: 215.60, change_pct: 0.92 },
-          { symbol: "META", name: "Meta", price: 612.30, change_pct: 1.40 },
-          { symbol: "TSLA", name: "Tesla", price: 358.80, change_pct: -0.65 }
-        ],
-        semi: [
-          { symbol: "AVGO", name: "博通", price: 192.50, change_pct: 2.45 },
-          { symbol: "AMD", name: "AMD", price: 148.20, change_pct: 1.85 },
-          { symbol: "MU", name: "美光", price: 108.60, change_pct: 3.40 },
-          { symbol: "MRVL", name: "Marvell", price: 96.40, change_pct: 2.90 },
-          { symbol: "INTC", name: "英特爾", price: 24.15, change_pct: -0.41 }
-        ],
-        adr: [
-          { symbol: "TSM", name: "台積電 ADR", price: 204.80, change_pct: 2.65 },
-          { symbol: "ASX", name: "日月光 ADR", price: 11.25, change_pct: 1.35 },
-          { symbol: "UMC", name: "聯電 ADR", price: 7.42, change_pct: 0.40 },
-          { symbol: "CHT", name: "中華電信 ADR", price: 39.10, change_pct: -0.15 }
-        ],
-        macro: [
-          { symbol: "^TNX", name: "美債10年期", price: 4.18, change_pct: -0.95 },
-          { symbol: "CL=F", name: "WTI原油", price: 68.45, change_pct: -0.72 },
-          { symbol: "^VIX", name: "VIX恐慌指數", price: 13.85, change_pct: -4.20 },
-          { symbol: "DX-Y.NYB", name: "美元指數", price: 105.92, change_pct: 0.12 },
-          { symbol: "TWD=X", name: "美元/台幣", price: 32.465, change_pct: -0.18 }
-        ]
+        indices: [],
+        mag7: [],
+        semi: [],
+        adr: [],
+        macro: []
       },
       tw_chips: {
-        date: "12/01",
+        date: "--/--",
         is_closed: false,
-        status_label: "顯示前日 12/01 收盤籌碼",
-        institutional: { foreign: 142.5, trust: 38.2, dealer: 15.6, total: 196.3 },
-        margin: {
-          date: "12/01",
-          status_label: "12/01 最新結算",
-          twse_balance: 3245.8,
-          twse_diff: 18.4,
-          tpex_balance: 1124.6,
-          tpex_diff: 9.2
-        }
+        status_label: "",
+        institutional: { foreign: 0, trust: 0, dealer: 0, total: 0 },
+        margin: { date: "--/--", status_label: "", twse_balance: 0, twse_diff: 0, tpex_balance: 0, tpex_diff: 0 }
       },
-      calendar_weeks: [
-        {
-          week_label: "本週重點時程 (W1)",
-          days: [
-            { date: "週一 12/01", is_today: false, is_past: true, events: [{ time: "23:00", type: "MACRO", title: "美國 ISM 製造業 PMI", hot: false }] },
-            { date: "週二 12/02", is_today: true, is_past: false, events: [{ time: "23:00", type: "MACRO", title: "美國 JOLTS 職位空缺數", hot: false }] },
-            { date: "週三 12/03", is_today: false, is_past: false, events: [{ time: "05:00", type: "EARNINGS", title: "Marvell、Credo 盤後財報", hot: true }, { time: "13:30", type: "MACRO", title: "台股週選擇權結算", hot: false }, { time: "21:15", type: "MACRO", title: "美國 ADP 小非農就業報告", hot: false }] },
-            { date: "週四 12/04", is_today: false, is_past: false, events: [{ time: "21:30", type: "MACRO", title: "美國初領失業金人數", hot: false }] },
-            { date: "週五 12/05", is_today: false, is_past: false, events: [{ time: "21:30", type: "MACRO", title: "🔥 美國 11 月非農就業報告 & 失業率", hot: true }] }
-          ]
-        },
-        {
-          week_label: "下週提前預警 (W2)",
-          days: [
-            { date: "週一 12/08", is_today: false, is_past: false, events: [{ time: "14:00", type: "EARNINGS", title: "台股上市櫃 11 月營收陸續公布", hot: false }] },
-            { date: "週二 12/09", is_today: false, is_past: false, events: [{ time: "05:00", type: "EARNINGS", title: "Oracle 甲骨文盤後財報（AI 雲端資本支出）", hot: true }] },
-            { date: "週三 12/10", is_today: false, is_past: false, events: [{ time: "17:00", type: "EARNINGS", title: "上市櫃 11 月營收公布截止日", hot: false }, { time: "21:30", type: "MACRO", title: "🔥 美國 11 月 CPI 消費者物價指數", hot: true }] },
-            { date: "週四 12/11", is_today: false, is_past: false, events: [{ time: "05:00", type: "EARNINGS", title: "🔥 Broadcom 博通盤後財報（AI ASIC 指標）", hot: true }, { time: "21:30", type: "MACRO", title: "美國 11 月 PPI 生產者物價指數", hot: false }] },
-            { date: "週五 12/12", is_today: false, is_past: false, events: [{ time: "13:30", type: "MACRO", title: "台灣 50 / 富時指數季度調整盤後生效", hot: false }] }
-          ]
-        }
-      ],
+      calendar_weeks: getClientDynamicCalendarFallback(),
       earnings_chain: [
         {
           us_stock: "NVIDIA (NVDA)",
@@ -413,8 +375,13 @@
     }
 
     function renderCalendar() {
-      const weeks = pickList(GLOBAL_DATA.calendar_weeks, FALLBACK_DATA.calendar_weeks);
+      const weeks = pickList(GLOBAL_DATA.calendar_weeks, getClientDynamicCalendarFallback());
       const container = document.getElementById("calendar-container");
+
+      // 即時取得裝置當下 MM/DD，動態校準 TODAY 框框
+      const now = new Date();
+      const realTodayMd = `${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+
       container.innerHTML = weeks.map(w => {
         const daysHtml = (w.days || []).map(d => {
           const filteredEvents = (d.events || []).filter(ev => {
@@ -424,17 +391,21 @@
           });
           if (filteredEvents.length === 0) return "";
 
-          const cardStyle = d.is_today
+          // 自動比對字串中的 MM/DD 是否等於今天真實日期
+          const dayMd = d.md || (String(d.date).match(/\d{2}\/\d{2}/) || [""])[0];
+          const isRealToday = (dayMd === realTodayMd);
+
+          const cardStyle = isRealToday
             ? "bg-amber-500/15 border-amber-500"
-            : d.is_past
+            : d.is_past && !isRealToday
               ? "bg-[#111622]/60 border-slate-800 opacity-65"
               : "sub-tile";
 
           return `
             <div class="rounded-xl border p-4 ${cardStyle}">
               <div class="flex items-center justify-between mb-2.5">
-                <span class="text-[16px] font-black ${d.is_today ? 'text-amber-400' : 'text-white'}">${d.date}</span>
-                ${d.is_today ? '<span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black">TODAY</span>' : ''}
+                <span class="text-[16px] font-black ${isRealToday ? 'text-amber-400' : 'text-white'}">${d.date}</span>
+                ${isRealToday ? '<span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black">TODAY</span>' : ''}
               </div>
               <div class="space-y-2.5">
                 ${filteredEvents.map(ev => `
@@ -458,11 +429,9 @@
     }
 
     function renderDashboard(data) {
-      // 1. 頂部更新時間與 AI 一句話
       document.getElementById("update-badge").textContent = `更新：${data.updated_at || "--"} · ${data.version_label || "戰情版"}`;
       document.getElementById("ai-one-liner").textContent = (data.ai_brief && data.ai_brief.one_liner) || FALLBACK_DATA.ai_brief.one_liner;
 
-      // 2. 休市動態提醒橫幅
       const statusBar = document.getElementById("market-status-bar");
       const badges = [];
       if (data.us_market && data.us_market.market_status && data.us_market.market_status.is_closed) {
@@ -478,7 +447,6 @@
         statusBar.classList.add("hidden");
       }
 
-      // 3. 即將發生行事曆（無黃框，全站統一子方塊風格 + 放大字級）
       const upcoming = pickList(data.upcoming_48h, FALLBACK_DATA.upcoming_48h);
       document.getElementById("upcoming-events").innerHTML = upcoming.map(ev => `
         <div class="sub-tile rounded-xl p-3.5 sm:p-4 flex flex-col justify-between">
@@ -490,7 +458,6 @@
         </div>
       `).join("");
 
-      // 4. 美股四大指數 & 台指期夜盤收盤（L3 放大規範：股名15px、點數24-26px、漲跌14px）
       const indices = pickList(data.us_market && data.us_market.indices, FALLBACK_DATA.us_market.indices);
       document.getElementById("us-indices").innerHTML = indices.map((item, idx) => {
         const c = formatPctColor(item.change_pct);
@@ -519,7 +486,6 @@
         `;
       }).join("");
 
-      // 5. 科技七巨頭（L4 放大規範：代碼15px、現價14px、漲跌17px）
       const mag7 = pickList(data.us_market && data.us_market.mag7, FALLBACK_DATA.us_market.mag7);
       document.getElementById("us-mag7").innerHTML = mag7.map(item => {
         const c = formatPctColor(item.change_pct);
@@ -534,7 +500,6 @@
         `;
       }).join("");
 
-      // 6. AI 半導體指標股（L4 放大規範：股名15px、現價14px、漲跌17px，4欄寬裕佈局）
       const semi = pickList(data.us_market && data.us_market.semi, FALLBACK_DATA.us_market.semi);
       document.getElementById("us-semi").innerHTML = semi.map(item => {
         const c = formatPctColor(item.change_pct);
@@ -549,7 +514,6 @@
         `;
       }).join("");
 
-      // 7. 台灣 ADR（L5 放大規範：項目15px、現價15px、漲跌14px）
       const adr = pickList(data.us_market && data.us_market.adr, FALLBACK_DATA.us_market.adr);
       document.getElementById("us-adr").innerHTML = adr.map(item => {
         const c = formatPctColor(item.change_pct);
@@ -564,7 +528,6 @@
         `;
       }).join("");
 
-      // 8. 宏觀與匯率（L5 放大規範）
       const macro = pickList(data.us_market && data.us_market.macro, FALLBACK_DATA.us_market.macro);
       document.getElementById("us-macro").innerHTML = macro.map(item => {
         const c = formatPctColor(item.change_pct);
@@ -580,7 +543,6 @@
         `;
       }).join("");
 
-      // 9. 三大法人買賣超（L5 放大規範：項目15-16px、金額17-22px）
       const chips = data.tw_chips || FALLBACK_DATA.tw_chips;
       const inst = chips.institutional || FALLBACK_DATA.tw_chips.institutional;
       document.getElementById("inst-date-tag").textContent = `${chips.date || "--/--"} · 億元`;
@@ -608,7 +570,6 @@
         </div>
       `;
 
-      // 10. 上市 / 上櫃融資餘額（L5 放大規範）
       const margin = chips.margin || FALLBACK_DATA.tw_chips.margin;
       document.getElementById("margin-status-tag").textContent = margin.status_label || `${margin.date || "--/--"} 結算`;
       const twseDiffFmt = formatSignedBillion(margin.twse_diff);
@@ -635,7 +596,6 @@
         </div>
       `;
 
-      // 11. AI 盤前 3 大觀察重點（L6 放大規範：內文15-16px）
       const points = pickList(data.ai_brief && data.ai_brief.points, FALLBACK_DATA.ai_brief.points);
       document.getElementById("ai-points").innerHTML = points.map((p, i) => `
         <div class="sub-tile rounded-xl p-3.5 sm:p-4">
@@ -644,7 +604,6 @@
         </div>
       `).join("");
 
-      // 12. 渲染雙週行事曆與財報供應鏈
       renderCalendar();
 
       const chains = pickList(data.earnings_chain, FALLBACK_DATA.earnings_chain);
