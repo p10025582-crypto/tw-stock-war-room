@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/02 13:14",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/02 15:44",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -147,8 +147,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 86.75,
-        "change_pct": 0.39
+        "price": 87.44,
+        "change_pct": 1.19
       },
       {
         "symbol": "^VIX",
@@ -159,14 +159,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.67,
-        "change_pct": -0.05
+        "price": 104.63,
+        "change_pct": -0.08
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.94,
-        "change_pct": 0.2
+        "price": 32.958,
+        "change_pct": 0.26
       }
     ],
     "market_status": {
@@ -176,18 +176,18 @@
     }
   },
   "tw_chips": {
-    "date": "12/01",
+    "date": "12/02",
     "is_closed": false,
-    "status_label": "顯示前日 12/01 收盤籌碼",
+    "status_label": "顯示前日 12/02 收盤籌碼",
     "institutional": {
-      "foreign": 17.6,
-      "trust": 245.8,
-      "dealer": 2.0,
-      "total": 265.4
+      "foreign": -2.7,
+      "trust": 49.0,
+      "dealer": -56.9,
+      "total": -10.6
     },
     "margin": {
       "date": "12/01",
-      "status_label": "12/01 最新結算",
+      "status_label": "12/01 數據（當日約 21:30 公布）",
       "twse_balance": 4340.5,
       "twse_diff": 29.9,
       "tpex_balance": 1310.1,
@@ -207,7 +207,7 @@
       },
       {
         "title": "法人動向與櫃買融資",
-        "desc": "前日外資 +17.6 億、投信 +245.8 億，上櫃融資增減 +8.8 億，觀察中小型股延續性。"
+        "desc": "前日外資 -2.7 億、投信 +49.0 億，上櫃融資增減 +8.8 億，觀察中小型股延續性。"
       }
     ]
   },
