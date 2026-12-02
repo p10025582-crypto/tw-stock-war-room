@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/02 15:44",
+  "updated_at": "2026/12/02 17:06",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -147,26 +147,26 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 87.44,
-        "change_pct": 1.19
+        "price": 87.54,
+        "change_pct": 1.31
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 19.26,
-        "change_pct": -12.3
+        "price": 19.88,
+        "change_pct": 3.22
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.63,
-        "change_pct": -0.08
+        "price": 104.72,
+        "change_pct": -0.0
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.958,
-        "change_pct": 0.26
+        "price": 32.974,
+        "change_pct": 0.31
       }
     ],
     "market_status": {
@@ -377,12 +377,6 @@
               "hot": true
             },
             {
-              "time": "21:30",
-              "type": "MACRO",
-              "title": "🔥 美國 11 月 CPI 消費者物價指數 & 核心 CPI",
-              "hot": true
-            },
-            {
               "time": "05:00",
               "type": "EARNINGS",
               "title": "🔥 Broadcom 博通 (AVGO) 盤後財報公布（台灣時間清晨）",
@@ -393,6 +387,12 @@
               "type": "EARNINGS",
               "title": "🇹🇼 台股上市櫃上月合併營收公布截止日（追蹤台積電/鴻海/廣達等）",
               "hot": false
+            },
+            {
+              "time": "21:30",
+              "type": "MACRO",
+              "title": "🔥 美國 11 月 CPI 消費者物價指數 & 核心 CPI",
+              "hot": true
             },
             {
               "time": "21:30",
