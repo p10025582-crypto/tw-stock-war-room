@@ -108,7 +108,6 @@ def get_us_market(existing_us_market=None):
             fetched = False
             try:
                 hist = yf.Ticker(symbol).history(period="7d")
-                # 過濾掉 Close 為 NaN 的列
                 valid_closes = [float(v) for v in hist["Close"].tolist() if is_valid_num(v) and float(v) > 0]
                 if len(valid_closes) >= 2:
                     close = valid_closes[-1]
@@ -136,13 +135,11 @@ def get_us_market(existing_us_market=None):
             except Exception as e:
                 print(f"Error fetching {symbol}: {e}")
 
-            # 若本次遇到 NaN 或連線失敗，自動沿用前一次有效數值（避免出現 NaN）
             if not fetched and symbol in old_map:
                 old_item = old_map[symbol]
                 if is_valid_num(old_item.get("price")) and is_valid_num(old_item.get("change_pct")):
                     result[category].append(old_item)
 
-    # 第 5 格加入早上 05:00 收盤的台指期夜盤（若抓不到則沿用前次有效值）
     tx_night = get_tx_night_session()
     if not is_valid_num(tx_night.get("price")) or tx_night.get("price", 0) <= 0:
         old_indices = existing_us_market.get("indices", [])
@@ -347,10 +344,55 @@ def get_tw_chips(existing_chips):
     }
     return chips
 
+def build_rule_based_brief(market_data, tw_chips):
+    """真實數據規則備援引擎：即使 Gemini API 異常，也根據當下真實抓到的數字組出分析，絕不使用舊範例"""
+    indices = {x.get("symbol", ""): x for x in market_data.get("indices", [])}
+    sox = indices.get("^SOX", {})
+    ixic = indices.get("^IXIC", {})
+    tx = next((x for x in market_data.get("indices", []) if "台指期" in x.get("name", "")), {})
+    inst = tw_chips.get("institutional", {})
+    margin = tw_chips.get("margin", {})
+
+    sox_pct = sox.get("change_pct", 0.0)
+    ixic_pct = ixic.get("change_pct", 0.0)
+    tx_price = int(tx.get("price", 0))
+    tx_diff = int(tx.get("diff_pts", 0))
+    tx_pct = tx.get("change_pct", 0.0)
+    foreign_val = inst.get("foreign", 0.0)
+    trust_val = inst.get("trust", 0.0)
+    tpex_diff = margin.get("tpex_diff", 0.0)
+
+    # 一句話定調
+    if tx_diff > 50 and sox_pct > 0:
+        one_liner = f"費半漲 {sox_pct:+.2f}%、夜盤漲 {tx_diff} 點，留意電子權值開盤攻勢"
+    elif tx_diff < -50 and sox_pct < 0:
+        one_liner = f"費半跌 {sox_pct:+.2f}%、夜盤跌 {abs(tx_diff)} 點，開盤留意回測支撐力道"
+    elif tx_price > 0:
+        one_liner = f"台指期夜盤收 {tx_price:,}（{tx_diff:+d}點），觀察外資現貨買賣動向"
+    else:
+        one_liner = f"費半 {sox_pct:+.2f}%、那指 {ixic_pct:+.2f}%，聚焦台股權值與法人籌碼"
+
+    points = [
+        {
+            "title": "美股科技與費半表現",
+            "desc": f"費城半導體收 {sox_pct:+.2f}%、那斯達克 {ixic_pct:+.2f}%，直接牽動今日台股半導體與電子權值表現。"
+        },
+        {
+            "title": "台指期夜盤籌碼風向",
+            "desc": f"台指期夜盤 05:00 收在 {tx_price:,} 點（{tx_diff:+d} 點 / {tx_pct:+.2f}%），反映隔夜資金對開盤預期。" if tx_price > 0 else "留意早盤期現貨價差變化與權值股開盤跳空幅度。"
+        },
+        {
+            "title": "法人動向與櫃買融資",
+            "desc": f"前日外資 {foreign_val:+.1f} 億、投信 {trust_val:+.1f} 億，上櫃融資增減 {tpex_diff:+.1f} 億，觀察中小型股延續性。"
+        }
+    ]
+    return {"one_liner": one_liner, "points": points}
+
 def generate_ai_brief(market_data, tw_chips):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
-        return {"one_liner": "請設定 GEMINI_API_KEY 以啟用自動盤勢分析", "points": []}
+        print("未設定 GEMINI_API_KEY，改用真實數據規則備援引擎。")
+        return build_rule_based_brief(market_data, tw_chips)
 
     is_us_closed = market_data.get("market_status", {}).get("is_closed", False)
     client = genai.Client(api_key=api_key)
@@ -365,16 +407,29 @@ def generate_ai_brief(market_data, tw_chips):
     1. "one_liner": 不超過 22 字的今日一句話核心定調（可納入台指期夜盤表現）。
     2. "points": 包含 3 個物件的陣列，每個物件有 "title"（4-7字標題）與 "desc"（35字內對台股開盤、籌碼或族群的具體觀察）。
     """
-    try:
-        response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
-        text = response.text.strip().removeprefix("```json").removesuffix("```").strip()
-        return json.loads(text)
-    except Exception as e:
-        print(f"AI generation error: {e}")
-        return {"one_liner": "市場數據已更新，留意權值股與法人籌碼動向", "points": []}
+
+    # 多模型自動備援鏈：依序嘗試可用模型
+    candidate_models = [
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+        "gemini-flash-latest",
+        "gemini-2.5-pro"
+    ]
+    for m_name in candidate_models:
+        try:
+            response = client.models.generate_content(model=m_name, contents=prompt)
+            text = response.text.strip().removeprefix("```json").removesuffix("```").strip()
+            parsed = json.loads(text)
+            if parsed.get("one_liner") and isinstance(parsed.get("points"), list) and len(parsed["points"]) > 0:
+                print(f"AI 摘要生成成功（使用模型：{m_name}）")
+                return parsed
+        except Exception as e:
+            print(f"模型 {m_name} 呼叫失敗: {e}")
+
+    print("所有 Gemini 模型皆無法呼叫，啟動真實數據規則備援引擎。")
+    return build_rule_based_brief(market_data, tw_chips)
 
 def sanitize_json_obj(obj):
-    """遞迴清理任何潛在的 NaN / Infinity，確保瀏覽器 JSON.parse 絕不報錯"""
     if isinstance(obj, float):
         return 0.0 if (math.isnan(obj) or math.isinf(obj)) else obj
     if isinstance(obj, dict):
