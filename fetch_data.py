@@ -2,7 +2,6 @@ import os
 import re
 import math
 import json
-import calendar
 import datetime
 import requests
 from bs4 import BeautifulSoup
@@ -16,7 +15,112 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 }
 
-WEEKDAY_NAMES = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"]
+# 內建 2026-2027 美、台、日三大央行官方利率決策時程表（台灣時間 YYYY-MM-DD）
+CENTRAL_BANK_EVENTS = {
+    "2026-12-04": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 11 月非農就業報告 & 失業率（牽動降息預期）", "hot": True}],
+    "2026-12-10": [
+        {"time": "03:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議 & 經濟預測點陣圖（03:30 記者會）", "hot": True},
+        {"time": "21:30", "type": "MACRO", "title": "🔥 美國 11 月 CPI 消費者物價指數 & 核心 CPI", "hot": True}
+    ],
+    "2026-12-11": [{"time": "21:30", "type": "MACRO", "title": "美國 11 月 PPI 生產者物價指數", "hot": False}],
+    "2026-12-17": [{"time": "16:30", "type": "MACRO", "title": "🇹🇼 台灣央行第四季理監事會利率決議 & 記者會", "hot": True}],
+    "2026-12-18": [
+        {"time": "11:00", "type": "MACRO", "title": "🇯🇵 日本央行 (BOJ) 利率決策會議結果（14:30 總裁記者會）", "hot": True},
+        {"time": "21:30", "type": "MACRO", "title": "🔥 美國 11 月 PCE 核心個人消費支出物價指數", "hot": True}
+    ],
+    "2027-01-22": [{"time": "11:00", "type": "MACRO", "title": "🇯🇵 日本央行 (BOJ) 利率決策 & 經濟展望報告", "hot": True}],
+    "2027-01-28": [{"time": "03:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議（03:30 記者會）", "hot": True}],
+    "2027-03-18": [
+        {"time": "02:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議 & 點陣圖（02:30 記者會）", "hot": True},
+        {"time": "11:00", "type": "MACRO", "title": "🇯🇵 日本央行 (BOJ) 利率決策會議結果", "hot": True},
+        {"time": "16:30", "type": "MACRO", "title": "🇹🇼 台灣央行第一季理監事會利率決議 & 記者會", "hot": True}
+    ],
+    "2027-04-28": [{"time": "11:00", "type": "MACRO", "title": "🇯🇵 日本央行 (BOJ) 利率決策 & 經濟展望報告", "hot": True}],
+    "2027-04-29": [{"time": "02:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議（02:30 記者會）", "hot": True}],
+    "2027-06-17": [{"time": "02:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議 & 點陣圖（02:30 記者會）", "hot": True}]
+}
+
+# 自動偵測財報／法說會日期的台美核心企業名單
+TRACKED_EARNINGS_COMPANIES = [
+    {"symbol": "NVDA", "name": "NVIDIA 輝達", "market": "US", "hot": True},
+    {"symbol": "AVGO", "name": "Broadcom 博通", "market": "US", "hot": True},
+    {"symbol": "MRVL", "name": "Marvell 邁威爾", "market": "US", "hot": True},
+    {"symbol": "AAPL", "name": "Apple 蘋果", "market": "US", "hot": True},
+    {"symbol": "MSFT", "name": "Microsoft 微軟", "market": "US", "hot": True},
+    {"symbol": "GOOGL", "name": "Alphabet 谷歌", "market": "US", "hot": True},
+    {"symbol": "AMZN", "name": "Amazon 亞馬遜", "market": "US", "hot": True},
+    {"symbol": "META", "name": "Meta", "market": "US", "hot": True},
+    {"symbol": "MU", "name": "Micron 美光", "market": "US", "hot": True},
+    {"symbol": "AMD", "name": "AMD 超微", "market": "US", "hot": False},
+    {"symbol": "ORCL", "name": "Oracle 甲骨文", "market": "US", "hot": False},
+    {"symbol": "CRM", "name": "Salesforce", "market": "US", "hot": False},
+    {"symbol": "ASML", "name": "ASML 艾司摩爾", "market": "US", "hot": True},
+    {"symbol": "BE", "name": "Bloom Energy", "market": "US", "hot": False},
+    {"symbol": "TSLA", "name": "Tesla 特斯拉", "market": "US", "hot": True},
+    {"symbol": "LITE", "name": "Lumentum", "market": "US", "hot": False},
+    {"symbol": "COHR", "name": "Coherent", "market": "US", "hot": False},
+    {"symbol": "HPQ", "name": "HP 惠普", "market": "US", "hot": False},
+    {"symbol": "DELL", "name": "Dell 戴爾", "market": "US", "hot": True},
+    {"symbol": "2330.TW", "name": "台積電 (2330)", "market": "TW", "hot": True},
+    {"symbol": "2454.TW", "name": "聯發科 (2454)", "market": "TW", "hot": True},
+    {"symbol": "2317.TW", "name": "鴻海 (2317)", "market": "TW", "hot": True},
+    {"symbol": "3231.TW", "name": "緯創 (3231)", "market": "TW", "hot": False},
+    {"symbol": "2382.TW", "name": "廣達 (2382)", "market": "TW", "hot": True},
+    {"symbol": "2308.TW", "name": "台達電 (2308)", "market": "TW", "hot": False},
+    {"symbol": "2383.TW", "name": "台光電 (2383)", "market": "TW", "hot": False}
+]
+
+# 分頁三：完整財報與台股供應鏈對照表（含 Anthropic & SpaceX 未上市指標追蹤）
+DEFAULT_EARNINGS_CHAIN = [
+    {
+        "us_stock": "NVIDIA (NVDA) & ASML (ASML)",
+        "schedule": "先進製程設備與 AI 算力總指標",
+        "focus": "EUV 設備出貨展望、Blackwell / Rubin 機櫃放量進度與資料中心毛利率",
+        "tw_stocks": ["台積電 (2330)", "家登 (3680)", "帆宣 (6196)", "弘塑 (3131)", "辛耘 (3583)"]
+    },
+    {
+        "us_stock": "Anthropic（未上市追蹤）& Amazon (AMZN) / Google (GOOGL)",
+        "schedule": "前沿大模型算力與 CSP 自研 ASIC 晶片",
+        "focus": "Claude 模型算力擴張帶動 AWS Trainium 與 Google TPU 伺服器、客製化晶片拉貨",
+        "tw_stocks": ["世芯-KY (3661)", "創意 (3443)", "廣達 (2382)", "緯穎 (6669)", "台積電 (2330)"]
+    },
+    {
+        "us_stock": "Dell (DELL) & HP (HPQ)",
+        "schedule": "AI 伺服器組裝與 AI PC 換機潮",
+        "focus": "企業級 AI 伺服器積壓訂單 (Backlog)、液冷機櫃滲透率與商用 PC 出貨回溫",
+        "tw_stocks": ["鴻海 (2317)", "廣達 (2382)", "緯創 (3231)", "緯穎 (6669)", "仁寶 (2324)", "英業達 (2356)"]
+    },
+    {
+        "us_stock": "Broadcom (AVGO) & Marvell (MRVL)",
+        "schedule": "客製化 AI 晶片 (ASIC) 與高速網路晶片",
+        "focus": "CSP 雲端巨頭自研 ASIC 訂單能見度、800G/1.6T 交換器晶片需求",
+        "tw_stocks": ["聯發科 (2454)", "世芯-KY (3661)", "創意 (3443)", "智邦 (2345)", "台光電 (2383)"]
+    },
+    {
+        "us_stock": "Lumentum (LITE) & Coherent (COHR)",
+        "schedule": "CPO 矽光子與高速光收發模組",
+        "focus": "800G / 1.6T 光收發模組拉貨動能、雷射二極體產能與資料中心光互連升級",
+        "tw_stocks": ["台光電 (2383)", "聯亞 (3081)", "上詮 (3363)", "波若威 (3163)", "華星光 (4979)"]
+    },
+    {
+        "us_stock": "Bloom Energy (BE)",
+        "schedule": "AI 資料中心氫能燃料電池與電力基礎建設",
+        "focus": "AI 算力中心電力缺口帶動燃料電池與微電網訂單、資料中心電源架構升級",
+        "tw_stocks": ["台達電 (2308)", "光寶科 (2301)", "康舒 (6282)", "高力 (8996)", "中興電 (1513)"]
+    },
+    {
+        "us_stock": "Tesla (TSLA) & SpaceX（未上市追蹤）",
+        "schedule": "自駕機器人、儲能與低軌衛星通訊鏈",
+        "focus": "FSD 與 Cybercab 進度、儲能業務成長；SpaceX 星鏈 (Starlink) 衛星發射與地面接收站拉貨",
+        "tw_stocks": ["台達電 (2308)", "貿聯-KY (3665)", "昇達科 (3491)", "華通 (2313)", "啟碁 (6285)"]
+    },
+    {
+        "us_stock": "Micron (MU) & Apple (AAPL)",
+        "schedule": "HBM 高頻寬記憶體與 Edge AI 終端裝置",
+        "focus": "HBM3E 產能與 DRAM 報價趨勢、Apple Intelligence 帶動 iPhone 換機週期",
+        "tw_stocks": ["台積電 (2330)", "大立光 (3008)", "南亞科 (2408)", "群聯 (8299)", "欣興 (3037)"]
+    }
+]
 
 def is_valid_num(val):
     try:
@@ -43,7 +147,7 @@ def parse_md_from_any_date_str(d_str):
     return None
 
 def get_tx_night_session():
-    """抓取台灣期交所 (TAIFEX) 早上 05:00 收盤的台指期夜盤 (盤後交易時段) 收盤點數與漲跌幅"""
+    """抓取台灣期交所 (TAIFEX) 早上 05:00 收盤的台指期夜盤收盤點數與漲跌幅"""
     for offset in range(0, 6):
         dt = NOW - datetime.timedelta(days=offset)
         if dt.weekday() in (6, 0):
@@ -347,132 +451,152 @@ def get_tw_chips(existing_chips):
     }
     return chips
 
-def is_third_wednesday(d):
-    """判斷是否為每月第三個星期三（台指期/選擇權月結算日）"""
-    return d.weekday() == 2 and (15 <= d.day <= 21)
+def fetch_upcoming_corporate_earnings(start_date, end_date):
+    """
+    透過 yfinance 自動查詢追蹤名單（台美核心公司）的下次財報／法說會日期，
+    將落在 [start_date, end_date] 視窗內的事件自動換算為台灣時間並回傳。
+    """
+    events_by_iso = {}
+    for comp in TRACKED_EARNINGS_COMPANIES:
+        sym = comp["symbol"]
+        cname = comp["name"]
+        mkt = comp["market"]
+        is_hot = comp["hot"]
+        try:
+            tk = yf.Ticker(sym)
+            cal = tk.calendar
+            target_dt = None
 
-def get_monthly_revenue_deadline(year, month):
-    """計算當月上市櫃營收公布截止日（每月 10 號，遇假日順延至下一個上班日）"""
-    d = datetime.date(year, month, 10)
-    while d.weekday() >= 5:
-        d += datetime.timedelta(days=1)
-    return d
+            if isinstance(cal, dict):
+                ed_list = cal.get("Earnings Date")
+                if isinstance(ed_list, list) and len(ed_list) > 0:
+                    first_ed = ed_list[0]
+                    if isinstance(first_ed, datetime.datetime):
+                        target_dt = first_ed.date()
+                    elif isinstance(first_ed, datetime.date):
+                        target_dt = first_ed
+
+            if target_dt:
+                tw_event_date = target_dt + datetime.timedelta(days=1) if mkt == "US" else target_dt
+                if start_date <= tw_event_date <= end_date:
+                    iso_str = tw_event_date.strftime("%Y-%m-%d")
+                    events_by_iso.setdefault(iso_str, [])
+                    if mkt == "US":
+                        title = f"{'🔥 ' if is_hot else ''}{cname} ({sym}) 盤後財報公布（台灣時間清晨）"
+                        ev_time = "05:00"
+                    else:
+                        title = f"{'🔥 ' if is_hot else ''}🇹🇼 {cname} 財報 / 法說會重點日"
+                        ev_time = "14:00"
+                    events_by_iso[iso_str].append({
+                        "time": ev_time,
+                        "type": "EARNINGS",
+                        "title": title,
+                        "hot": is_hot
+                    })
+        except Exception as e:
+            print(f"Earnings date check skipped for {sym}: {e}")
+
+    return events_by_iso
 
 def build_dynamic_calendar_and_48h():
-    """根據真實台灣系統日期，自動生成本週 (W1) 與下週 (W2) 財經行事曆 + 未來 48 小時倒數"""
-    today_date = NOW.date()
-    # 若為週日(6)，W1 從明天週一起算；否則 W1 為本週週一至週五
-    if today_date.weekday() == 6:
-        w1_monday = today_date + datetime.timedelta(days=1)
-    else:
-        w1_monday = today_date - datetime.timedelta(days=today_date.weekday())
-    w2_monday = w1_monday + datetime.timedelta(days=7)
+    """
+    自動生成本週 (W1) 與下週 (W2) 財經行事曆，整合：
+    1. 美/台/日三大央行利率決策與重磅總經數據
+    2. 台美核心追蹤公司（含台積電、聯發科、鴻海、緯創、廣達、台達電、台光電、ASML、Bloom Energy、Tesla、Lumentum、Coherent、HP、Dell）自動偵測財報日
+    3. 台股固定制度排程（週選結算、月營收截止日）
+    """
+    today = NOW.date()
+    wd = today.weekday()
+    diff_to_mon = 1 if wd == 6 else -wd
+    w1_mon = today + datetime.timedelta(days=diff_to_mon)
+    w2_mon = w1_mon + datetime.timedelta(days=7)
+    w2_fri = w2_mon + datetime.timedelta(days=4)
 
-    # 預先計算相關月份的營收截止日
-    rev_deadlines = {
-        get_monthly_revenue_deadline(w1_monday.year, w1_monday.month),
-        get_monthly_revenue_deadline(w2_monday.year, w2_monday.month)
-    }
+    corp_earnings_map = fetch_upcoming_corporate_earnings(w1_mon, w2_fri)
 
-    def build_week(monday_dt, prefix_label):
-        friday_dt = monday_dt + datetime.timedelta(days=4)
-        week_label = f"{prefix_label} ({monday_dt.strftime('%m/%d')} - {friday_dt.strftime('%m/%d')})"
-        days_list = []
+    weekday_names = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"]
 
-        for i in range(5):
-            d = monday_dt + datetime.timedelta(days=i)
-            wd_name = WEEKDAY_NAMES[d.weekday()]
-            md_str = d.strftime("%m/%d")
-            events = []
+    def get_events_for_date(d):
+        iso_key = d.strftime("%Y-%m-%d")
+        evs = []
 
-            # 1. 週一：觀察週開盤與月營收起跑
+        if iso_key in CENTRAL_BANK_EVENTS:
+            for item in CENTRAL_BANK_EVENTS[iso_key]:
+                evs.append(dict(item))
+
+        if iso_key in corp_earnings_map:
+            for item in corp_earnings_map[iso_key]:
+                evs.append(dict(item))
+
+        if d.day == 10:
+            evs.append({"time": "17:00", "type": "EARNINGS", "title": "🇹🇼 台股上市櫃上月合併營收公布截止日（追蹤台積電/鴻海/廣達等）", "hot": False})
+        elif d.day in (7, 8, 9) and d.weekday() == 0:
+            evs.append({"time": "14:00", "type": "EARNINGS", "title": "🇹🇼 台股上市櫃月營收密集公布期", "hot": False})
+
+        if d.weekday() == 2:
+            if 15 <= d.day <= 21:
+                evs.append({"time": "13:30", "type": "MACRO", "title": "🔥 台指期與月選擇權結算日（留意尾盤波動）", "hot": True})
+            else:
+                evs.append({"time": "13:30", "type": "MACRO", "title": "台股週選擇權結算", "hot": False})
+
+        if d.weekday() == 3:
+            evs.append({"time": "21:30", "type": "MACRO", "title": "美國當週初領失業金人數", "hot": False})
+
+        if not evs:
             if d.weekday() == 0:
-                if 1 <= d.day <= 8:
-                    events.append({"time": "14:00", "type": "EARNINGS", "title": f"上市櫃 {d.month - 1 if d.month > 1 else 12} 月營收陸續公告", "hot": False})
-                else:
-                    events.append({"time": "09:00", "type": "MACRO", "title": "本週國際股市與台股開盤資金動向觀察", "hot": False})
+                evs.append({"time": "09:00", "type": "MACRO", "title": "本週國際股市開盤與台股資金輪動觀察", "hot": False})
+            elif d.weekday() == 1:
+                evs.append({"time": "14:30", "type": "EARNINGS", "title": "台股上市櫃法說會與法人籌碼動向", "hot": False})
+            elif d.weekday() == 4:
+                evs.append({"time": "22:00", "type": "MACRO", "title": "美國週末前總經指標與科技股表現", "hot": False})
 
-            # 2. 週二：科技與產業法說觀察
-            if d.weekday() == 1:
-                events.append({"time": "14:30", "type": "EARNINGS", "title": "台股上市櫃法說會與法人籌碼調整", "hot": False})
+        return evs
 
-            # 3. 週三：台股選擇權/期貨結算
-            if d.weekday() == 2:
-                if is_third_wednesday(d):
-                    events.append({"time": "13:30", "type": "MACRO", "title": "🔥 台指期與選擇權月結算（留意尾盤波動）", "hot": True})
-                else:
-                    events.append({"time": "13:30", "type": "MACRO", "title": "台股週選擇權結算", "hot": False})
-
-            # 4. 週四：美國初領失業金人數
-            if d.weekday() == 3:
-                events.append({"time": "21:30", "type": "MACRO", "title": "美國當週初領失業金人數", "hot": False})
-
-            # 5. 週五：第一個週五通常為美國非農就業報告；或月底/季底指數調整
-            if d.weekday() == 4:
-                if d.day <= 7:
-                    events.append({"time": "21:30", "type": "MACRO", "title": "🔥 美國非農就業報告 & 失業率（牽動降息預期）", "hot": True})
-                else:
-                    last_day = calendar.monthrange(d.year, d.month)[1]
-                    if d.day >= last_day - 2 and d.month in (2, 5, 8, 11):
-                        events.append({"time": "13:30", "type": "MACRO", "title": "🔥 MSCI 季度調整盤後生效（留意尾盤爆量）", "hot": True})
-                    elif d.month in (3, 6, 9, 12) and 15 <= d.day <= 21:
-                        events.append({"time": "21:30", "type": "MACRO", "title": "🔥 美股四巫日結算（美股期貨選擇權同步到期）", "hot": True})
-                    else:
-                        events.append({"time": "22:00", "type": "MACRO", "title": "美國密西根大學消費者信心指數 / 總經數據", "hot": False})
-
-            # 6. 每月 10 號（或順延上班日）營收截止日
-            if d in rev_deadlines:
-                prev_m = d.month - 1 if d.month > 1 else 12
-                events.append({"time": "17:00", "type": "EARNINGS", "title": f"🔥 上市櫃 {prev_m} 月營收公布最後截止日", "hot": True})
-
+    def build_week(mon_date, label_prefix):
+        fri_date = mon_date + datetime.timedelta(days=4)
+        days_list = []
+        for i in range(5):
+            d = mon_date + datetime.timedelta(days=i)
+            md_str = d.strftime("%m/%d")
             days_list.append({
-                "date": f"{wd_name} {md_str}",
+                "date": f"{weekday_names[d.weekday()]} {md_str}",
                 "md": md_str,
-                "is_today": (d == today_date),
-                "is_past": (d < today_date),
-                "events": events
+                "is_today": (d == today),
+                "is_past": (d < today),
+                "events": get_events_for_date(d)
             })
+        return {
+            "week_label": f"{label_prefix} ({mon_date.strftime('%m/%d')} - {fri_date.strftime('%m/%d')})",
+            "days": days_list
+        }
 
-        return {"week_label": week_label, "days": days_list}
+    calendar_weeks = [
+        build_week(w1_mon, "本週重點時程 (W1)"),
+        build_week(w2_mon, "下週提前預警 (W2)")
+    ]
 
-    w1 = build_week(w1_monday, "本週重點時程 (W1)")
-    w2 = build_week(w2_monday, "下週提前預警 (W2)")
-    weeks = [w1, w2]
-
-    # 自動從「今天」與「下一個交易日」抽出未來 48 小時重要事件倒數
-    upcoming = []
-    all_days = w1["days"] + w2["days"]
-    future_days = [day for day in all_days if not day["is_past"]]
-    for idx, day in enumerate(future_days[:2]):
-        prefix = "今日" if day["is_today"] else ("明日" if idx == 1 and today_date.weekday() < 4 else day["date"])
-        for ev in day["events"]:
-            tag_name = "美台財報" if ev["type"] == "EARNINGS" else ("🔥 重點決戰" if ev["hot"] else "總經/結算")
-            upcoming.append({
-                "time": f"{prefix} {ev['time']}",
+    upcoming_48h = []
+    for offset in range(0, 10):
+        d = today + datetime.timedelta(days=offset)
+        if d.weekday() >= 5:
+            continue
+        day_label = "今日" if offset == 0 else ("明日" if offset == 1 else f"{weekday_names[d.weekday()]} ({d.strftime('%m/%d')})")
+        for ev in get_events_for_date(d):
+            tag_name = "央行/決戰" if ev.get("hot") else ("美台財報" if ev.get("type") == "EARNINGS" else "總經/結算")
+            upcoming_48h.append({
+                "time": f"{day_label} {ev['time']}",
                 "tag": tag_name,
-                "title": ev["title"].replace("🔥 ", ""),
-                "hot": ev["hot"]
+                "title": ev["title"],
+                "hot": bool(ev.get("hot", False))
             })
-
-    # 若剛好週末或事件不足 3 筆，自動補齊下週前幾筆事件讓版面維持 3 格對齊
-    if len(upcoming) < 3:
-        for day in future_days[2:]:
-            for ev in day["events"]:
-                if len(upcoming) >= 3:
-                    break
-                upcoming.append({
-                    "time": f"{day['date']} {ev['time']}",
-                    "tag": "美台財報" if ev["type"] == "EARNINGS" else "總經/結算",
-                    "title": ev["title"].replace("🔥 ", ""),
-                    "hot": ev["hot"]
-                })
-            if len(upcoming) >= 3:
+            if len(upcoming_48h) >= 3:
                 break
+        if len(upcoming_48h) >= 3:
+            break
 
-    return weeks, upcoming[:3]
+    return calendar_weeks, upcoming_48h
 
 def build_rule_based_brief(market_data, tw_chips):
-    """真實數據規則備援引擎"""
     indices = {x.get("symbol", ""): x for x in market_data.get("indices", [])}
     sox = indices.get("^SOX", {})
     ixic = indices.get("^IXIC", {})
@@ -522,7 +646,7 @@ def generate_ai_brief(market_data, tw_chips):
     is_us_closed = market_data.get("market_status", {}).get("is_closed", False)
     client = genai.Client(api_key=api_key)
     prompt = f"""
-    你是一位專業的台股與美股戰情分析師。請根據以下最新數據產出繁體中文盤前摘要（今日日期：{NOW.strftime('%Y/%m/%d')}）：
+    你是一位專業的台股與美股戰情分析師。請根據以下最新數據產出繁體中文盤前摘要：
     - 美股是否休市：{"是（昨晚美股休市，今日聚焦台股自身資金與內資動向）" if is_us_closed else "否（正常交易）"}
     - 美股四大指數與台指期夜盤：{json.dumps(market_data.get('indices', []), ensure_ascii=False)}
     - 台灣 ADR：{json.dumps(market_data.get('adr', []), ensure_ascii=False)}
@@ -584,7 +708,7 @@ def main():
         "ai_brief": ai_brief,
         "upcoming_48h": upcoming_48h,
         "calendar_weeks": calendar_weeks,
-        "earnings_chain": existing_data.get("earnings_chain", [])
+        "earnings_chain": DEFAULT_EARNINGS_CHAIN
     })
 
     with open("data.json", "w", encoding="utf-8") as f:
