@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/02 10:17",
+  "updated_at": "2026/12/02 13:14",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -39,102 +39,102 @@
       {
         "symbol": "AAPL",
         "name": "Apple",
-        "price": 354.0,
-        "change_pct": -1.27
+        "price": 351.19,
+        "change_pct": -0.79
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
-        "price": 487.2,
-        "change_pct": -1.15
+        "price": 475.46,
+        "change_pct": -2.41
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
-        "price": 152.55,
-        "change_pct": 1.37
+        "price": 156.67,
+        "change_pct": 2.7
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
-        "price": 295.16,
-        "change_pct": 7.35
+        "price": 299.98,
+        "change_pct": 1.63
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
-        "price": 258.74,
-        "change_pct": 1.82
+        "price": 262.48,
+        "change_pct": 1.45
       },
       {
         "symbol": "META",
         "name": "Meta",
-        "price": 633.47,
-        "change_pct": 0.72
+        "price": 647.97,
+        "change_pct": 2.29
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
-        "price": 413.73,
-        "change_pct": 3.43
+        "price": 424.46,
+        "change_pct": 2.59
       }
     ],
     "semi": [
       {
         "symbol": "AMD",
         "name": "AMD",
-        "price": 427.78,
-        "change_pct": 0.76
+        "price": 463.7,
+        "change_pct": 8.4
       },
       {
         "symbol": "MU",
         "name": "美光",
-        "price": 690.46,
-        "change_pct": 6.73
+        "price": 731.58,
+        "change_pct": 5.96
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
-        "price": 59.2,
-        "change_pct": 3.14
+        "price": 62.54,
+        "change_pct": 5.64
       },
       {
         "symbol": "AVGO",
         "name": "博通",
-        "price": 324.3,
-        "change_pct": 3.83
+        "price": 341.86,
+        "change_pct": 5.41
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
-        "price": 144.93,
-        "change_pct": 3.12
+        "price": 153.67,
+        "change_pct": 6.03
       }
     ],
     "adr": [
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 365.37,
-        "change_pct": 3.4
+        "price": 378.32,
+        "change_pct": 3.54
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
-        "price": 33.27,
-        "change_pct": 6.16
+        "price": 35.33,
+        "change_pct": 6.19
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 13.8,
-        "change_pct": 2.68
+        "price": 14.62,
+        "change_pct": 5.94
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 50.41,
-        "change_pct": 0.24
+        "price": 49.74,
+        "change_pct": -1.33
       }
     ],
     "macro": [
@@ -147,8 +147,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 86.58,
-        "change_pct": 5.07
+        "price": 86.75,
+        "change_pct": 0.39
       },
       {
         "symbol": "^VIX",
@@ -159,13 +159,13 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.77,
-        "change_pct": 0.36
+        "price": 104.67,
+        "change_pct": -0.05
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.939,
+        "price": 32.94,
         "change_pct": 0.2
       }
     ],
@@ -213,22 +213,22 @@
   },
   "upcoming_48h": [
     {
+      "time": "今日 05:00",
+      "tag": "央行/決戰",
+      "title": "🔥 Marvell 邁威爾 (MRVL) 盤後財報公布（台灣時間清晨）",
+      "hot": true
+    },
+    {
       "time": "今日 13:30",
       "tag": "總經/結算",
       "title": "台股週選擇權結算",
       "hot": false
     },
     {
-      "time": "明日 21:30",
-      "tag": "總經/結算",
-      "title": "美國當週初領失業金人數",
+      "time": "明日 05:00",
+      "tag": "美台財報",
+      "title": "Salesforce (CRM) 盤後財報公布（台灣時間清晨）",
       "hot": false
-    },
-    {
-      "time": "週五 12/04 21:30",
-      "tag": "總經/結算",
-      "title": "美國非農就業報告 & 失業率（牽動降息預期）",
-      "hot": true
     }
   ],
   "calendar_weeks": [
@@ -244,7 +244,7 @@
             {
               "time": "09:00",
               "type": "MACRO",
-              "title": "本週國際股市與台股開盤資金動向觀察",
+              "title": "本週國際股市開盤與台股資金輪動觀察",
               "hot": false
             }
           ]
@@ -258,7 +258,7 @@
             {
               "time": "14:30",
               "type": "EARNINGS",
-              "title": "台股上市櫃法說會與法人籌碼調整",
+              "title": "台股上市櫃法說會與法人籌碼動向",
               "hot": false
             }
           ]
@@ -269,6 +269,12 @@
           "is_today": true,
           "is_past": false,
           "events": [
+            {
+              "time": "05:00",
+              "type": "EARNINGS",
+              "title": "🔥 Marvell 邁威爾 (MRVL) 盤後財報公布（台灣時間清晨）",
+              "hot": true
+            },
             {
               "time": "13:30",
               "type": "MACRO",
@@ -283,6 +289,12 @@
           "is_today": false,
           "is_past": false,
           "events": [
+            {
+              "time": "05:00",
+              "type": "EARNINGS",
+              "title": "Salesforce (CRM) 盤後財報公布（台灣時間清晨）",
+              "hot": false
+            },
             {
               "time": "21:30",
               "type": "MACRO",
@@ -300,7 +312,7 @@
             {
               "time": "21:30",
               "type": "MACRO",
-              "title": "🔥 美國非農就業報告 & 失業率（牽動降息預期）",
+              "title": "🔥 美國 11 月非農就業報告 & 失業率（牽動降息預期）",
               "hot": true
             }
           ]
@@ -319,7 +331,7 @@
             {
               "time": "14:00",
               "type": "EARNINGS",
-              "title": "上市櫃 11 月營收陸續公告",
+              "title": "🇹🇼 台股上市櫃月營收密集公布期",
               "hot": false
             }
           ]
@@ -333,7 +345,7 @@
             {
               "time": "14:30",
               "type": "EARNINGS",
-              "title": "台股上市櫃法說會與法人籌碼調整",
+              "title": "台股上市櫃法說會與法人籌碼動向",
               "hot": false
             }
           ]
@@ -359,16 +371,34 @@
           "is_past": false,
           "events": [
             {
+              "time": "03:00",
+              "type": "MACRO",
+              "title": "🔥 美國聯準會 FOMC 利率決議 & 經濟預測點陣圖（03:30 記者會）",
+              "hot": true
+            },
+            {
               "time": "21:30",
               "type": "MACRO",
-              "title": "美國當週初領失業金人數",
-              "hot": false
+              "title": "🔥 美國 11 月 CPI 消費者物價指數 & 核心 CPI",
+              "hot": true
+            },
+            {
+              "time": "05:00",
+              "type": "EARNINGS",
+              "title": "🔥 Broadcom 博通 (AVGO) 盤後財報公布（台灣時間清晨）",
+              "hot": true
             },
             {
               "time": "17:00",
               "type": "EARNINGS",
-              "title": "🔥 上市櫃 11 月營收公布最後截止日",
-              "hot": true
+              "title": "🇹🇼 台股上市櫃上月合併營收公布截止日（追蹤台積電/鴻海/廣達等）",
+              "hot": false
+            },
+            {
+              "time": "21:30",
+              "type": "MACRO",
+              "title": "美國當週初領失業金人數",
+              "hot": false
             }
           ]
         },
@@ -379,9 +409,9 @@
           "is_past": false,
           "events": [
             {
-              "time": "22:00",
+              "time": "21:30",
               "type": "MACRO",
-              "title": "美國密西根大學消費者信心指數 / 總經數據",
+              "title": "美國 11 月 PPI 生產者物價指數",
               "hot": false
             }
           ]
@@ -389,5 +419,103 @@
       ]
     }
   ],
-  "earnings_chain": []
+  "earnings_chain": [
+    {
+      "us_stock": "NVIDIA (NVDA) & ASML (ASML)",
+      "schedule": "先進製程設備與 AI 算力總指標",
+      "focus": "EUV 設備出貨展望、Blackwell / Rubin 機櫃放量進度與資料中心毛利率",
+      "tw_stocks": [
+        "台積電 (2330)",
+        "家登 (3680)",
+        "帆宣 (6196)",
+        "弘塑 (3131)",
+        "辛耘 (3583)"
+      ]
+    },
+    {
+      "us_stock": "Anthropic（未上市追蹤）& Amazon (AMZN) / Google (GOOGL)",
+      "schedule": "前沿大模型算力與 CSP 自研 ASIC 晶片",
+      "focus": "Claude 模型算力擴張帶動 AWS Trainium 與 Google TPU 伺服器、客製化晶片拉貨",
+      "tw_stocks": [
+        "世芯-KY (3661)",
+        "創意 (3443)",
+        "廣達 (2382)",
+        "緯穎 (6669)",
+        "台積電 (2330)"
+      ]
+    },
+    {
+      "us_stock": "Dell (DELL) & HP (HPQ)",
+      "schedule": "AI 伺服器組裝與 AI PC 換機潮",
+      "focus": "企業級 AI 伺服器積壓訂單 (Backlog)、液冷機櫃滲透率與商用 PC 出貨回溫",
+      "tw_stocks": [
+        "鴻海 (2317)",
+        "廣達 (2382)",
+        "緯創 (3231)",
+        "緯穎 (6669)",
+        "仁寶 (2324)",
+        "英業達 (2356)"
+      ]
+    },
+    {
+      "us_stock": "Broadcom (AVGO) & Marvell (MRVL)",
+      "schedule": "客製化 AI 晶片 (ASIC) 與高速網路晶片",
+      "focus": "CSP 雲端巨頭自研 ASIC 訂單能見度、800G/1.6T 交換器晶片需求",
+      "tw_stocks": [
+        "聯發科 (2454)",
+        "世芯-KY (3661)",
+        "創意 (3443)",
+        "智邦 (2345)",
+        "台光電 (2383)"
+      ]
+    },
+    {
+      "us_stock": "Lumentum (LITE) & Coherent (COHR)",
+      "schedule": "CPO 矽光子與高速光收發模組",
+      "focus": "800G / 1.6T 光收發模組拉貨動能、雷射二極體產能與資料中心光互連升級",
+      "tw_stocks": [
+        "台光電 (2383)",
+        "聯亞 (3081)",
+        "上詮 (3363)",
+        "波若威 (3163)",
+        "華星光 (4979)"
+      ]
+    },
+    {
+      "us_stock": "Bloom Energy (BE)",
+      "schedule": "AI 資料中心氫能燃料電池與電力基礎建設",
+      "focus": "AI 算力中心電力缺口帶動燃料電池與微電網訂單、資料中心電源架構升級",
+      "tw_stocks": [
+        "台達電 (2308)",
+        "光寶科 (2301)",
+        "康舒 (6282)",
+        "高力 (8996)",
+        "中興電 (1513)"
+      ]
+    },
+    {
+      "us_stock": "Tesla (TSLA) & SpaceX（未上市追蹤）",
+      "schedule": "自駕機器人、儲能與低軌衛星通訊鏈",
+      "focus": "FSD 與 Cybercab 進度、儲能業務成長；SpaceX 星鏈 (Starlink) 衛星發射與地面接收站拉貨",
+      "tw_stocks": [
+        "台達電 (2308)",
+        "貿聯-KY (3665)",
+        "昇達科 (3491)",
+        "華通 (2313)",
+        "啟碁 (6285)"
+      ]
+    },
+    {
+      "us_stock": "Micron (MU) & Apple (AAPL)",
+      "schedule": "HBM 高頻寬記憶體與 Edge AI 終端裝置",
+      "focus": "HBM3E 產能與 DRAM 報價趨勢、Apple Intelligence 帶動 iPhone 換機週期",
+      "tw_stocks": [
+        "台積電 (2330)",
+        "大立光 (3008)",
+        "南亞科 (2408)",
+        "群聯 (8299)",
+        "欣興 (3037)"
+      ]
+    }
+  ]
 }
