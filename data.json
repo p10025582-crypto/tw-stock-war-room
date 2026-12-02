@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/02 09:43",
+  "updated_at": "2026/12/02 10:02",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -147,8 +147,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 86.57,
-        "change_pct": 5.06
+        "price": 86.5,
+        "change_pct": 4.98
       },
       {
         "symbol": "^VIX",
@@ -159,14 +159,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.74,
-        "change_pct": 0.33
+        "price": 104.77,
+        "change_pct": 0.36
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.925,
-        "change_pct": 0.16
+        "price": 32.909,
+        "change_pct": 0.11
       }
     ],
     "market_status": {
@@ -186,17 +186,30 @@
       "total": 265.4
     },
     "margin": {
-      "date": "12/01",
-      "status_label": "12/01 最新結算",
-      "twse_balance": 4340.5,
-      "twse_diff": 29.9,
-      "tpex_balance": 1310.1,
-      "tpex_diff": 8.8
+      "date": "11/27",
+      "status_label": "11/27 最新結算",
+      "twse_balance": 4301.7,
+      "twse_diff": -43.1,
+      "tpex_balance": 1300.0,
+      "tpex_diff": 3.1
     }
   },
   "ai_brief": {
-    "one_liner": "市場數據已更新，留意權值股與法人籌碼動向",
-    "points": []
+    "one_liner": "費半漲 +4.71%、夜盤漲 743 點，留意電子權值開盤攻勢",
+    "points": [
+      {
+        "title": "美股科技與費半表現",
+        "desc": "費城半導體收 +4.71%、那斯達克 +1.31%，直接牽動今日台股半導體與電子權值表現。"
+      },
+      {
+        "title": "台指期夜盤籌碼風向",
+        "desc": "台指期夜盤 05:00 收在 42,279 點（+743 點 / +1.79%），反映隔夜資金對開盤預期。"
+      },
+      {
+        "title": "法人動向與櫃買融資",
+        "desc": "前日外資 +17.6 億、投信 +245.8 億，上櫃融資增減 +3.1 億，觀察中小型股延續性。"
+      }
+    ]
   },
   "upcoming_48h": [],
   "calendar_weeks": [],
