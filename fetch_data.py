@@ -500,10 +500,7 @@ def fetch_upcoming_corporate_earnings(start_date, end_date):
 
 def build_dynamic_calendar_and_48h():
     """
-    自動生成本週 (W1) 與下週 (W2) 財經行事曆，整合：
-    1. 美/台/日三大央行利率決策與重磅總經數據
-    2. 台美核心追蹤公司（含台積電、聯發科、鴻海、緯創、廣達、台達電、台光電、ASML、Bloom Energy、Tesla、Lumentum、Coherent、HP、Dell）自動偵測財報日
-    3. 台股固定制度排程（週選結算、月營收截止日）
+    自動生成本週 (W1) 與下週 (W2) 財經行事曆，並對「每一天的所有事件」依時間由早到晚自動排序。
     """
     today = NOW.date()
     wd = today.weekday()
@@ -550,6 +547,8 @@ def build_dynamic_calendar_and_48h():
             elif d.weekday() == 4:
                 evs.append({"time": "22:00", "type": "MACRO", "title": "美國週末前總經指標與科技股表現", "hot": False})
 
+        # 統一對當日所有事件依 24 小時制時間由早到晚排序（確保未來每一天都嚴格按時序排列）
+        evs.sort(key=lambda x: str(x.get("time", "99:99")).zfill(5))
         return evs
 
     def build_week(mon_date, label_prefix):
