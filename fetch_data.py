@@ -2,6 +2,7 @@ import os
 import re
 import math
 import json
+import calendar
 import datetime
 import requests
 from bs4 import BeautifulSoup
@@ -14,6 +15,8 @@ NOW = datetime.datetime.now(TW_TZ)
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 }
+
+WEEKDAY_NAMES = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"]
 
 def is_valid_num(val):
     try:
@@ -344,8 +347,132 @@ def get_tw_chips(existing_chips):
     }
     return chips
 
+def is_third_wednesday(d):
+    """判斷是否為每月第三個星期三（台指期/選擇權月結算日）"""
+    return d.weekday() == 2 and (15 <= d.day <= 21)
+
+def get_monthly_revenue_deadline(year, month):
+    """計算當月上市櫃營收公布截止日（每月 10 號，遇假日順延至下一個上班日）"""
+    d = datetime.date(year, month, 10)
+    while d.weekday() >= 5:
+        d += datetime.timedelta(days=1)
+    return d
+
+def build_dynamic_calendar_and_48h():
+    """根據真實台灣系統日期，自動生成本週 (W1) 與下週 (W2) 財經行事曆 + 未來 48 小時倒數"""
+    today_date = NOW.date()
+    # 若為週日(6)，W1 從明天週一起算；否則 W1 為本週週一至週五
+    if today_date.weekday() == 6:
+        w1_monday = today_date + datetime.timedelta(days=1)
+    else:
+        w1_monday = today_date - datetime.timedelta(days=today_date.weekday())
+    w2_monday = w1_monday + datetime.timedelta(days=7)
+
+    # 預先計算相關月份的營收截止日
+    rev_deadlines = {
+        get_monthly_revenue_deadline(w1_monday.year, w1_monday.month),
+        get_monthly_revenue_deadline(w2_monday.year, w2_monday.month)
+    }
+
+    def build_week(monday_dt, prefix_label):
+        friday_dt = monday_dt + datetime.timedelta(days=4)
+        week_label = f"{prefix_label} ({monday_dt.strftime('%m/%d')} - {friday_dt.strftime('%m/%d')})"
+        days_list = []
+
+        for i in range(5):
+            d = monday_dt + datetime.timedelta(days=i)
+            wd_name = WEEKDAY_NAMES[d.weekday()]
+            md_str = d.strftime("%m/%d")
+            events = []
+
+            # 1. 週一：觀察週開盤與月營收起跑
+            if d.weekday() == 0:
+                if 1 <= d.day <= 8:
+                    events.append({"time": "14:00", "type": "EARNINGS", "title": f"上市櫃 {d.month - 1 if d.month > 1 else 12} 月營收陸續公告", "hot": False})
+                else:
+                    events.append({"time": "09:00", "type": "MACRO", "title": "本週國際股市與台股開盤資金動向觀察", "hot": False})
+
+            # 2. 週二：科技與產業法說觀察
+            if d.weekday() == 1:
+                events.append({"time": "14:30", "type": "EARNINGS", "title": "台股上市櫃法說會與法人籌碼調整", "hot": False})
+
+            # 3. 週三：台股選擇權/期貨結算
+            if d.weekday() == 2:
+                if is_third_wednesday(d):
+                    events.append({"time": "13:30", "type": "MACRO", "title": "🔥 台指期與選擇權月結算（留意尾盤波動）", "hot": True})
+                else:
+                    events.append({"time": "13:30", "type": "MACRO", "title": "台股週選擇權結算", "hot": False})
+
+            # 4. 週四：美國初領失業金人數
+            if d.weekday() == 3:
+                events.append({"time": "21:30", "type": "MACRO", "title": "美國當週初領失業金人數", "hot": False})
+
+            # 5. 週五：第一個週五通常為美國非農就業報告；或月底/季底指數調整
+            if d.weekday() == 4:
+                if d.day <= 7:
+                    events.append({"time": "21:30", "type": "MACRO", "title": "🔥 美國非農就業報告 & 失業率（牽動降息預期）", "hot": True})
+                else:
+                    last_day = calendar.monthrange(d.year, d.month)[1]
+                    if d.day >= last_day - 2 and d.month in (2, 5, 8, 11):
+                        events.append({"time": "13:30", "type": "MACRO", "title": "🔥 MSCI 季度調整盤後生效（留意尾盤爆量）", "hot": True})
+                    elif d.month in (3, 6, 9, 12) and 15 <= d.day <= 21:
+                        events.append({"time": "21:30", "type": "MACRO", "title": "🔥 美股四巫日結算（美股期貨選擇權同步到期）", "hot": True})
+                    else:
+                        events.append({"time": "22:00", "type": "MACRO", "title": "美國密西根大學消費者信心指數 / 總經數據", "hot": False})
+
+            # 6. 每月 10 號（或順延上班日）營收截止日
+            if d in rev_deadlines:
+                prev_m = d.month - 1 if d.month > 1 else 12
+                events.append({"time": "17:00", "type": "EARNINGS", "title": f"🔥 上市櫃 {prev_m} 月營收公布最後截止日", "hot": True})
+
+            days_list.append({
+                "date": f"{wd_name} {md_str}",
+                "md": md_str,
+                "is_today": (d == today_date),
+                "is_past": (d < today_date),
+                "events": events
+            })
+
+        return {"week_label": week_label, "days": days_list}
+
+    w1 = build_week(w1_monday, "本週重點時程 (W1)")
+    w2 = build_week(w2_monday, "下週提前預警 (W2)")
+    weeks = [w1, w2]
+
+    # 自動從「今天」與「下一個交易日」抽出未來 48 小時重要事件倒數
+    upcoming = []
+    all_days = w1["days"] + w2["days"]
+    future_days = [day for day in all_days if not day["is_past"]]
+    for idx, day in enumerate(future_days[:2]):
+        prefix = "今日" if day["is_today"] else ("明日" if idx == 1 and today_date.weekday() < 4 else day["date"])
+        for ev in day["events"]:
+            tag_name = "美台財報" if ev["type"] == "EARNINGS" else ("🔥 重點決戰" if ev["hot"] else "總經/結算")
+            upcoming.append({
+                "time": f"{prefix} {ev['time']}",
+                "tag": tag_name,
+                "title": ev["title"].replace("🔥 ", ""),
+                "hot": ev["hot"]
+            })
+
+    # 若剛好週末或事件不足 3 筆，自動補齊下週前幾筆事件讓版面維持 3 格對齊
+    if len(upcoming) < 3:
+        for day in future_days[2:]:
+            for ev in day["events"]:
+                if len(upcoming) >= 3:
+                    break
+                upcoming.append({
+                    "time": f"{day['date']} {ev['time']}",
+                    "tag": "美台財報" if ev["type"] == "EARNINGS" else "總經/結算",
+                    "title": ev["title"].replace("🔥 ", ""),
+                    "hot": ev["hot"]
+                })
+            if len(upcoming) >= 3:
+                break
+
+    return weeks, upcoming[:3]
+
 def build_rule_based_brief(market_data, tw_chips):
-    """真實數據規則備援引擎：即使 Gemini API 異常，也根據當下真實抓到的數字組出分析，絕不使用舊範例"""
+    """真實數據規則備援引擎"""
     indices = {x.get("symbol", ""): x for x in market_data.get("indices", [])}
     sox = indices.get("^SOX", {})
     ixic = indices.get("^IXIC", {})
@@ -362,7 +489,6 @@ def build_rule_based_brief(market_data, tw_chips):
     trust_val = inst.get("trust", 0.0)
     tpex_diff = margin.get("tpex_diff", 0.0)
 
-    # 一句話定調
     if tx_diff > 50 and sox_pct > 0:
         one_liner = f"費半漲 {sox_pct:+.2f}%、夜盤漲 {tx_diff} 點，留意電子權值開盤攻勢"
     elif tx_diff < -50 and sox_pct < 0:
@@ -391,13 +517,12 @@ def build_rule_based_brief(market_data, tw_chips):
 def generate_ai_brief(market_data, tw_chips):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
-        print("未設定 GEMINI_API_KEY，改用真實數據規則備援引擎。")
         return build_rule_based_brief(market_data, tw_chips)
 
     is_us_closed = market_data.get("market_status", {}).get("is_closed", False)
     client = genai.Client(api_key=api_key)
     prompt = f"""
-    你是一位專業的台股與美股戰情分析師。請根據以下最新數據產出繁體中文盤前摘要：
+    你是一位專業的台股與美股戰情分析師。請根據以下最新數據產出繁體中文盤前摘要（今日日期：{NOW.strftime('%Y/%m/%d')}）：
     - 美股是否休市：{"是（昨晚美股休市，今日聚焦台股自身資金與內資動向）" if is_us_closed else "否（正常交易）"}
     - 美股四大指數與台指期夜盤：{json.dumps(market_data.get('indices', []), ensure_ascii=False)}
     - 台灣 ADR：{json.dumps(market_data.get('adr', []), ensure_ascii=False)}
@@ -408,7 +533,6 @@ def generate_ai_brief(market_data, tw_chips):
     2. "points": 包含 3 個物件的陣列，每個物件有 "title"（4-7字標題）與 "desc"（35字內對台股開盤、籌碼或族群的具體觀察）。
     """
 
-    # 多模型自動備援鏈：依序嘗試可用模型
     candidate_models = [
         "gemini-2.5-flash",
         "gemini-2.0-flash",
@@ -426,7 +550,6 @@ def generate_ai_brief(market_data, tw_chips):
         except Exception as e:
             print(f"模型 {m_name} 呼叫失敗: {e}")
 
-    print("所有 Gemini 模型皆無法呼叫，啟動真實數據規則備援引擎。")
     return build_rule_based_brief(market_data, tw_chips)
 
 def sanitize_json_obj(obj):
@@ -451,6 +574,7 @@ def main():
     us_market = get_us_market(existing_data.get("us_market", {}))
     tw_chips = get_tw_chips(existing_data.get("tw_chips", {}))
     ai_brief = generate_ai_brief(us_market, tw_chips)
+    calendar_weeks, upcoming_48h = build_dynamic_calendar_and_48h()
 
     output = sanitize_json_obj({
         "updated_at": NOW.strftime("%Y/%m/%d %H:%M"),
@@ -458,8 +582,8 @@ def main():
         "us_market": us_market,
         "tw_chips": tw_chips,
         "ai_brief": ai_brief,
-        "upcoming_48h": existing_data.get("upcoming_48h", []),
-        "calendar_weeks": existing_data.get("calendar_weeks", []),
+        "upcoming_48h": upcoming_48h,
+        "calendar_weeks": calendar_weeks,
         "earnings_chain": existing_data.get("earnings_chain", [])
     })
 
