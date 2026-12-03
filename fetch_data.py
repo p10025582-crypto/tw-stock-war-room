@@ -70,6 +70,24 @@ TRACKED_EARNINGS_COMPANIES = [
     {"symbol": "2383.TW", "name": "台光電 (2383)", "market": "TW", "hot": False}
 ]
 
+# 美股指標股對應台股族群字典（供風格 1 動態族群連動使用）
+STOCK_TO_TW_GROUP = {
+    "NVDA": "台積電、鴻海、廣達等 AI 伺服器與先進封裝鏈",
+    "AVGO": "世芯-KY、創意、智邦等客製化 ASIC 與高速網通",
+    "MRVL": "聯亞、台光電、智邦等光通訊與高速 PCB 族群",
+    "MU": "南亞科、華邦電、群聯等 HBM 與記憶體族群",
+    "AMD": "台積電、健策、祥碩等伺服器與高速傳輸鏈",
+    "TSM": "台積電權值表現及家登、弘塑等半導體設備廠",
+    "AAPL": "大立光、玉晶光、華通等蘋概光學與 PCB 供應鏈",
+    "TSLA": "台達電、貿聯-KY、亞光等電動車與機器人概念股",
+    "MSFT": "緯穎、廣達、英業達等雲端資料中心伺服器鏈",
+    "META": "廣達、緯穎、奇鋐等 AI 資料中心與散熱族群",
+    "AMZN": "世芯-KY、緯穎、智邦等 AWS 自研晶片與伺服器鏈",
+    "GOOGL": "廣達、金像電、台光電等 TPU 伺服器與高階板材",
+    "INTC": "聯電、日月光投控等成熟製程與封測族群",
+    "ASX": "日月光投控、京元電子等先進封測族群"
+}
+
 # 分頁三：完整財報與台股供應鏈對照表（含 Anthropic & SpaceX 未上市指標追蹤）
 DEFAULT_EARNINGS_CHAIN = [
     {
@@ -452,10 +470,6 @@ def get_tw_chips(existing_chips):
     return chips
 
 def fetch_upcoming_corporate_earnings(start_date, end_date):
-    """
-    透過 yfinance 自動查詢追蹤名單（台美核心公司）的下次財報／法說會日期，
-    將落在 [start_date, end_date] 視窗內的事件自動換算為台灣時間並回傳。
-    """
     events_by_iso = {}
     for comp in TRACKED_EARNINGS_COMPANIES:
         sym = comp["symbol"]
@@ -499,9 +513,6 @@ def fetch_upcoming_corporate_earnings(start_date, end_date):
     return events_by_iso
 
 def build_dynamic_calendar_and_48h():
-    """
-    自動生成本週 (W1) 與下週 (W2) 財經行事曆，並對「每一天的所有事件」依時間由早到晚自動排序。
-    """
     today = NOW.date()
     wd = today.weekday()
     diff_to_mon = 1 if wd == 6 else -wd
@@ -510,7 +521,6 @@ def build_dynamic_calendar_and_48h():
     w2_fri = w2_mon + datetime.timedelta(days=4)
 
     corp_earnings_map = fetch_upcoming_corporate_earnings(w1_mon, w2_fri)
-
     weekday_names = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"]
 
     def get_events_for_date(d):
@@ -547,7 +557,7 @@ def build_dynamic_calendar_and_48h():
             elif d.weekday() == 4:
                 evs.append({"time": "22:00", "type": "MACRO", "title": "美國週末前總經指標與科技股表現", "hot": False})
 
-        # 統一對當日所有事件依 24 小時制時間由早到晚排序（確保未來每一天都嚴格按時序排列）
+        # 依 24 小時制時間由早到晚嚴格排序
         evs.sort(key=lambda x: str(x.get("time", "99:99")).zfill(5))
         return evs
 
@@ -595,85 +605,178 @@ def build_dynamic_calendar_and_48h():
 
     return calendar_weeks, upcoming_48h
 
-def build_rule_based_brief(market_data, tw_chips):
+def detect_analysis_mode(market_data):
+    """
+    定案觸發規則（OR 邏輯）：
+    - 那斯達克 (^IXIC) >= +1.5% 或 <= -1.5%
+    - 費城半導體 (^SOX) >= +2.0% 或 <= -2.0%
+    - 台積電 ADR (TSM) >= +2.5% 或 <= -2.5%
+    任一單一達標 -> Style 1（盤勢與族群連動派）
+    全數落於區間內 -> Style 2（籌碼與事件避險派）
+    """
     indices = {x.get("symbol", ""): x for x in market_data.get("indices", [])}
-    sox = indices.get("^SOX", {})
-    ixic = indices.get("^IXIC", {})
-    tx = next((x for x in market_data.get("indices", []) if "台指期" in x.get("name", "")), {})
-    inst = tw_chips.get("institutional", {})
-    margin = tw_chips.get("margin", {})
+    adr = {x.get("symbol", ""): x for x in market_data.get("adr", [])}
 
-    sox_pct = sox.get("change_pct", 0.0)
-    ixic_pct = ixic.get("change_pct", 0.0)
+    ixic_pct = float(indices.get("^IXIC", {}).get("change_pct", 0.0))
+    sox_pct = float(indices.get("^SOX", {}).get("change_pct", 0.0))
+    tsm_pct = float(adr.get("TSM", {}).get("change_pct", 0.0))
+
+    triggers = []
+    if abs(ixic_pct) >= 1.5:
+        triggers.append(f"那斯達克 ({ixic_pct:+.2f}%)")
+    if abs(sox_pct) >= 2.0:
+        triggers.append(f"費城半導體 ({sox_pct:+.2f}%)")
+    if abs(tsm_pct) >= 2.5:
+        triggers.append(f"台積電ADR ({tsm_pct:+.2f}%)")
+
+    # 找出科技七巨頭、半導體與 ADR 中波動最劇烈的指標股
+    all_movers = market_data.get("mag7", []) + market_data.get("semi", []) + market_data.get("adr", [])
+    top_mover = max(all_movers, key=lambda x: abs(float(x.get("change_pct", 0.0)))) if all_movers else None
+
+    if len(triggers) > 0:
+        return "STYLE_1", triggers, top_mover
+    return "STYLE_2", [], top_mover
+
+def build_rule_based_brief(market_data, tw_chips, upcoming_48h):
+    """雙模式動態規則備援引擎（依 Style 1 / Style 2 自動切換，避免文字一成不變）"""
+    mode, triggers, top_mover = detect_analysis_mode(market_data)
+    indices = {x.get("symbol", ""): x for x in market_data.get("indices", [])}
+    macro = {x.get("symbol", ""): x for x in market_data.get("macro", [])}
+    tx = next((x for x in market_data.get("indices", []) if "台指期" in x.get("name", "")), {})
+
+    ixic_pct = float(indices.get("^IXIC", {}).get("change_pct", 0.0))
+    sox_pct = float(indices.get("^SOX", {}).get("change_pct", 0.0))
     tx_price = int(tx.get("price", 0))
     tx_diff = int(tx.get("diff_pts", 0))
-    tx_pct = tx.get("change_pct", 0.0)
-    foreign_val = inst.get("foreign", 0.0)
-    trust_val = inst.get("trust", 0.0)
-    tpex_diff = margin.get("tpex_diff", 0.0)
+    tx_pct = float(tx.get("change_pct", 0.0))
 
-    if tx_diff > 50 and sox_pct > 0:
-        one_liner = f"費半漲 {sox_pct:+.2f}%、夜盤漲 {tx_diff} 點，留意電子權值開盤攻勢"
-    elif tx_diff < -50 and sox_pct < 0:
-        one_liner = f"費半跌 {sox_pct:+.2f}%、夜盤跌 {abs(tx_diff)} 點，開盤留意回測支撐力道"
-    elif tx_price > 0:
-        one_liner = f"台指期夜盤收 {tx_price:,}（{tx_diff:+d}點），觀察外資現貨買賣動向"
+    inst = tw_chips.get("institutional", {})
+    margin = tw_chips.get("margin", {})
+    foreign_val = float(inst.get("foreign", 0.0))
+    trust_val = float(inst.get("trust", 0.0))
+    twse_diff = float(margin.get("twse_diff", 0.0))
+    tpex_diff = float(margin.get("tpex_diff", 0.0))
+    twd_price = macro.get("TWD=X", {}).get("price", 0)
+    vix_pct = float(macro.get("^VIX", {}).get("change_pct", 0.0))
+
+    if mode == "STYLE_1":
+        # 風格 1：盤勢與族群連動派
+        lead_str = "、".join(triggers[:2])
+        is_bull = (sox_pct + ixic_pct) >= 0
+        if is_bull:
+            one_liner = f"{lead_str}強勢表態，電子權值與題材族群迎跳空攻勢"
+        else:
+            one_liner = f"{lead_str}明顯回檔，開盤留意電子權值與跳空缺口防守"
+
+        mover_sym = top_mover.get("symbol", "NVDA") if top_mover else "NVDA"
+        mover_name = top_mover.get("name", "指標股") if top_mover else "指標股"
+        mover_pct = float(top_mover.get("change_pct", 0.0)) if top_mover else 0.0
+        tw_group = STOCK_TO_TW_GROUP.get(mover_sym, "台股電子權值與 AI 供應鏈")
+
+        points = [
+            {
+                "title": f"{mover_name}領軍族群風向",
+                "desc": f"{mover_name} ({mover_sym}) 單日波動 {mover_pct:+.2f}%，直接牽動{tw_group}表現。"
+            },
+            {
+                "title": "夜盤跳空與缺口力道",
+                "desc": f"台指期夜盤 05:00 收 {tx_price:,} 點（{tx_diff:+d} 點 / {tx_pct:+.2f}%），觀察開盤後缺口支撐強弱。" if tx_price > 0 else f"費半 {sox_pct:+.2f}%、那指 {ixic_pct:+.2f}%，留意開盤電子權值成交量能。"
+            },
+            {
+                "title": "外資現貨順勢追價觀察",
+                "desc": f"前日外資 {foreign_val:+.1f} 億、投信 {trust_val:+.1f} 億，觀察外資今日現貨是否順勢擴大買賣超。"
+            }
+        ]
+        return {"one_liner": one_liner, "points": points}
+
     else:
-        one_liner = f"費半 {sox_pct:+.2f}%、那指 {ixic_pct:+.2f}%，聚焦台股權值與法人籌碼"
+        # 風格 2：籌碼與事件避險派
+        next_ev = upcoming_48h[0] if upcoming_48h else {"time": "近期", "title": "重要總經數據公布"}
+        one_liner = f"美股區間震盪（那指{ixic_pct:+.2f}%），盤面聚焦內資籌碼與事件節奏"
 
-    points = [
-        {
-            "title": "美股科技與費半表現",
-            "desc": f"費城半導體收 {sox_pct:+.2f}%、那斯達克 {ixic_pct:+.2f}%，直接牽動今日台股半導體與電子權值表現。"
-        },
-        {
-            "title": "台指期夜盤籌碼風向",
-            "desc": f"台指期夜盤 05:00 收在 {tx_price:,} 點（{tx_diff:+d} 點 / {tx_pct:+.2f}%），反映隔夜資金對開盤預期。" if tx_price > 0 else "留意早盤期現貨價差變化與權值股開盤跳空幅度。"
-        },
-        {
-            "title": "法人動向與櫃買融資",
-            "desc": f"前日外資 {foreign_val:+.1f} 億、投信 {trust_val:+.1f} 億，上櫃融資增減 {tpex_diff:+.1f} 億，觀察中小型股延續性。"
-        }
-    ]
-    return {"one_liner": one_liner, "points": points}
+        points = [
+            {
+                "title": "內資籌碼與融資風向",
+                "desc": f"前日投信 {trust_val:+.1f} 億、外資 {foreign_val:+.1f} 億，上市融資 {twse_diff:+.1f} 億、上櫃 {tpex_diff:+.1f} 億，留意中小型股輪動。"
+            },
+            {
+                "title": "重大事件前夕避險節奏",
+                "desc": f"緊盯「{next_ev['time']} {next_ev['title'][:18]}」，事件揭曉前資金傾向控管部位、區間操作。"
+            },
+            {
+                "title": "匯率與波動率防禦指標",
+                "desc": f"台幣匯率 {twd_price}、VIX 變動 {vix_pct:+.2f}%，夜盤 {tx_diff:+d} 點，留意大型權值股穩盤力道。" if twd_price else f"VIX 變動 {vix_pct:+.2f}%、台指期夜盤 {tx_diff:+d} 點，建議高出低進不盲目追高。"
+            }
+        ]
+        return {"one_liner": one_liner, "points": points}
 
-def generate_ai_brief(market_data, tw_chips):
+def generate_ai_brief(market_data, tw_chips, upcoming_48h):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
-        return build_rule_based_brief(market_data, tw_chips)
+        return build_rule_based_brief(market_data, tw_chips, upcoming_48h)
 
+    mode, triggers, top_mover = detect_analysis_mode(market_data)
     is_us_closed = market_data.get("market_status", {}).get("is_closed", False)
     client = genai.Client(api_key=api_key)
+
+    if mode == "STYLE_1":
+        style_instruction = f"""
+        【當前啟用模式：風格 1 — 盤勢與族群連動派】（觸發條件：{', '.join(triggers)}）
+        - 寫作要求：昨晚美股科技／半導體指標出現顯著波動，台股開盤將由權值與供應鏈族群主導方向。
+        - one_liner（22字內）：明確點出領漲或領跌指數／ADR 與台指期夜盤氣勢。
+        - points（3個重點，每個標題 4-7 字、內文 35 字內）：
+          第 1 點：必須點名昨晚波動最劇烈的 1～2 檔美股個股（例如 {top_mover.get('name') if top_mover else '半導體龍頭'}）及其漲跌幅，直接點出今日台股對應的受惠或受壓族群。
+          第 2 點：結合台指期夜盤（05:00收盤）點數與漲跌，分析開盤跳空缺口的支撐或壓力力道。
+          第 3 點：觀察外資現貨（前日數據）今日是否順勢追價或調節電子權值。
+        """
+    else:
+        style_instruction = f"""
+        【當前啟用模式：風格 2 — 籌碼與事件避險派】（美股區間震盪：那指未達 ±1.5%、費半未達 ±2.0%、TSM ADR 未達 ±2.5%）
+        - 寫作要求：昨晚美股處於區間震盪、無單邊強趨勢，今日台股重心轉向內資籌碼與重大事件前的避險節奏。禁止寫出空泛的「留意權值股表現」。
+        - one_liner（22字內）：點出美股震盪格局與內資／事件觀望重心。
+        - points（3個重點，每個標題 4-7 字、內文 35 字內）：
+          第 1 點：具體分析「外資、投信買賣超」與「上市／上櫃融資餘額增減」，判斷內資中小型股熱度或散戶槓桿動向。
+          第 2 點：點名「未來 48 小時即將發生的重大財經事件」（參考：{json.dumps(upcoming_48h[:2], ensure_ascii=False)}），提醒事件前夕的資金避險或押寶節奏。
+          第 3 點：結合台幣匯率、美債殖利率或 VIX 變化，給出偏多進攻、區間震盪或減碼觀望的具體節奏建議。
+        """
+
     prompt = f"""
-    你是一位專業的台股與美股戰情分析師。請根據以下最新數據產出繁體中文盤前摘要：
-    - 美股是否休市：{"是（昨晚美股休市，今日聚焦台股自身資金與內資動向）" if is_us_closed else "否（正常交易）"}
-    - 美股四大指數與台指期夜盤：{json.dumps(market_data.get('indices', []), ensure_ascii=False)}
+    你是一位專業的台股與美股戰情分析師。請根據以下最新數據與指定模式產出繁體中文盤前摘要：
+    {style_instruction}
+
+    【最新市場數據】
+    - 美股是否休市：{"是（昨晚美股休市，聚焦台股內資與事件節奏）" if is_us_closed else "否（正常交易）"}
+    - 四大指數與台指期夜盤：{json.dumps(market_data.get('indices', []), ensure_ascii=False)}
+    - 科技七巨頭：{json.dumps(market_data.get('mag7', []), ensure_ascii=False)}
+    - 半導體指標股：{json.dumps(market_data.get('semi', []), ensure_ascii=False)}
     - 台灣 ADR：{json.dumps(market_data.get('adr', []), ensure_ascii=False)}
-    - 台股最新籌碼：{json.dumps(tw_chips, ensure_ascii=False)}
+    - 宏觀與匯率：{json.dumps(market_data.get('macro', []), ensure_ascii=False)}
+    - 台股籌碼與融資：{json.dumps(tw_chips, ensure_ascii=False)}
 
     請嚴格回傳純 JSON 格式（不要包含 markdown 標記），包含兩個欄位：
-    1. "one_liner": 不超過 22 字的今日一句話核心定調（可納入台指期夜盤表現）。
-    2. "points": 包含 3 個物件的陣列，每個物件有 "title"（4-7字標題）與 "desc"（35字內對台股開盤、籌碼或族群的具體觀察）。
+    1. "one_liner": 字串（不超過 22 字）
+    2. "points": 陣列（包含 3 個物件，每個物件只有 "title" 與 "desc" 兩個字串欄位）
     """
 
     candidate_models = [
-        "gemini-2.5-flash",
-        "gemini-2.0-flash",
-        "gemini-flash-latest",
-        "gemini-2.5-pro"
+        "gemini-3.8-flash",
+        "gemini-3.0-flash",
+        "gemini-2.5-flash-latest",
+        "gemini-flash-latest"
     ]
     for m_name in candidate_models:
         try:
             response = client.models.generate_content(model=m_name, contents=prompt)
             text = response.text.strip().removeprefix("```json").removesuffix("```").strip()
             parsed = json.loads(text)
-            if parsed.get("one_liner") and isinstance(parsed.get("points"), list) and len(parsed["points"]) > 0:
-                print(f"AI 摘要生成成功（使用模型：{m_name}）")
+            if parsed.get("one_liner") and isinstance(parsed.get("points"), list) and len(parsed["points"]) >= 3:
+                print(f"AI 摘要生成成功（模式：{mode} / 模型：{m_name}）")
                 return parsed
         except Exception as e:
             print(f"模型 {m_name} 呼叫失敗: {e}")
 
-    return build_rule_based_brief(market_data, tw_chips)
+    print(f"AI 模型皆無法連線，自動切換至雙模式規則引擎（模式：{mode}）")
+    return build_rule_based_brief(market_data, tw_chips, upcoming_48h)
 
 def sanitize_json_obj(obj):
     if isinstance(obj, float):
@@ -696,8 +799,8 @@ def main():
 
     us_market = get_us_market(existing_data.get("us_market", {}))
     tw_chips = get_tw_chips(existing_data.get("tw_chips", {}))
-    ai_brief = generate_ai_brief(us_market, tw_chips)
     calendar_weeks, upcoming_48h = build_dynamic_calendar_and_48h()
+    ai_brief = generate_ai_brief(us_market, tw_chips, upcoming_48h)
 
     output = sanitize_json_obj({
         "updated_at": NOW.strftime("%Y/%m/%d %H:%M"),
