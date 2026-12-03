@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/03 17:16",
+  "updated_at": "2026/12/03 21:51",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -141,32 +141,32 @@
       {
         "symbol": "^TNX",
         "name": "美債10年期",
-        "price": 5.08,
-        "change_pct": 0.44
+        "price": 5.02,
+        "change_pct": -1.02
       },
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 86.2,
-        "change_pct": -0.91
+        "price": 85.05,
+        "change_pct": -2.23
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 19.15,
-        "change_pct": 4.19
+        "price": 20.81,
+        "change_pct": 13.22
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 105.06,
-        "change_pct": 0.21
+        "price": 104.99,
+        "change_pct": 0.14
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.963,
-        "change_pct": 0.19
+        "price": 32.958,
+        "change_pct": 0.17
       }
     ],
     "market_status": {
@@ -180,44 +180,38 @@
     "is_closed": false,
     "status_label": "顯示前日 12/03 收盤籌碼",
     "institutional": {
-      "foreign": 363.2,
-      "trust": 91.0,
+      "foreign": 343.8,
+      "trust": 92.3,
       "dealer": 72.3,
-      "total": 526.5
+      "total": 508.4
     },
     "margin": {
-      "date": "12/02",
-      "status_label": "12/02 數據（當日約 21:30 公布）",
-      "twse_balance": 4341.8,
-      "twse_diff": 1.3,
-      "tpex_balance": 1312.5,
-      "tpex_diff": 2.4
+      "date": "12/03",
+      "status_label": "12/03 最新結算",
+      "twse_balance": 4378.9,
+      "twse_diff": 37.1,
+      "tpex_balance": 1338.5,
+      "tpex_diff": 26.0
     }
   },
   "ai_brief": {
-    "one_liner": "台指期夜盤收 41,394（+277點），觀察外資現貨買賣動向",
+    "one_liner": "費城半導體 (-2.59%)明顯回檔，開盤留意電子權值與跳空缺口防守",
     "points": [
       {
-        "title": "美股科技與費半表現",
-        "desc": "費城半導體收 -2.59%、那斯達克 -0.45%，直接牽動今日台股半導體與電子權值表現。"
+        "title": "聯電 ADR領軍族群風向",
+        "desc": "聯電 ADR (UMC) 單日波動 -4.51%，直接牽動台股電子權值與 AI 供應鏈表現。"
       },
       {
-        "title": "台指期夜盤籌碼風向",
-        "desc": "台指期夜盤 05:00 收在 41,394 點（+277 點 / +0.67%），反映隔夜資金對開盤預期。"
+        "title": "夜盤跳空與缺口力道",
+        "desc": "台指期夜盤 05:00 收 41,394 點（+277 點 / +0.67%），觀察開盤後缺口支撐強弱。"
       },
       {
-        "title": "法人動向與櫃買融資",
-        "desc": "前日外資 +363.2 億、投信 +91.0 億，上櫃融資增減 +2.4 億，觀察中小型股延續性。"
+        "title": "外資現貨順勢追價觀察",
+        "desc": "前日外資 +343.8 億、投信 +92.3 億，觀察外資今日現貨是否順勢擴大買賣超。"
       }
     ]
   },
   "upcoming_48h": [
-    {
-      "time": "今日 05:00",
-      "tag": "美台財報",
-      "title": "Salesforce (CRM) 盤後財報公布（台灣時間清晨）",
-      "hot": false
-    },
     {
       "time": "今日 21:30",
       "tag": "總經/結算",
@@ -229,6 +223,12 @@
       "tag": "央行/決戰",
       "title": "🔥 美國 11 月非農就業報告 & 失業率（牽動降息預期）",
       "hot": true
+    },
+    {
+      "time": "週一 (12/07) 14:00",
+      "tag": "美台財報",
+      "title": "🇹🇼 台股上市櫃月營收密集公布期",
+      "hot": false
     }
   ],
   "calendar_weeks": [
@@ -283,12 +283,6 @@
           "is_today": true,
           "is_past": false,
           "events": [
-            {
-              "time": "05:00",
-              "type": "EARNINGS",
-              "title": "Salesforce (CRM) 盤後財報公布（台灣時間清晨）",
-              "hot": false
-            },
             {
               "time": "21:30",
               "type": "MACRO",
