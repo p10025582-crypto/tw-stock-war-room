@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/03 07:01",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/03 15:32",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -52,7 +52,7 @@
         "symbol": "NVDA",
         "name": "NVIDIA",
         "price": 151.72,
-        "change_pct": -3.16
+        "change_pct": -3.0
       },
       {
         "symbol": "GOOGL",
@@ -147,8 +147,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 87.44,
-        "change_pct": 1.19
+        "price": 86.85,
+        "change_pct": -0.16
       },
       {
         "symbol": "^VIX",
@@ -159,14 +159,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.83,
-        "change_pct": 0.1
+        "price": 104.99,
+        "change_pct": 0.14
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.966,
-        "change_pct": 0.28
+        "price": 32.95,
+        "change_pct": 0.15
       }
     ],
     "market_status": {
@@ -176,18 +176,18 @@
     }
   },
   "tw_chips": {
-    "date": "12/02",
+    "date": "12/03",
     "is_closed": false,
-    "status_label": "顯示前日 12/02 收盤籌碼",
+    "status_label": "顯示前日 12/03 收盤籌碼",
     "institutional": {
-      "foreign": -2.7,
-      "trust": 49.1,
-      "dealer": -56.9,
-      "total": -10.5
+      "foreign": 363.2,
+      "trust": 91.0,
+      "dealer": 72.3,
+      "total": 526.5
     },
     "margin": {
       "date": "12/02",
-      "status_label": "12/02 最新結算",
+      "status_label": "12/02 數據（當日約 21:30 公布）",
       "twse_balance": 4341.8,
       "twse_diff": 1.3,
       "tpex_balance": 1312.5,
@@ -207,7 +207,7 @@
       },
       {
         "title": "法人動向與櫃買融資",
-        "desc": "前日外資 -2.7 億、投信 +49.1 億，上櫃融資增減 +2.4 億，觀察中小型股延續性。"
+        "desc": "前日外資 +363.2 億、投信 +91.0 億，上櫃融資增減 +2.4 億，觀察中小型股延續性。"
       }
     ]
   },
