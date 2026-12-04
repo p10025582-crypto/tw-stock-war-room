@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/04 08:43",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/04 15:32",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -142,13 +142,13 @@
         "symbol": "^TNX",
         "name": "美債10年期",
         "price": 5.08,
-        "change_pct": -0.0
+        "change_pct": 0.0
       },
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 84.41,
-        "change_pct": -2.97
+        "price": 83.78,
+        "change_pct": -0.69
       },
       {
         "symbol": "^VIX",
@@ -159,14 +159,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 105.05,
-        "change_pct": 0.2
+        "price": 105.19,
+        "change_pct": 0.15
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.922,
-        "change_pct": -0.12
+        "price": 33.015,
+        "change_pct": 0.16
       }
     ],
     "market_status": {
@@ -176,18 +176,18 @@
     }
   },
   "tw_chips": {
-    "date": "12/03",
+    "date": "12/04",
     "is_closed": false,
-    "status_label": "顯示前日 12/03 收盤籌碼",
+    "status_label": "顯示前日 12/04 收盤籌碼",
     "institutional": {
-      "foreign": 343.8,
-      "trust": 92.3,
-      "dealer": 72.3,
-      "total": 508.4
+      "foreign": -412.2,
+      "trust": 49.9,
+      "dealer": -49.2,
+      "total": -411.5
     },
     "margin": {
       "date": "12/03",
-      "status_label": "12/03 最新結算",
+      "status_label": "12/03 數據（當日約 21:30 公布）",
       "twse_balance": 4378.9,
       "twse_diff": 37.1,
       "tpex_balance": 1338.5,
@@ -207,7 +207,7 @@
       },
       {
         "title": "外資現貨順勢追價觀察",
-        "desc": "前日外資 +343.8 億、投信 +92.3 億，觀察外資今日現貨是否順勢擴大買賣超。"
+        "desc": "前日外資 -412.2 億、投信 +49.9 億，觀察外資今日現貨是否順勢擴大買賣超。"
       }
     ]
   },
