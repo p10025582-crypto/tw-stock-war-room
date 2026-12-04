@@ -1,31 +1,31 @@
 {
-  "updated_at": "2026/12/05 00:10",
+  "updated_at": "2026/12/05 07:01",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
       {
         "symbol": "^DJI",
         "name": "道瓊指數",
-        "price": 51101.54,
-        "change_pct": -0.11
+        "price": 50760.79,
+        "change_pct": -0.77
       },
       {
         "symbol": "^GSPC",
         "name": "S&P 500",
-        "price": 7315.81,
-        "change_pct": -1.22
+        "price": 7297.07,
+        "change_pct": -1.47
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "price": 24216.46,
-        "change_pct": -2.25
+        "price": 24186.78,
+        "change_pct": -2.37
       },
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "price": 9351.02,
-        "change_pct": -6.51
+        "price": 9362.48,
+        "change_pct": -6.4
       },
       {
         "symbol": "TXN · 05:00收盤",
@@ -39,134 +39,134 @@
       {
         "symbol": "AAPL",
         "name": "Apple",
-        "price": 347.27,
-        "change_pct": 0.12
+        "price": 345.87,
+        "change_pct": -0.28
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
-        "price": 452.54,
-        "change_pct": -3.12
+        "price": 450.0,
+        "change_pct": -3.66
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
-        "price": 137.96,
-        "change_pct": -8.37
+        "price": 138.81,
+        "change_pct": -7.81
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
-        "price": 287.17,
-        "change_pct": -1.56
+        "price": 285.39,
+        "change_pct": -2.17
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
-        "price": 253.72,
-        "change_pct": -1.96
+        "price": 254.52,
+        "change_pct": -1.65
       },
       {
         "symbol": "META",
         "name": "Meta",
-        "price": 632.1,
-        "change_pct": 0.73
+        "price": 625.7,
+        "change_pct": -0.29
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
-        "price": 411.91,
-        "change_pct": -3.03
+        "price": 410.65,
+        "change_pct": -3.32
       }
     ],
     "semi": [
       {
         "symbol": "AMD",
         "name": "AMD",
-        "price": 445.05,
-        "change_pct": -9.25
+        "price": 451.14,
+        "change_pct": -8.01
       },
       {
         "symbol": "MU",
         "name": "美光",
-        "price": 716.54,
-        "change_pct": -5.85
+        "price": 727.08,
+        "change_pct": -4.47
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
-        "price": 58.37,
-        "change_pct": -7.44
+        "price": 58.51,
+        "change_pct": -7.22
       },
       {
         "symbol": "AVGO",
         "name": "博通",
-        "price": 315.61,
-        "change_pct": -8.27
+        "price": 317.18,
+        "change_pct": -7.82
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
-        "price": 151.14,
-        "change_pct": -6.39
+        "price": 151.91,
+        "change_pct": -5.91
       }
     ],
     "adr": [
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 357.46,
-        "change_pct": -4.94
+        "price": 358.41,
+        "change_pct": -4.69
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
-        "price": 34.01,
-        "change_pct": -4.71
+        "price": 34.17,
+        "change_pct": -4.26
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 13.81,
-        "change_pct": -4.6
+        "price": 13.84,
+        "change_pct": -4.35
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 49.15,
-        "change_pct": 0.94
+        "price": 49.21,
+        "change_pct": 1.07
       }
     ],
     "macro": [
       {
         "symbol": "^TNX",
         "name": "美債10年期",
-        "price": 5.0,
-        "change_pct": -1.42
+        "price": 5.02,
+        "change_pct": -1.06
       },
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 82.19,
-        "change_pct": -2.57
+        "price": 83.07,
+        "change_pct": -1.53
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 20.66,
-        "change_pct": 11.92
+        "price": 21.67,
+        "change_pct": 17.39
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.8,
-        "change_pct": -0.23
+        "price": 104.94,
+        "change_pct": -0.09
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.021,
-        "change_pct": 0.18
+        "price": 33.039,
+        "change_pct": 0.23
       }
     ],
     "market_status": {
@@ -195,19 +195,19 @@
     }
   },
   "ai_brief": {
-    "one_liner": "那斯達克 (-2.25%)、費城半導體 (-6.51%)明顯回檔，開盤留意電子權值與跳空缺口防守",
+    "one_liner": "費半重挫逾6%，夜盤逆勢收紅多空分歧",
     "points": [
       {
-        "title": "AMD領軍族群風向",
-        "desc": "AMD (AMD) 單日波動 -9.25%，直接牽動台積電、健策、祥碩等伺服器與高速傳輸鏈表現。"
+        "title": "晶片巨頭重挫壓AI",
+        "desc": "AMD大跌8%、輝達挫近8%，台股AI供應鏈與半導體族群承壓。"
       },
       {
-        "title": "夜盤跳空與缺口力道",
-        "desc": "台指期夜盤 05:00 收 42,261 點（+239 點 / +0.57%），觀察開盤後缺口支撐強弱。"
+        "title": "夜盤抗跌考驗支撐",
+        "desc": "台指夜盤逆勢漲239點收42261，開盤需觀察能否消化美股賣壓守住支撐。"
       },
       {
-        "title": "外資現貨順勢追價觀察",
-        "desc": "前日外資 -412.2 億、投信 +74.1 億，觀察外資今日現貨是否順勢擴大買賣超。"
+        "title": "外資提防續砍權值",
+        "desc": "前日外資大賣412億元，隨台積ADR挫逾4%，需警戒續調節電子權值。"
       }
     ]
   },
