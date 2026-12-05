@@ -175,10 +175,30 @@ def _get_expected_night_trade_date():
             return dt.date()
     return (NOW - datetime.timedelta(days=1)).date()
 
+def _pick_front_month_txf(quote_list):
+    """
+    從期交所 MIS QuoteList 中，依「最大總成交量 (CTotalVolume)」精準鎖定主力近月合約，
+    徹底排除遠月合約（如 40,820）與價差單干擾。
+    """
+    candidates = []
+    for q in quote_list:
+        sid = str(q.get("SymbolID", "")).strip()
+        disp = str(q.get("DispCName", "")).strip()
+        if sid.startswith("TXF") and "/" not in sid and "現貨" not in disp:
+            lp = clean_num(q.get("CLastPrice"))
+            if lp > 10000:
+                vol = clean_num(q.get("CTotalVolume"))
+                candidates.append((vol, sid, q))
+    if not candidates:
+        return None
+    # 依總成交量由大到小排序，成交量最大的即為當月主力近月合約
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    return candidates[0][2]
+
 def _get_taifex_day_close(expected_dt):
     """
-    取得指定交易日（expected_dt）台指期近月「日盤（一般交易時段 08:45~13:45）」收盤價，
-    作為夜盤計算漲跌點數與漲跌幅的唯一官方基準（對齊看盤軟體之平盤參考價）。
+    取得指定交易日（expected_dt）台指期主力近月「日盤（08:45~13:45）」收盤價，
+    作為夜盤計算漲跌點數與漲跌幅的唯一官方基準（對齊看盤軟體）。
     """
     # 1. 先嘗試期交所 MIS 日盤接口 (MarketType="0")
     try:
@@ -203,17 +223,8 @@ def _get_taifex_day_close(expected_dt):
         res = requests.post(url, json=payload, headers=headers, timeout=10)
         if res.status_code == 200:
             q_list = res.json().get("RtData", {}).get("QuoteList", [])
-            cands = []
-            for q in q_list:
-                sid = str(q.get("SymbolID", "")).strip()
-                disp = str(q.get("DispCName", "")).strip()
-                if sid.startswith("TXF") and "/" not in sid and "現貨" not in disp:
-                    lp = clean_num(q.get("CLastPrice"))
-                    if lp > 10000:
-                        cands.append(q)
-            if cands:
-                cands.sort(key=lambda x: str(x.get("SymbolID", "")))
-                near = cands[0]
+            near = _pick_front_month_txf(q_list)
+            if near:
                 cdate_str = str(near.get("CDate", "")).strip()
                 exp_str = expected_dt.strftime("%Y%m%d")
                 if not cdate_str or cdate_str == exp_str:
@@ -221,7 +232,7 @@ def _get_taifex_day_close(expected_dt):
     except Exception as e:
         print(f"MIS day close check error: {e}")
 
-    # 2. 備援：期交所每日行情 HTML 報表（marketCode="0" 一般交易時段）
+    # 2. 備援：期交所每日行情 HTML 報表（marketCode="0" 一般交易時段，第一列即為近月合約）
     try:
         query_date = expected_dt.strftime("%Y/%m/%d")
         url = "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
@@ -248,7 +259,7 @@ def _get_taifex_day_close(expected_dt):
 def _parse_taifex_mis_night(expected_dt):
     """
     第一順位：期交所即時行情系統 MIS API (mis.taifex.com.tw/futures/api/getQuoteList)
-    並強制以「當日日盤 13:45 收盤價」作為平盤基準計算漲跌點數與漲跌幅（對齊看盤軟體）。
+    依最大成交量鎖定主力近月合約，並以「當日日盤收盤價」為基準計算漲跌點數與漲跌幅。
     """
     url = "https://mis.taifex.com.tw/futures/api/getQuoteList"
     headers = {
@@ -272,18 +283,8 @@ def _parse_taifex_mis_night(expected_dt):
     if res.status_code == 200:
         j = res.json()
         quote_list = j.get("RtData", {}).get("QuoteList", [])
-        candidates = []
-        for q in quote_list:
-            sid = str(q.get("SymbolID", "")).strip()
-            disp = str(q.get("DispCName", "")).strip()
-            if sid.startswith("TXF") and "/" not in sid and "現貨" not in disp:
-                last_p = clean_num(q.get("CLastPrice"))
-                if last_p > 10000:
-                    candidates.append(q)
-
-        if candidates:
-            candidates.sort(key=lambda x: str(x.get("SymbolID", "")))
-            near = candidates[0]
+        near = _pick_front_month_txf(quote_list)
+        if near:
             close_p = clean_num(near.get("CLastPrice"))
 
             cdate_str = str(near.get("CDate", "")).strip()
@@ -302,7 +303,6 @@ def _parse_taifex_mis_night(expected_dt):
                 diff_val = close_p - day_close_p
                 pct = (diff_val / day_close_p) * 100.0
             else:
-                # 若日盤收盤抓不到才退回 MIS 欄位
                 ref_p = clean_num(near.get("CRefPrice"))
                 diff_val = clean_num(near.get("CDiff"))
                 if diff_val == 0 and ref_p > 0:
@@ -390,7 +390,7 @@ def _parse_taifex_csv_night(query_date, md_label):
     return None
 
 def get_tx_night_session():
-    """抓取期交所 05:00 收盤之台指期夜盤（對齊日盤收盤基準價）"""
+    """抓取期交所 05:00 收盤之台指期夜盤（鎖定最大成交量主力近月合約）"""
     expected_dt = _get_expected_night_trade_date()
     expected_md = expected_dt.strftime("%m/%d")
     query_date = expected_dt.strftime("%Y/%m/%d")
@@ -398,7 +398,7 @@ def get_tx_night_session():
     try:
         mis_data = _parse_taifex_mis_night(expected_dt)
         if mis_data and mis_data.get("price", 0) > 10000:
-            print(f"MIS API 成功取得台指期夜盤（{mis_data['trade_date']}）：{mis_data['price']} ({mis_data['diff_pts']:+.0f}點 / {mis_data['change_pct']:+.2f}%)")
+            print(f"MIS API 成功取得台指期主力近月夜盤（{mis_data['trade_date']}）：{mis_data['price']} ({mis_data['diff_pts']:+.0f}點 / {mis_data['change_pct']:+.2f}%)")
             return mis_data
     except Exception as e:
         print(f"TAIFEX MIS night session error: {e}")
