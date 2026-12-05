@@ -611,7 +611,7 @@ def get_tw_chips(existing_chips):
     return chips
 
 # =====================================================================
-# 新增模組（獨立第 4 分頁）：上市大盤估值與外資持股水位（徹底修正版）
+# 新增模組（獨立第 4 分頁）：上市大盤估值與外資持股水位（AWS OpenAPI 秒開版）
 # =====================================================================
 
 CORE_TW50_WEIGHTS = {
@@ -630,72 +630,39 @@ def _is_clean_val_rec(rec):
     pb = clean_num(rec.get("pb", 0))
     dy = clean_num(rec.get("yield", 0))
     fp = clean_num(rec.get("foreign_pct", 0))
-    # 嚴格排除舊殘留的 114.0（民國年誤讀）與 >8 的異常淨值比/殖利率
-    if pe == 114.0 or pb > 8.0 or dy > 8.0:
+    if pe == 114.0 or pb > 8.5 or dy > 8.5:
         return False
-    return (8.0 <= pe <= 45.0) and (1.0 <= pb <= 6.5) and (1.0 <= dy <= 8.0) and (30.0 <= fp <= 55.0)
+    pe_ok = (8.0 <= pe <= 45.0)
+    pb_ok = (1.0 <= pb <= 8.0)
+    dy_ok = (0.5 <= dy <= 8.0)
+    fp_ok = (30.0 <= fp <= 55.0)
+    return (pe_ok and pb_ok and dy_ok) or fp_ok
 
-def _fetch_foreign_pct_html(date_str):
-    """透過證交所靜態 HTML 報表抓取全上市外資持股比例 (%) 與持有市值（兆元）"""
-    # 1. HTML 靜態報表（GitHub Actions 美國機房可穩定讀取）
+def _fetch_all_openapi_valuation():
+    """
+    透過證交所官方 AWS OpenAPI 端點（秒開不逾時）一次取得最新交易日：
+    1. BWIBBU_ALL：核心大型權值加權本益比 (PE)、股價淨值比 (PB)、現金殖利率 (Yield)
+    2. MI_QFIIS + STOCK_DAY_ALL：全體上市公司外資持股總市值 ÷ 全體上市總市值 = 外資持股水位 (%)
+    """
+    pe = pb = dy = foreign_pct = foreign_trillion = 0.0
+    trade_date_iso = ""
+    trade_date_md = ""
+
+    # 1. 抓取 BWIBBU_ALL（PE / PB / 殖利率）
     try:
-        url = f"https://www.twse.com.tw/fund/MI_QFIIS_cat?response=html&date={date_str}"
-        res = requests.get(url, headers=HEADERS, timeout=12)
-        if res.status_code == 200 and "<table" in res.text:
-            soup = BeautifulSoup(res.text, "html.parser")
-            total_mkt = 0.0
-            foreign_mkt = 0.0
-            for tr in soup.find_all("tr"):
-                tds = [td.get_text(strip=True) for td in tr.find_all(["td", "th"])]
-                if len(tds) >= 4:
-                    row_txt = "".join(tds)
-                    if any(k in row_txt for k in ["合計", "全體", "總計"]):
-                        bigs = sorted([clean_num(x) for x in tds if clean_num(x) > 1_000_000], reverse=True)
-                        if len(bigs) >= 2:
-                            total_mkt, foreign_mkt = bigs[0], bigs[1]
-                            break
-                        pcts = [clean_num(x) for x in tds if 30.0 <= clean_num(x) <= 55.0]
-                        if pcts:
-                            return round(pcts[-1], 2), (round(bigs[0] * pcts[-1] / 100.0 / 1e6, 2) if bigs else 0.0)
-            if total_mkt > 0 and foreign_mkt > 0:
-                fp = (foreign_mkt / total_mkt) * 100.0
-                if 30.0 <= fp <= 55.0:
-                    return round(fp, 2), round(foreign_mkt / 1_000_000.0, 2)
-    except Exception as e:
-        print(f"HTML MI_QFIIS_cat ({date_str}) error: {e}")
+        res_bw = requests.get("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", headers=HEADERS, timeout=15).json()
+        if isinstance(res_bw, list) and len(res_bw) > 100:
+            sum_w_pe = sum_pe = sum_w_pb = sum_pb = sum_w_dy = sum_dy = 0.0
+            for item in res_bw:
+                if not trade_date_iso and item.get("Date"):
+                    raw_d = str(item.get("Date")).strip()
+                    if len(raw_d) == 7 and raw_d.isdigit():
+                        y = int(raw_d[:3]) + 1911
+                        m = int(raw_d[3:5])
+                        d = int(raw_d[5:7])
+                        trade_date_iso = f"{y:04d}-{m:02d}-{d:02d}"
+                        trade_date_md = f"{m:02d}/{d:02d}"
 
-    # 2. 備援：證交所 OpenAPI MI_QFIIS_cat（最新交易日）
-    try:
-        open_url = "https://openapi.twse.com.tw/v1/fund/MI_QFIIS_cat"
-        res_o = requests.get(open_url, headers=HEADERS, timeout=12).json()
-        if isinstance(res_o, list):
-            tot_m = for_m = 0.0
-            for item in res_o:
-                # 欄位通常包含 TotalMarketValue, ForeignInvestorsMarketValue 或中文鍵名
-                vals = [clean_num(v) for v in item.values() if clean_num(v) > 10_000]
-                vals.sort(reverse=True)
-                if len(vals) >= 2 and vals[0] >= vals[1]:
-                    tot_m += vals[0]
-                    for_m += vals[1]
-            if tot_m > 0 and for_m > 0:
-                fp = (for_m / tot_m) * 100.0
-                if 30.0 <= fp <= 55.0:
-                    return round(fp, 2), round(for_m / 1_000_000.0, 2)
-    except Exception as e:
-        print(f"OpenAPI MI_QFIIS_cat error: {e}")
-
-    return 0.0, 0.0
-
-def _fetch_pe_pb_dy_from_openapi():
-    """透過證交所官方 OpenAPI (BWIBBU_ALL) 具名欄位精算全上市核心權值加權 PE / PB / 殖利率"""
-    try:
-        url = "https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL"
-        res = requests.get(url, headers=HEADERS, timeout=15).json()
-        if isinstance(res, list) and len(res) > 100:
-            sum_w_pe = sum_pe = 0.0
-            sum_w_pb = sum_pb = 0.0
-            sum_w_dy = sum_dy = 0.0
-            for item in res:
                 code = str(item.get("Code", "")).strip()
                 if code not in CORE_TW50_WEIGHTS:
                     continue
@@ -714,74 +681,55 @@ def _fetch_pe_pb_dy_from_openapi():
                     sum_w_dy += w
                     sum_dy += w * r_dy
 
-            if sum_w_pe > 20.0 and sum_w_pb > 20.0 and sum_w_dy > 20.0:
-                return (
-                    round(sum_pe / sum_w_pe, 2),
-                    round(sum_pb / sum_w_pb, 2),
-                    round(sum_dy / sum_w_dy, 2)
-                )
+            if sum_w_pe > 20.0:
+                pe = round(sum_pe / sum_w_pe, 2)
+            if sum_w_pb > 20.0:
+                pb = round(sum_pb / sum_w_pb, 2)
+            if sum_w_dy > 20.0:
+                dy = round(sum_dy / sum_w_dy, 2)
     except Exception as e:
         print(f"OpenAPI BWIBBU_ALL error: {e}")
-    return 0.0, 0.0
 
-def _fetch_pe_pb_dy_from_html(date_str):
-    """透過證交所 HTML 報表 BWIBBU_d 抓取指定日期之核心權值加權 PE / PB / 殖利率"""
+    # 2. 抓取 STOCK_DAY_ALL（全體上市個股最新收盤價）與 MI_QFIIS（全體上市個股外資持股數與發行股數）
     try:
-        url = f"https://www.twse.com.tw/exchangeReport/BWIBBU_d?response=html&date={date_str}&selectType=ALL"
-        res = requests.get(url, headers=HEADERS, timeout=12)
-        if res.status_code == 200 and "<table" in res.text:
-            soup = BeautifulSoup(res.text, "html.parser")
-            # 先從表頭辨識「殖利率」、「本益比」、「股價淨值比」的精確欄位索引，杜絕抓到民國年 114
-            pe_idx = pb_idx = dy_idx = -1
-            for tr in soup.find_all("tr"):
-                ths = [th.get_text(strip=True) for th in tr.find_all(["th", "td"])]
-                if "證券代號" in ths and "本益比" in ths:
-                    for i, h in enumerate(ths):
-                        if "殖利率" in h:
-                            dy_idx = i
-                        elif "本益比" in h:
-                            pe_idx = i
-                        elif "股價淨值比" in h:
-                            pb_idx = i
-                    break
+        res_px = requests.get("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", headers=HEADERS, timeout=15).json()
+        price_map = {}
+        if isinstance(res_px, list):
+            for row in res_px:
+                c = str(row.get("Code", "")).strip()
+                cp = clean_num(row.get("ClosingPrice", 0))
+                if c and cp > 0:
+                    price_map[c] = cp
 
-            if pe_idx > 0 and pb_idx > 0 and dy_idx > 0:
-                sum_w_pe = sum_pe = sum_w_pb = sum_pb = sum_w_dy = sum_dy = 0.0
-                for tr in soup.find_all("tr"):
-                    tds = [td.get_text(strip=True) for td in tr.find_all("td")]
-                    if len(tds) > max(pe_idx, pb_idx, dy_idx):
-                        code = tds[0].strip()
-                        if code not in CORE_TW50_WEIGHTS:
-                            continue
-                        w = CORE_TW50_WEIGHTS[code]
-                        r_pe = clean_num(tds[pe_idx])
-                        r_pb = clean_num(tds[pb_idx])
-                        r_dy = clean_num(tds[dy_idx])
-                        if 5.0 <= r_pe <= 60.0:
-                            sum_w_pe += w
-                            sum_pe += w * r_pe
-                        if 0.5 <= r_pb <= 12.0:
-                            sum_w_pb += w
-                            sum_pb += w * r_pb
-                        if 0.2 <= r_dy <= 12.0:
-                            sum_w_dy += w
-                            sum_dy += w * r_dy
+        res_qf = requests.get("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", headers=HEADERS, timeout=15).json()
+        if isinstance(res_qf, list) and price_map:
+            total_mkt_ntd = 0.0
+            foreign_mkt_ntd = 0.0
+            for item in res_qf:
+                c = str(item.get("Code", "")).strip()
+                cp = price_map.get(c, 0.0)
+                if cp <= 0:
+                    continue
+                issued_shares = clean_num(item.get("IssuanceShares", 0))
+                foreign_shares = clean_num(item.get("ForeignInvestorsShareholding", 0))
+                if issued_shares > 0 and foreign_shares >= 0:
+                    total_mkt_ntd += issued_shares * cp
+                    foreign_mkt_ntd += foreign_shares * cp
 
-                if sum_w_pe > 20.0 and sum_w_pb > 20.0 and sum_w_dy > 20.0:
-                    return (
-                        round(sum_pe / sum_w_pe, 2),
-                        round(sum_pb / sum_w_pb, 2),
-                        round(sum_dy / sum_w_dy, 2)
-                    )
+            if total_mkt_ntd > 0 and foreign_mkt_ntd > 0:
+                calc_fp = (foreign_mkt_ntd / total_mkt_ntd) * 100.0
+                if 30.0 <= calc_fp <= 55.0:
+                    foreign_pct = round(calc_fp, 2)
+                    foreign_trillion = round(foreign_mkt_ntd / 1e12, 2)
     except Exception as e:
-        print(f"HTML BWIBBU_d ({date_str}) error: {e}")
-    return 0.0, 0.0, 0.0
+        print(f"OpenAPI MI_QFIIS / STOCK_DAY_ALL error: {e}")
+
+    return trade_date_iso, trade_date_md, foreign_pct, foreign_trillion, pe, pb, dy
 
 def get_twse_market_valuation(existing_val):
     """
     管理第 4 分頁「上市大盤估值與外資水位」：
-    - 自動清除舊錯誤資料（如 114.0 倍）
-    - 優先透過證交所 HTML 靜態報表回溯近 60 個交易日，並以官方 OpenAPI 作為最新交易日雙重保證
+    - 全面使用 AWS CDN OpenAPI（秒開不逾時），每日自動累積並保留近 60 個交易日走勢
     """
     existing_val = existing_val or {}
     history_list = existing_val.get("history", [])
@@ -793,68 +741,29 @@ def get_twse_market_valuation(existing_val):
         if _is_clean_val_rec(item) and item.get("date"):
             by_date[item["date"]] = item
 
-    lookback_days = 6 if len(by_date) >= 55 else 95
-    fetched_count = 0
+    t_iso, t_md, fp, trl, pe, pb, dy = _fetch_all_openapi_valuation()
+    print(f"[OpenAPI 最新基準] 日期={t_iso or '今日'}, 外資水位={fp}% ({trl}兆), PE={pe}, PB={pb}, 殖利率={dy}%")
 
-    # 先取得最新交易日 OpenAPI 基準值，作為 HTML 偶發連線失敗時的兜底
-    api_pe, api_pb, api_dy = _fetch_pe_pb_dy_from_openapi()
-    api_fp, api_trillion = _fetch_foreign_pct_html(NOW.strftime("%Y%m%d"))
-    print(f"[OpenAPI 最新基準] 外資水位={api_fp}%, PE={api_pe}, PB={api_pb}, 殖利率={api_dy}%")
+    if not t_iso:
+        last_bd = NOW - datetime.timedelta(days=1 if NOW.weekday() == 5 else (2 if NOW.weekday() == 6 else 0))
+        t_iso = last_bd.strftime("%Y-%m-%d")
+        t_md = last_bd.strftime("%m/%d")
 
-    for offset in range(0, lookback_days):
-        if len(by_date) >= 60 and offset > 5:
-            break
-        dt = NOW - datetime.timedelta(days=offset)
-        if dt.weekday() >= 5:
-            continue
-        if offset == 0 and (NOW.hour < 15 or (NOW.hour == 15 and NOW.minute < 20)):
-            continue
-
-        iso_str = dt.strftime("%Y-%m-%d")
-        date_str = dt.strftime("%Y%m%d")
-        md_str = dt.strftime("%m/%d")
-
-        if iso_str in by_date and offset >= 2:
-            continue
-
-        fp, trl = _fetch_foreign_pct_html(date_str)
-        pe, pb, dy = _fetch_pe_pb_dy_from_html(date_str)
-
-        # 若是最近 3 個日曆日且 HTML 暫未命中，使用 OpenAPI 最新值補齊
-        if offset <= 3:
-            if fp <= 0 and api_fp > 0:
-                fp, trl = api_fp, api_trillion
-            if pe <= 0 and api_pe > 0:
-                pe, pb, dy = api_pe, api_pb, api_dy
-
-        rec = {
-            "date": iso_str,
-            "md": md_str,
-            "foreign_pct": round(fp, 2),
-            "foreign_trillion": round(trl, 2),
-            "pe": round(pe, 2),
-            "pb": round(pb, 2),
-            "yield": round(dy, 2)
-        }
-        if _is_clean_val_rec(rec):
-            by_date[iso_str] = rec
-            fetched_count += 1
-            if lookback_days > 10:
-                time.sleep(0.3)
-
-    # 若歷史回溯因週末/休市僅抓到少數幾筆，至少確保最新一個交易日有 OpenAPI 真實數據
-    if not by_date and api_pe > 0 and api_fp > 0:
-        last_bd = NOW - datetime.timedelta(days=1 if NOW.weekday() != 6 else 2)
-        iso_s = last_bd.strftime("%Y-%m-%d")
-        by_date[iso_s] = {
-            "date": iso_s,
-            "md": last_bd.strftime("%m/%d"),
-            "foreign_pct": api_fp,
-            "foreign_trillion": api_trillion,
-            "pe": api_pe,
-            "pb": api_pb,
-            "yield": api_dy
-        }
+    rec = {
+        "date": t_iso,
+        "md": t_md,
+        "foreign_pct": fp,
+        "foreign_trillion": trl,
+        "pe": pe,
+        "pb": pb,
+        "yield": dy
+    }
+    if _is_clean_val_rec(rec):
+        prev_rec = by_date.get(t_iso, {})
+        for k in ["foreign_pct", "foreign_trillion", "pe", "pb", "yield"]:
+            if rec.get(k, 0) <= 0 and prev_rec.get(k, 0) > 0:
+                rec[k] = prev_rec[k]
+        by_date[t_iso] = rec
 
     sorted_dates = sorted(by_date.keys())[-60:]
     clean_history = [by_date[d] for d in sorted_dates]
@@ -878,7 +787,7 @@ def get_twse_market_valuation(existing_val):
             "max60": round(max(vals), 2)
         }
 
-    print(f"上市大盤估值與外資水位更新完成（本次新增/更新 {fetched_count} 筆，累計保留 {len(clean_history)} 個交易日）")
+    print(f"上市大盤估值與外資水位更新完成（累計保留 {len(clean_history)} 個交易日）")
     return {
         "updated_date": latest.get("md", NOW.strftime("%m/%d")),
         "market_scope": "臺灣證券交易所 (TWSE) 上市集中市場加權統計",
@@ -1178,10 +1087,9 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
     """
 
     candidate_models = [
-        "gemini-3.8-flash",
-        "gemini-3.0-flash",
-        "gemini-2.5-flash-latest",
-        "gemini-flash-latest"
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+        "gemini-1.5-flash"
     ]
     for m_name in candidate_models:
         try:
