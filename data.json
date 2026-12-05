@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/05 17:32",
+  "updated_at": "2026/12/05 17:46",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -196,7 +196,46 @@
       "tpex_diff": -2.2
     }
   },
-  "market_valuation": {},
+  "market_valuation": {
+    "updated_date": "12/04",
+    "market_scope": "臺灣證券交易所 (TWSE) 上市集中市場加權統計",
+    "foreign_holding": {
+      "current": 0.0,
+      "diff": 0.0,
+      "min60": 0.0,
+      "max60": 0.0,
+      "trillion_ntd": 0.0
+    },
+    "pe": {
+      "current": 21.63,
+      "diff": 0.0,
+      "min60": 21.63,
+      "max60": 21.63
+    },
+    "pb": {
+      "current": 6.32,
+      "diff": 0.0,
+      "min60": 6.32,
+      "max60": 6.32
+    },
+    "dividend_yield": {
+      "current": 1.87,
+      "diff": 0.0,
+      "min60": 1.87,
+      "max60": 1.87
+    },
+    "history": [
+      {
+        "date": "2026-12-04",
+        "md": "12/04",
+        "foreign_pct": 0.0,
+        "foreign_trillion": 0.0,
+        "pe": 21.63,
+        "pb": 6.32,
+        "yield": 1.87
+      }
+    ]
+  },
   "ai_brief": {
     "one_liner": "那斯達克 (-2.37%)、費城半導體 (-6.40%)明顯回檔，開盤留意電子權值與跳空缺口防守",
     "points": [
