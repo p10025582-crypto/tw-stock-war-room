@@ -178,10 +178,7 @@ def _get_expected_night_trade_date():
     return (NOW - datetime.timedelta(days=1)).date()
 
 def _pick_front_month_txf(quote_list):
-    """
-    從期交所 MIS QuoteList 中，依「最大總成交量 (CTotalVolume)」精準鎖定主力近月合約，
-    徹底排除遠月合約與價差單干擾。
-    """
+    """從期交所 MIS QuoteList 中，依最大總成交量鎖定主力近月合約"""
     candidates = []
     for q in quote_list:
         sid = str(q.get("SymbolID", "")).strip()
@@ -197,7 +194,7 @@ def _pick_front_month_txf(quote_list):
     return candidates[0][2]
 
 def _get_taifex_day_settlement(expected_dt):
-    """備援函式：當 MIS 夜盤未回傳 CRefPrice 時，從期交所每日行情表補抓日盤官方結算價"""
+    """備援函式：從期交所每日行情表補抓日盤官方結算價"""
     try:
         query_date = expected_dt.strftime("%Y/%m/%d")
         url = "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
@@ -223,10 +220,7 @@ def _get_taifex_day_settlement(expected_dt):
     return 0.0
 
 def _parse_taifex_mis_night(expected_dt):
-    """
-    第一順位：期交所即時行情系統 MIS API (mis.taifex.com.tw/futures/api/getQuoteList)
-    依最大成交量鎖定主力近月合約，直接採用 MIS 夜盤內建的官方平盤參考價 (CRefPrice) 與官方漲跌 (CDiff)。
-    """
+    """第一順位：期交所即時行情系統 MIS API 抓取台指期夜盤"""
     url = "https://mis.taifex.com.tw/futures/api/getQuoteList"
     headers = {
         "User-Agent": HEADERS["User-Agent"],
@@ -290,14 +284,8 @@ def _parse_taifex_mis_night(expected_dt):
     return None
 
 def _parse_taifex_html_night(query_date, md_label):
-    """第二順位：解析期交所盤後交易時段 HTML 報表"""
     url = "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
-    payload = {
-        "queryType": "2",
-        "marketCode": "1",
-        "commodity_id": "TX",
-        "queryDate": query_date
-    }
+    payload = {"queryType": "2", "marketCode": "1", "commodity_id": "TX", "queryDate": query_date}
     res = requests.post(url, data=payload, headers=HEADERS, timeout=12)
     if res.status_code == 200:
         soup = BeautifulSoup(res.text, "html.parser")
@@ -322,14 +310,8 @@ def _parse_taifex_html_night(query_date, md_label):
     return None
 
 def _parse_taifex_csv_night(query_date, md_label):
-    """第三順位：解析期交所官方每日交易行情 CSV 下載接口"""
     url = "https://www.taifex.com.tw/cht/3/futDataDown"
-    payload = {
-        "down_type": "1",
-        "commodity_id": "TX",
-        "queryStartDate": query_date,
-        "queryEndDate": query_date
-    }
+    payload = {"down_type": "1", "commodity_id": "TX", "queryStartDate": query_date, "queryEndDate": query_date}
     res = requests.post(url, data=payload, headers=HEADERS, timeout=12)
     if res.status_code == 200 and "TX" in res.text:
         text = res.content.decode("cp950", errors="ignore")
@@ -357,7 +339,6 @@ def _parse_taifex_csv_night(query_date, md_label):
     return None
 
 def get_tx_night_session():
-    """抓取期交所 05:00 收盤之台指期夜盤（直接對齊 MIS 官方平盤參考價）"""
     expected_dt = _get_expected_night_trade_date()
     expected_md = expected_dt.strftime("%m/%d")
     query_date = expected_dt.strftime("%Y/%m/%d")
@@ -365,7 +346,6 @@ def get_tx_night_session():
     try:
         mis_data = _parse_taifex_mis_night(expected_dt)
         if mis_data and mis_data.get("price", 0) > 10000:
-            print(f"MIS API 成功取得台指期主力近月夜盤（{mis_data['trade_date']}）：{mis_data['price']} ({mis_data['diff_pts']:+.0f}點 / {mis_data['change_pct']:+.2f}%)")
             return mis_data
     except Exception as e:
         print(f"TAIFEX MIS night session error: {e}")
@@ -375,7 +355,6 @@ def get_tx_night_session():
         if not data:
             data = _parse_taifex_csv_night(query_date, expected_md)
         if data:
-            print(f"報表成功取得台指期夜盤（歸屬日 {query_date}）：{data['price']} ({data['diff_pts']:+.0f}點)")
             return data
     except Exception as e:
         print(f"TAIFEX report night session ({query_date}) error: {e}")
@@ -391,7 +370,6 @@ def get_tx_night_session():
     }
 
 def get_us_market(existing_us_market=None):
-    """抓取美股四大指數、台指期夜盤、科技股、ADR 與宏觀指標（自動過濾 NaN）"""
     existing_us_market = existing_us_market or {}
     tickers = {
         "indices": {"^DJI": "道瓊指數", "^GSPC": "S&P 500", "^IXIC": "那斯達克", "^SOX": "費城半導體"},
@@ -655,11 +633,27 @@ def get_tw_chips(existing_chips):
 # 新增模組（獨立第 4 分頁）：上市大盤估值與外資持股水位（近 60 個交易日）
 # =====================================================================
 
+def _is_valid_valuation_record(rec):
+    """檢查單日估值紀錄是否落在台股上市集中市場真實合理區間，過濾異常值"""
+    if not isinstance(rec, dict):
+        return False
+    pe = clean_num(rec.get("pe", 0))
+    pb = clean_num(rec.get("pb", 0))
+    dy = clean_num(rec.get("yield", 0))
+    fp = clean_num(rec.get("foreign_pct", 0))
+
+    pe_ok = (8.0 <= pe <= 45.0)
+    pb_ok = (1.0 <= pb <= 6.5)
+    dy_ok = (1.0 <= dy <= 8.0)
+    fp_ok = (30.0 <= fp <= 55.0)
+    return (pe_ok and pb_ok and dy_ok) or fp_ok
+
 def _fetch_twse_single_day_valuation(dt):
     """
     向臺灣證券交易所 (TWSE) 查詢單一交易日的上市集中市場總體統計：
-    1. 上市全市場外資持股比率 (%) 與持有總市值（MI_QFIIS_cat 全表掃描）
-    2. 上市大盤本益比 (PE)、股價淨值比 (PB)、現金殖利率 (Yield)（雙軌抓取＋個股加權精算備援）
+    1. 上市外資持股水位 (%)：從 MI_QFIIS_cat 取得「全體總發行市值」與「外資持有總市值」直接相除精算
+    2. 上市大盤本益比 (PE)、股價淨值比 (PB)、現金殖利率 (Yield)：
+       第一軌讀取證交所大盤統計表；第二軌採用台灣 50 核心大型權值股（占大盤市值逾 75%）按真實市值權重精算
     """
     date_str = dt.strftime("%Y%m%d")
     iso_str = dt.strftime("%Y-%m-%d")
@@ -668,7 +662,7 @@ def _fetch_twse_single_day_valuation(dt):
     pe = pb = dy = foreign_pct = 0.0
     foreign_val_trillion = 0.0
 
-    # --- 1. 抓取上市全市場外資持股比率 (MI_QFIIS_cat) ---
+    # --- 1. 抓取上市全市場外資持股比率 (MI_QFIIS_cat：市值相除法) ---
     try:
         url_qf = f"https://www.twse.com.tw/rwd/zh/fund/MI_QFIIS_cat?response=json&date={date_str}"
         res_q = requests.get(url_qf, headers=HEADERS, timeout=12).json()
@@ -684,56 +678,71 @@ def _fetch_twse_single_day_valuation(dt):
                 if isinstance(tbl.get("tfoot"), list):
                     all_rows.extend(tbl["tfoot"])
 
+            total_mkt_cap = 0.0
+            foreign_mkt_cap = 0.0
+
             for row in all_rows:
                 row_text = " ".join(str(c) for c in row)
                 if any(k in row_text for k in ["合計", "全體", "總計", "Total"]):
-                    nums = [clean_num(c) for c in row]
-                    pct_cands = [n for n in nums if 25.0 <= n <= 65.0]
-                    if pct_cands:
-                        foreign_pct = round(pct_cands[-1], 2)
-                    big_cands = [n for n in nums if n > 1_000_000]
-                    if len(big_cands) >= 2:
-                        foreign_val_trillion = round(big_cands[1] / 1_000_000.0, 2)
-                    elif len(big_cands) == 1 and foreign_pct > 0:
-                        foreign_val_trillion = round((big_cands[0] * (foreign_pct / 100.0)) / 1_000_000.0, 2)
+                    # 找出所有大於 100 萬（百萬元）的市值數字：最大者為全市場總市值，次大者為外資持有總市值
+                    big_nums = sorted([clean_num(c) for c in row if clean_num(c) > 1_000_000], reverse=True)
+                    if len(big_nums) >= 2:
+                        total_mkt_cap = big_nums[0]
+                        foreign_mkt_cap = big_nums[1]
                     break
+
+            # 若沒有合計列，直接加總各產業別的「全體發行市值」與「外資持有市值」
+            if total_mkt_cap <= 0 and all_rows:
+                for row in all_rows:
+                    big_nums = sorted([clean_num(c) for c in row if clean_num(c) > 10_000], reverse=True)
+                    if len(big_nums) >= 2 and big_nums[0] >= big_nums[1]:
+                        total_mkt_cap += big_nums[0]
+                        foreign_mkt_cap += big_nums[1]
+
+            if total_mkt_cap > 0 and foreign_mkt_cap > 0:
+                calc_fp = (foreign_mkt_cap / total_mkt_cap) * 100.0
+                if 30.0 <= calc_fp <= 55.0:
+                    foreign_pct = round(calc_fp, 2)
+                    foreign_val_trillion = round(foreign_mkt_cap / 1_000_000.0, 2)
     except Exception as e:
         print(f"MI_QFIIS_cat ({date_str}) error: {e}")
 
-    # --- 2. 第一軌：證交所大盤統計表 (MI_INDEX?type=IND 或 type=MS) ---
-    for idx_type in ["IND", "MS"]:
-        if pe > 0 and pb > 0 and dy > 0:
+    # --- 2. 第一軌：證交所大盤統計資訊 (MI_INDEX?type=ALLBUT0999 / IND / MS) ---
+    for idx_type in ["ALLBUT0999", "IND", "MS"]:
+        if (8.0 <= pe <= 45.0) and (1.0 <= pb <= 6.5) and (1.0 <= dy <= 8.0):
             break
         try:
             url_idx = f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&date={date_str}&type={idx_type}"
             res_i = requests.get(url_idx, headers=HEADERS, timeout=12).json()
             if res_i.get("stat") == "OK":
                 for tbl in res_i.get("tables", []):
-                    for row in tbl.get("data", []):
-                        row_str = " ".join(str(c) for c in row)
-                        if "本益比" in row_str and pe <= 0:
-                            for c in row[1:]:
-                                v = clean_num(c)
-                                if 5.0 < v < 80.0:
-                                    pe = v
-                                    break
-                        elif "殖利率" in row_str and dy <= 0:
-                            for c in row[1:]:
-                                v = clean_num(c)
-                                if 0.5 < v < 15.0:
-                                    dy = v
-                                    break
-                        elif "股價淨值比" in row_str and pb <= 0:
-                            for c in row[1:]:
-                                v = clean_num(c)
-                                if 0.5 < v < 10.0:
-                                    pb = v
-                                    break
+                    title_s = str(tbl.get("title", ""))
+                    if "大盤統計" in title_s or "本益比" in title_s or len(tbl.get("data", [])) <= 30:
+                        for row in tbl.get("data", []):
+                            row_str = " ".join(str(c) for c in row)
+                            if "本益比" in row_str and pe <= 0:
+                                for c in row[1:]:
+                                    v = clean_num(c)
+                                    if 8.0 <= v <= 45.0:
+                                        pe = v
+                                        break
+                            elif "殖利率" in row_str and dy <= 0:
+                                for c in row[1:]:
+                                    v = clean_num(c)
+                                    if 1.0 <= v <= 8.0:
+                                        dy = v
+                                        break
+                            elif "股價淨值比" in row_str and pb <= 0:
+                                for c in row[1:]:
+                                    v = clean_num(c)
+                                    if 1.0 <= v <= 6.5:
+                                        pb = v
+                                        break
         except Exception as e:
             print(f"MI_INDEX {idx_type} ({date_str}) error: {e}")
 
-    # --- 3. 第二軌備援：用 BWIBBU_d 個股估值明細進行加權計算（確保 100% 有值） ---
-    if pe <= 0 or pb <= 0 or dy <= 0:
+    # --- 3. 第二軌：台灣 50 核心大型權值股真實市值加權精算（占全上市市值逾 75%，排除冷門股干擾） ---
+    if not ((8.0 <= pe <= 45.0) and (1.0 <= pb <= 6.5) and (1.0 <= dy <= 8.0)):
         try:
             url_bw = f"https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d?response=json&date={date_str}&selectType=ALL"
             res_bw = requests.get(url_bw, headers=HEADERS, timeout=12).json()
@@ -745,11 +754,14 @@ def _fetch_twse_single_day_valuation(dt):
                             bw_rows = t["data"]
                             break
 
-                # BWIBBU_d 欄位順序通常為：[0:證券代號, 1:證券名稱, 2:殖利率(%), 3:股利年度, 4:本益比, 5:股價淨值比, 6:財報年/季]
-                # 權值龍頭（如 2330 台積電、2317 鴻海、2454 聯發科、2308 台達電、2881 富邦金等）給予較高市值權重進行加權近似
-                top_weights = {
-                    "2330": 36.0, "2317": 3.5, "2454": 3.0, "2308": 1.6, "2881": 1.5,
-                    "2882": 1.4, "2382": 1.4, "2412": 1.2, "2891": 1.1, "3711": 1.0
+                # 台灣前 30 大核心權值股真實市值權重 (%)，僅採計這些大型權值股進行市值加權，杜絕中小型股拉偏
+                core_weights = {
+                    "2330": 37.5, "2317": 3.8, "2454": 3.1, "2308": 1.8, "2881": 1.6,
+                    "2882": 1.5, "2382": 1.5, "2412": 1.3, "2891": 1.2, "3711": 1.1,
+                    "2886": 1.0, "2303": 0.9, "2884": 0.8, "2885": 0.8, "1216": 0.7,
+                    "2892": 0.7, "3231": 0.7, "2357": 0.7, "3008": 0.6, "2345": 0.6,
+                    "3034": 0.6, "2379": 0.6, "5880": 0.6, "2880": 0.6, "2002": 0.6,
+                    "3017": 0.5, "2383": 0.5, "2395": 0.5, "6669": 0.5, "3661": 0.5
                 }
                 sum_w_pe = sum_pe_val = 0.0
                 sum_w_pb = sum_pb_val = 0.0
@@ -758,50 +770,48 @@ def _fetch_twse_single_day_valuation(dt):
                 for r in bw_rows:
                     if len(r) >= 6:
                         code = str(r[0]).strip()
-                        if not re.match(r"^\d{4}$", code):
+                        if code not in core_weights:
                             continue
-                        w = top_weights.get(code, 0.05)
+                        w = core_weights[code]
                         r_dy = clean_num(r[2])
                         r_pe = clean_num(r[4])
                         r_pb = clean_num(r[5])
 
-                        if 1.0 < r_pe < 120.0:
+                        if 5.0 <= r_pe <= 60.0:
                             sum_w_pe += w
                             sum_pe_val += w * r_pe
-                        if 0.2 < r_pb < 20.0:
+                        if 0.5 <= r_pb <= 12.0:
                             sum_w_pb += w
                             sum_pb_val += w * r_pb
-                        if 0.0 <= r_dy < 20.0:
+                        if 0.2 <= r_dy <= 12.0:
                             sum_w_dy += w
                             sum_dy_val += w * r_dy
 
-                if pe <= 0 and sum_w_pe > 0:
+                if not (8.0 <= pe <= 45.0) and sum_w_pe > 20.0:
                     pe = round(sum_pe_val / sum_w_pe, 2)
-                if pb <= 0 and sum_w_pb > 0:
+                if not (1.0 <= pb <= 6.5) and sum_w_pb > 20.0:
                     pb = round(sum_pb_val / sum_w_pb, 2)
-                if dy <= 0 and sum_w_dy > 0:
+                if not (1.0 <= dy <= 8.0) and sum_w_dy > 20.0:
                     dy = round(sum_dy_val / sum_w_dy, 2)
         except Exception as e:
-            print(f"BWIBBU_d weighted fallback ({date_str}) error: {e}")
+            print(f"BWIBBU_d core weighted ({date_str}) error: {e}")
 
-    if pe > 0 or pb > 0 or foreign_pct > 0:
-        return {
-            "date": iso_str,
-            "md": md_str,
-            "foreign_pct": round(foreign_pct, 2),
-            "foreign_trillion": round(foreign_val_trillion, 2),
-            "pe": round(pe, 2),
-            "pb": round(pb, 2),
-            "yield": round(dy, 2)
-        }
-    return None
+    rec = {
+        "date": iso_str,
+        "md": md_str,
+        "foreign_pct": round(foreign_pct, 2),
+        "foreign_trillion": round(foreign_val_trillion, 2),
+        "pe": round(pe, 2),
+        "pb": round(pb, 2),
+        "yield": round(dy, 2)
+    }
+    return rec if _is_valid_valuation_record(rec) else None
 
 def get_twse_market_valuation(existing_val):
     """
     管理第 4 分頁「上市大盤估值與外資水位」：
     - 自動保留並滾動維護近 60 個交易日（約 1 季）的歷史紀錄
-    - 若為首次執行或歷史不足 60 筆，自動向證交所回溯補齊過去 60 個交易日
-    - 具備非零防呆保護，絕不讓無效空值覆蓋有效歷史數據
+    - 自動清洗不合理舊異常值（如 114 倍本益比），並向證交所補齊近 60 個交易日真實數據
     """
     existing_val = existing_val or {}
     history_list = existing_val.get("history", [])
@@ -810,9 +820,9 @@ def get_twse_market_valuation(existing_val):
 
     by_date = {}
     for item in history_list:
-        if isinstance(item, dict) and item.get("date"):
-            # 過濾掉先前全為 0 的無效空紀錄
-            if item.get("pe", 0) > 0 or item.get("foreign_pct", 0) > 0 or item.get("pb", 0) > 0:
+        if isinstance(item, dict) and item.get("date") and _is_valid_valuation_record(item):
+            # 確保既有紀錄四項皆有合理值才保留，否則重新抓取補齊
+            if (30.0 <= item.get("foreign_pct", 0) <= 55.0) and (8.0 <= item.get("pe", 0) <= 45.0):
                 by_date[item["date"]] = item
 
     lookback_days = 6 if len(by_date) >= 55 else 95
@@ -829,9 +839,7 @@ def get_twse_market_valuation(existing_val):
 
         iso_str = dt.strftime("%Y-%m-%d")
         if iso_str in by_date and offset >= 2:
-            old_rec = by_date[iso_str]
-            if old_rec.get("pe", 0) > 0 and old_rec.get("foreign_pct", 0) > 0:
-                continue
+            continue
 
         rec = _fetch_twse_single_day_valuation(dt)
         if rec:
