@@ -78,7 +78,7 @@
         </div>
       </div>
 
-      <!-- 主分頁切換列（既有 3 頁 + 新增第 4 頁大盤估值與外資水位） -->
+      <!-- 主分頁切換列 -->
       <div class="flex items-center gap-2.5 mt-4 overflow-x-auto pb-1">
         <button onclick="switchTab('brief', this)" id="btn-brief" class="tab-active px-4 py-2.5 rounded-xl text-[15px] sm:text-base transition whitespace-nowrap">
           📊 每日盤前早報
@@ -90,7 +90,7 @@
           🔗 財報與台股供應鏈
         </button>
         <button onclick="switchTab('valuation', this)" id="btn-valuation" class="tab-inactive px-4 py-2.5 rounded-xl text-[15px] sm:text-base transition whitespace-nowrap">
-          📈 大盤估值與外資水位
+          📈 上市本益比與外資持股比例
         </button>
       </div>
     </div>
@@ -244,7 +244,7 @@
       <div id="earnings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- ==================== 分頁 4：大盤估值與外資水位（精準雙指標版） ==================== -->
+    <!-- ==================== 分頁 4：上市本益比與外資持股比例 ==================== -->
     <section id="tab-valuation" class="hidden space-y-5">
       
       <!-- 頂部口徑與結算說明列 -->
@@ -252,16 +252,16 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-bold">TWSE 上市集中市場</span>
-            <h2 class="text-lg sm:text-xl font-black text-white">上市外資持股水位 & 大盤本益比</h2>
+            <h2 class="text-lg sm:text-xl font-black text-white">上市本益比與外資持股比例</h2>
           </div>
-          <p class="text-sm text-slate-300 mt-1">資料來源：臺灣證券交易所 (TWSE) 全體上市公司總市值加權精算（不含上櫃），每日盤後自動累積近 60 個交易日走勢。</p>
+          <p class="text-sm text-slate-300 mt-1">資料來源：臺灣證券交易所 (TWSE) 上市集中市場統計（不含上櫃），每日盤後自動滾動更新近 60 個交易日走勢。</p>
         </div>
         <span id="val-updated-badge" class="text-xs sm:text-sm px-3 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 font-mono-num shrink-0">
           最新結算：--/--
         </span>
       </div>
 
-      <!-- 雙指標卡片（順位：1.上市外資持股水位 2.上市大盤本益比） -->
+      <!-- 雙指標卡片 -->
       <div id="val-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
 
       <!-- 近 60 個交易日歷史位階折線圖 -->
@@ -273,11 +273,11 @@
           </div>
           <!-- 切換指標按鈕列 -->
           <div class="flex items-center gap-2.5 flex-wrap">
-            <button onclick="switchValChart('foreign_pct', this)" id="val-btn-foreign_pct" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">
-              1. 上市外資持股水位 (%)
+            <button onclick="switchValChart('pe', this)" id="val-btn-pe" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">
+              1. 上市本益比 (P/E)
             </button>
-            <button onclick="switchValChart('pe', this)" id="val-btn-pe" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
-              2. 上市大盤本益比 (P/E)
+            <button onclick="switchValChart('foreign_pct', this)" id="val-btn-foreign_pct" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+              2. 外資持股比例 (%)
             </button>
           </div>
         </div>
@@ -286,8 +286,8 @@
         <div id="val-hover-bar" class="bg-slate-900/95 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
           <span class="text-amber-400 font-bold font-mono-num" id="vh-date">最新交易日</span>
           <div class="flex flex-wrap items-center gap-5 font-mono-num">
-            <span class="text-slate-300">上市外資持股水位：<strong class="text-white" id="vh-foreign">--</strong></span>
-            <span class="text-slate-300">上市大盤本益比：<strong class="text-white" id="vh-pe">--</strong></span>
+            <span class="text-slate-300">上市本益比：<strong class="text-white" id="vh-pe">--</strong></span>
+            <span class="text-slate-300">外資持股比例：<strong class="text-white" id="vh-foreign">--</strong></span>
           </div>
         </div>
 
@@ -299,14 +299,14 @@
         <!-- 位階燈號與公式標準說明表 -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-2 border-t border-slate-800/80 text-xs sm:text-sm">
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1">
-            <div class="font-bold text-amber-400">1. 上市外資持股水位（佔上市總市值）</div>
-            <div class="text-slate-300">🟢 <40.0% 偏低沉澱 ｜ 🟡 40.0~43.5% 合理水位 ｜ 🔴 >43.5% 偏高警戒</div>
-            <div class="text-xs text-slate-400">公式：全體上市外資及陸資持有總市值 ÷ 全體上市公司總發行市值</div>
+            <div class="font-bold text-amber-400">1. 上市本益比 (P/E Ratio)</div>
+            <div class="text-slate-300">🟢 <16.0倍 偏低甜美 ｜ 🟡 16.0~21.0倍 合理區間 ｜ 🔴 >21.0倍 偏高警戒</div>
+            <div class="text-xs text-slate-400">基準：以證交所口徑為準，後續由證交所每日滾動更新</div>
           </div>
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1">
-            <div class="font-bold text-amber-400">2. 上市大盤本益比 (P/E Ratio)</div>
-            <div class="text-slate-300">🟢 <16.0倍 偏低甜美 ｜ 🟡 16.0~21.0倍 合理區間 ｜ 🔴 >21.0倍 偏高警戒</div>
-            <div class="text-xs text-slate-400">公式：全體上市公司總發行市值 ÷ 全體上市公司近四季稅後純益總和</div>
+            <div class="font-bold text-amber-400">2. 外資持股比例（佔上市總市值）</div>
+            <div class="text-slate-300">🟢 <40.0% 偏低沉澱 ｜ 🟡 40.0~43.5% 合理水位 ｜ 🔴 >43.5% 偏高警戒</div>
+            <div class="text-xs text-slate-400">公式：全體上市外資及陸資持有總市值 ÷ 全體上市公司總發行市值</div>
           </div>
         </div>
       </div>
@@ -351,10 +351,10 @@
       market_valuation: {
         updated_date: "12/04",
         market_scope: "臺灣證券交易所 (TWSE) 上市集中市場全體市值加權統計",
-        foreign_holding: { current: 42.85, diff: 0.06, min60: 41.20, max60: 43.40, trillion_ntd: 55.2 },
-        pe: { current: 21.63, diff: -0.25, min60: 19.80, max60: 23.40 },
+        foreign_holding: { current: 0.0, diff: 0.0, min60: 0.0, max60: 0.0, trillion_ntd: 0.0 },
+        pe: { current: 21.63, diff: 0.0, min60: 19.0, max60: 26.14 },
         history: [
-          { date: "2026-12-04", md: "12/04", foreign_pct: 42.85, foreign_trillion: 55.2, pe: 21.63 }
+          { date: "2026-12-04", md: "12/04", foreign_pct: 0.0, foreign_trillion: 0.0, pe: 21.63 }
         ]
       },
       upcoming_48h: [],
@@ -398,7 +398,6 @@
         usBadge.classList.add("hidden");
       }
 
-      // 1. 未來 48 小時即將發生
       const upcoming = pickList(data.upcoming_48h, FALLBACK_DATA.upcoming_48h);
       document.getElementById("upcoming-events").innerHTML = upcoming.map(ev => `
         <div class="bg-slate-900/95 border ${ev.hot ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl p-3.5 flex flex-col justify-between">
@@ -410,7 +409,6 @@
         </div>
       `).join("");
 
-      // 2. 美股四大指數 & 台指期夜盤
       const indices = pickList(data.us_market && data.us_market.indices, FALLBACK_DATA.us_market.indices);
       document.getElementById("us-indices").innerHTML = indices.map(item => {
         const isTx = String(item.symbol || "").startsWith("TXN") || String(item.name || "").includes("台指期");
@@ -437,7 +435,6 @@
         `;
       }).join("");
 
-      // 3. 科技七巨頭 / 半導體 / ADR
       const renderMiniGrid = (list, targetId) => {
         document.getElementById(targetId).innerHTML = list.map(item => {
           const c = formatPctColor(item.change_pct);
@@ -458,7 +455,6 @@
       renderMiniGrid(pickList(data.us_market && data.us_market.semi, FALLBACK_DATA.us_market.semi), "us-semi");
       renderMiniGrid(pickList(data.us_market && data.us_market.adr, FALLBACK_DATA.us_market.adr), "us-adr");
 
-      // 4. 三大法人買賣超
       const chips = data.tw_chips || FALLBACK_DATA.tw_chips;
       const inst = chips.institutional || FALLBACK_DATA.tw_chips.institutional;
       document.getElementById("chips-date").textContent = `${chips.date || ''} · 億元`;
@@ -492,7 +488,6 @@
         </div>
       `;
 
-      // 5. 上市 + 上櫃融資餘額
       const margin = chips.margin || FALLBACK_DATA.tw_chips.margin;
       document.getElementById("margin-date").textContent = margin.status_label || "";
       const twseBal = safeNum(margin.twse_balance, 0);
@@ -512,7 +507,6 @@
         </div>
       `;
 
-      // 6. 宏觀指標
       const macro = pickList(data.us_market && data.us_market.macro, FALLBACK_DATA.us_market.macro);
       document.getElementById("macro-box").innerHTML = macro.map(m => {
         const c = formatPctColor(m.change_pct);
@@ -527,7 +521,6 @@
         `;
       }).join("");
 
-      // 7. AI 觀點重點
       const points = pickList(data.ai_brief && data.ai_brief.points, FALLBACK_DATA.ai_brief.points);
       document.getElementById("ai-points").innerHTML = points.map(p => `
         <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-4">
@@ -536,10 +529,8 @@
         </div>
       `).join("");
 
-      // 8. 雙週行事曆
       renderCalendar(pickList(data.calendar_weeks, FALLBACK_DATA.calendar_weeks), 'all');
 
-      // 9. 財報與供應鏈
       const chains = pickList(data.earnings_chain, FALLBACK_DATA.earnings_chain);
       document.getElementById("earnings-list").innerHTML = chains.map((c, idx) => `
         <div class="card-bg rounded-2xl p-4 sm:p-5 cursor-pointer hover:border-amber-500/50 transition" onclick="toggleChain(${idx})">
@@ -557,12 +548,11 @@
         </div>
       `).join("");
 
-      // 10. 第 4 分頁：上市外資持股水位與大盤本益比
       renderValuationTab(data.market_valuation || FALLBACK_DATA.market_valuation);
     }
 
     // ==================== 第 4 分頁渲染與互動邏輯 ====================
-    let activeValMetric = 'foreign_pct';
+    let activeValMetric = 'pe';
     let cachedValuationData = FALLBACK_DATA.market_valuation;
 
     function getValSignal(metricKey, val) {
@@ -591,19 +581,8 @@
 
       const cards = [
         {
-          key: "foreign_pct",
-          title: "1. 上市外資持股水位",
-          sub: fh.trillion_ntd > 0 ? `外資持有市值約 ${fh.trillion_ntd} 兆元（佔上市集中市場總市值）` : "佔上市集中市場總發行市值比例",
-          valText: `${safeNum(fh.current).toFixed(2)}%`,
-          diff: safeNum(fh.diff),
-          diffUnit: "%",
-          min60: `${safeNum(fh.min60).toFixed(2)}%`,
-          max60: `${safeNum(fh.max60).toFixed(2)}%`,
-          barPct: Math.min(100, Math.max(5, ((safeNum(fh.current) - 36) / (46 - 36)) * 100))
-        },
-        {
           key: "pe",
-          title: "2. 上市大盤本益比 (P/E)",
+          title: "1. 上市本益比 (P/E)",
           sub: "全體上市公司總市值 ÷ 近四季稅後純益總和（調和加權）",
           valText: `${safeNum(pe.current).toFixed(2)} 倍`,
           diff: safeNum(pe.diff),
@@ -611,6 +590,17 @@
           min60: `${safeNum(pe.min60).toFixed(2)} 倍`,
           max60: `${safeNum(pe.max60).toFixed(2)} 倍`,
           barPct: Math.min(100, Math.max(5, ((safeNum(pe.current) - 12) / (26 - 12)) * 100))
+        },
+        {
+          key: "foreign_pct",
+          title: "2. 外資持股比例",
+          sub: fh.trillion_ntd > 0 ? `外資持有市值約 ${fh.trillion_ntd} 兆元（佔上市集中市場總市值）` : "佔上市集中市場總發行市值比例",
+          valText: `${safeNum(fh.current).toFixed(2)}%`,
+          diff: safeNum(fh.diff),
+          diffUnit: "%",
+          min60: `${safeNum(fh.min60).toFixed(2)}%`,
+          max60: `${safeNum(fh.max60).toFixed(2)}%`,
+          barPct: Math.min(100, Math.max(5, ((safeNum(fh.current) - 36) / (46 - 36)) * 100))
         }
       ];
 
@@ -664,8 +654,8 @@
       if (!hist.length) return;
       const item = hist[idx] || hist[hist.length - 1];
       document.getElementById("vh-date").textContent = `日期：${item.date || item.md}`;
-      document.getElementById("vh-foreign").textContent = `${safeNum(item.foreign_pct).toFixed(2)}%`;
       document.getElementById("vh-pe").textContent = `${safeNum(item.pe).toFixed(2)} 倍`;
+      document.getElementById("vh-foreign").textContent = `${safeNum(item.foreign_pct).toFixed(2)}%`;
     }
 
     function renderValSvgChart(metricKey) {
@@ -676,10 +666,10 @@
       updateValHoverBar(hist.length - 1);
 
       const metaMap = {
-        foreign_pct: { label: "上市外資持股水位 (%)", unit: "%", highLine: 43.5, lowLine: 40.0, highText: "偏高警戒 43.5%", lowText: "低水位線 40.0%" },
-        pe: { label: "上市大盤本益比 (倍)", unit: "倍", highLine: 21.0, lowLine: 16.0, highText: "偏高警戒 21.0倍", lowText: "偏低甜美 16.0倍" }
+        pe: { label: "上市本益比 (倍)", unit: "倍", highLine: 21.0, lowLine: 16.0, highText: "偏高警戒 21.0倍", lowText: "偏低甜美 16.0倍" },
+        foreign_pct: { label: "外資持股比例 (%)", unit: "%", highLine: 43.5, lowLine: 40.0, highText: "偏高警戒 43.5%", lowText: "低水位線 40.0%" }
       };
-      const meta = metaMap[metricKey] || metaMap.foreign_pct;
+      const meta = metaMap[metricKey] || metaMap.pe;
 
       const vals = hist.map(d => safeNum(d[metricKey], 0));
       const allNums = [...vals, meta.highLine, meta.lowLine].filter(n => n > 0);
