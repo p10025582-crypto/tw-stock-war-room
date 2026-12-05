@@ -1,5 +1,7 @@
 import os
 import re
+import csv
+import io
 import math
 import json
 import datetime
@@ -88,7 +90,7 @@ STOCK_TO_TW_GROUP = {
     "ASX": "日月光投控、京元電子等先進封測族群"
 }
 
-# 分頁三：完整財報與台股供應鏈對照表（含 Anthropic & SpaceX 未上市指標追蹤）
+# 分頁三：完整財報與台股供應鏈對照表
 DEFAULT_EARNINGS_CHAIN = [
     {
         "us_stock": "NVIDIA (NVDA) & ASML (ASML)",
@@ -164,51 +166,108 @@ def parse_md_from_any_date_str(d_str):
         return f"{int(digits[-4:-2]):02d}/{int(digits[-2:]):02d}"
     return None
 
+def _parse_taifex_html_night(query_date, md_label):
+    """第一軌：解析期交所盤後交易時段 HTML 報表"""
+    url = "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
+    payload = {
+        "queryType": "2",
+        "marketCode": "1",  # 1 = 盤後交易時段（15:00 開盤 ~ 次日 05:00 收盤）
+        "commodity_id": "TX",
+        "queryDate": query_date
+    }
+    res = requests.post(url, data=payload, headers=HEADERS, timeout=12)
+    if res.status_code == 200:
+        soup = BeautifulSoup(res.text, "html.parser")
+        for tr in soup.find_all("tr"):
+            tds = [td.get_text(strip=True) for td in tr.find_all("td")]
+            if len(tds) >= 8 and tds[0] == "TX" and re.match(r"^\d{6}$", tds[1]):
+                close_p = clean_num(tds[5])
+                diff_str = tds[6].replace("▲", "+").replace("▼", "-").strip()
+                diff_val = clean_num(diff_str)
+                if close_p > 10000:
+                    prev_p = close_p - diff_val
+                    pct = (diff_val / prev_p) * 100 if prev_p > 0 else 0.0
+                    return {
+                        "symbol": f"TXN · {md_label}夜盤",
+                        "name": "台指期夜盤",
+                        "trade_date": md_label,
+                        "is_stale": False,
+                        "price": round(close_p, 0),
+                        "change_pct": round(pct, 2),
+                        "diff_pts": round(diff_val, 0)
+                    }
+    return None
+
+def _parse_taifex_csv_night(query_date, md_label):
+    """第二軌備援：解析期交所官方每日交易行情 CSV 下載接口"""
+    url = "https://www.taifex.com.tw/cht/3/futDataDown"
+    payload = {
+        "down_type": "1",
+        "commodity_id": "TX",
+        "queryStartDate": query_date,
+        "queryEndDate": query_date
+    }
+    res = requests.post(url, data=payload, headers=HEADERS, timeout=12)
+    if res.status_code == 200 and "TX" in res.text:
+        text = res.content.decode("cp950", errors="ignore")
+        reader = csv.reader(io.StringIO(text))
+        for row in reader:
+            if len(row) >= 18:
+                contract = row[1].strip()
+                expiry = row[2].strip()
+                session = row[17].strip()
+                if contract == "TX" and re.match(r"^\d{6}$", expiry) and ("盤後" in session or session == "1"):
+                    close_p = clean_num(row[6])
+                    diff_val = clean_num(row[7])
+                    if close_p > 10000:
+                        prev_p = close_p - diff_val
+                        pct = (diff_val / prev_p) * 100 if prev_p > 0 else 0.0
+                        return {
+                            "symbol": f"TXN · {md_label}夜盤",
+                            "name": "台指期夜盤",
+                            "trade_date": md_label,
+                            "is_stale": False,
+                            "price": round(close_p, 0),
+                            "change_pct": round(pct, 2),
+                            "diff_pts": round(diff_val, 0)
+                        }
+    return None
+
 def get_tx_night_session():
-    """抓取台灣期交所 (TAIFEX) 早上 05:00 收盤的台指期夜盤收盤點數與漲跌幅"""
-    for offset in range(0, 6):
+    """
+    精準抓取期交所 05:00 收盤之台指期夜盤：
+    - 期交所盤後時段（15:00 ~ 次日 05:00）的交易日期歸屬於「開盤當天（前一個工作日）」。
+    - 例如週六 07:00 執行時，直接查詢週五日期；週二 07:00 執行時，直接查詢週一日期。
+    """
+    # 若當前時間尚未過清晨 05:15，昨晚夜盤還沒收盤，必須從「前天」開始往回找已結算的夜盤
+    start_offset = 2 if (NOW.hour < 5 or (NOW.hour == 5 and NOW.minute < 15)) else 1
+
+    for offset in range(start_offset, start_offset + 7):
         dt = NOW - datetime.timedelta(days=offset)
-        if dt.weekday() in (6, 0):
-            continue
-        if offset == 0 and (NOW.hour < 5 or (NOW.hour == 5 and NOW.minute < 15)):
+        # 週六(5)與週日(6)沒有新開盤的夜盤交易日
+        if dt.weekday() >= 5:
             continue
 
         query_date = dt.strftime("%Y/%m/%d")
+        md_label = dt.strftime("%m/%d")
         try:
-            url = "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
-            payload = {
-                "queryType": "2",
-                "marketCode": "1",
-                "commodity_id": "TX",
-                "queryDate": query_date
-            }
-            res = requests.post(url, data=payload, headers=HEADERS, timeout=12)
-            if res.status_code == 200:
-                soup = BeautifulSoup(res.text, "html.parser")
-                for tr in soup.find_all("tr"):
-                    tds = [td.get_text(strip=True) for td in tr.find_all("td")]
-                    if len(tds) >= 8 and tds[0] == "TX" and re.match(r"^\d{6}$", tds[1]):
-                        close_p = clean_num(tds[5])
-                        diff_str = tds[6].replace("▲", "+").replace("▼", "-").strip()
-                        diff_val = clean_num(diff_str)
-                        if close_p > 10000:
-                            prev_p = close_p - diff_val
-                            pct = (diff_val / prev_p) * 100 if prev_p > 0 else 0.0
-                            return {
-                                "symbol": "TXN · 05:00收盤",
-                                "name": "台指期夜盤",
-                                "price": round(close_p, 0),
-                                "change_pct": round(pct, 2),
-                                "diff_pts": round(diff_val, 0)
-                            }
+            data = _parse_taifex_html_night(query_date, md_label)
+            if not data:
+                data = _parse_taifex_csv_night(query_date, md_label)
+            if data:
+                print(f"成功取得台指期夜盤（歸屬日 {query_date}，05:00 收盤）：{data['price']} ({data['diff_pts']:+.0f}點)")
+                return data
         except Exception as e:
             print(f"TAIFEX night session ({query_date}) error: {e}")
 
     return {
-        "symbol": "TXN · 05:00收盤",
+        "symbol": "TXN · 待更新",
         "name": "台指期夜盤",
+        "trade_date": "",
+        "is_stale": True,
         "price": 0,
-        "change_pct": 0.0
+        "change_pct": 0.0,
+        "diff_pts": 0
     }
 
 def get_us_market(existing_us_market=None):
@@ -265,12 +324,16 @@ def get_us_market(existing_us_market=None):
                 if is_valid_num(old_item.get("price")) and is_valid_num(old_item.get("change_pct")):
                     result[category].append(old_item)
 
+    # 第 5 格加入早上 05:00 收盤的台指期夜盤（若本次未抓到新夜盤，明確標記 is_stale=True，避免 AI 誤用舊漲跌）
     tx_night = get_tx_night_session()
     if not is_valid_num(tx_night.get("price")) or tx_night.get("price", 0) <= 0:
         old_indices = existing_us_market.get("indices", [])
-        old_tx = next((x for x in old_indices if "台指期" in x.get("name", "") and is_valid_num(x.get("price"))), None)
+        old_tx = next((x for x in old_indices if "台指期" in x.get("name", "") and is_valid_num(x.get("price")) and x.get("price", 0) > 0), None)
         if old_tx:
-            tx_night = old_tx
+            tx_night = dict(old_tx)
+            old_td = tx_night.get("trade_date", "前日")
+            tx_night["symbol"] = f"TXN · {old_td}舊值"
+            tx_night["is_stale"] = True
     if is_valid_num(tx_night.get("price")) and tx_night.get("price", 0) > 0:
         result["indices"].append(tx_night)
 
@@ -557,7 +620,6 @@ def build_dynamic_calendar_and_48h():
             elif d.weekday() == 4:
                 evs.append({"time": "22:00", "type": "MACRO", "title": "美國週末前總經指標與科技股表現", "hot": False})
 
-        # 依 24 小時制時間由早到晚嚴格排序
         evs.sort(key=lambda x: str(x.get("time", "99:99")).zfill(5))
         return evs
 
@@ -606,14 +668,6 @@ def build_dynamic_calendar_and_48h():
     return calendar_weeks, upcoming_48h
 
 def detect_analysis_mode(market_data):
-    """
-    定案觸發規則（OR 邏輯）：
-    - 那斯達克 (^IXIC) >= +1.5% 或 <= -1.5%
-    - 費城半導體 (^SOX) >= +2.0% 或 <= -2.0%
-    - 台積電 ADR (TSM) >= +2.5% 或 <= -2.5%
-    任一單一達標 -> Style 1（盤勢與族群連動派）
-    全數落於區間內 -> Style 2（籌碼與事件避險派）
-    """
     indices = {x.get("symbol", ""): x for x in market_data.get("indices", [])}
     adr = {x.get("symbol", ""): x for x in market_data.get("adr", [])}
 
@@ -629,7 +683,6 @@ def detect_analysis_mode(market_data):
     if abs(tsm_pct) >= 2.5:
         triggers.append(f"台積電ADR ({tsm_pct:+.2f}%)")
 
-    # 找出科技七巨頭、半導體與 ADR 中波動最劇烈的指標股
     all_movers = market_data.get("mag7", []) + market_data.get("semi", []) + market_data.get("adr", [])
     top_mover = max(all_movers, key=lambda x: abs(float(x.get("change_pct", 0.0)))) if all_movers else None
 
@@ -638,17 +691,18 @@ def detect_analysis_mode(market_data):
     return "STYLE_2", [], top_mover
 
 def build_rule_based_brief(market_data, tw_chips, upcoming_48h):
-    """雙模式動態規則備援引擎（依 Style 1 / Style 2 自動切換，避免文字一成不變）"""
     mode, triggers, top_mover = detect_analysis_mode(market_data)
     indices = {x.get("symbol", ""): x for x in market_data.get("indices", [])}
     macro = {x.get("symbol", ""): x for x in market_data.get("macro", [])}
     tx = next((x for x in market_data.get("indices", []) if "台指期" in x.get("name", "")), {})
 
+    tx_is_valid = (tx.get("price", 0) > 0) and (not tx.get("is_stale", False))
     ixic_pct = float(indices.get("^IXIC", {}).get("change_pct", 0.0))
     sox_pct = float(indices.get("^SOX", {}).get("change_pct", 0.0))
     tx_price = int(tx.get("price", 0))
     tx_diff = int(tx.get("diff_pts", 0))
     tx_pct = float(tx.get("change_pct", 0.0))
+    tx_date = tx.get("trade_date", "")
 
     inst = tw_chips.get("institutional", {})
     margin = tw_chips.get("margin", {})
@@ -660,7 +714,6 @@ def build_rule_based_brief(market_data, tw_chips, upcoming_48h):
     vix_pct = float(macro.get("^VIX", {}).get("change_pct", 0.0))
 
     if mode == "STYLE_1":
-        # 風格 1：盤勢與族群連動派
         lead_str = "、".join(triggers[:2])
         is_bull = (sox_pct + ixic_pct) >= 0
         if is_bull:
@@ -680,7 +733,7 @@ def build_rule_based_brief(market_data, tw_chips, upcoming_48h):
             },
             {
                 "title": "夜盤跳空與缺口力道",
-                "desc": f"台指期夜盤 05:00 收 {tx_price:,} 點（{tx_diff:+d} 點 / {tx_pct:+.2f}%），觀察開盤後缺口支撐強弱。" if tx_price > 0 else f"費半 {sox_pct:+.2f}%、那指 {ixic_pct:+.2f}%，留意開盤電子權值成交量能。"
+                "desc": f"{tx_date}夜盤收 {tx_price:,} 點（{tx_diff:+d} 點 / {tx_pct:+.2f}%），觀察開盤後缺口支撐強弱。" if tx_is_valid else f"費半 {sox_pct:+.2f}%、那指 {ixic_pct:+.2f}%，留意開盤電子權值跳空壓力。"
             },
             {
                 "title": "外資現貨順勢追價觀察",
@@ -690,7 +743,6 @@ def build_rule_based_brief(market_data, tw_chips, upcoming_48h):
         return {"one_liner": one_liner, "points": points}
 
     else:
-        # 風格 2：籌碼與事件避險派
         next_ev = upcoming_48h[0] if upcoming_48h else {"time": "近期", "title": "重要總經數據公布"}
         one_liner = f"美股區間震盪（那指{ixic_pct:+.2f}%），盤面聚焦內資籌碼與事件節奏"
 
@@ -705,7 +757,7 @@ def build_rule_based_brief(market_data, tw_chips, upcoming_48h):
             },
             {
                 "title": "匯率與波動率防禦指標",
-                "desc": f"台幣匯率 {twd_price}、VIX 變動 {vix_pct:+.2f}%，夜盤 {tx_diff:+d} 點，留意大型權值股穩盤力道。" if twd_price else f"VIX 變動 {vix_pct:+.2f}%、台指期夜盤 {tx_diff:+d} 點，建議高出低進不盲目追高。"
+                "desc": f"台幣匯率 {twd_price}、VIX 變動 {vix_pct:+.2f}%，{tx_date}夜盤 {tx_diff:+d} 點，留意大型權值股穩盤力道。" if (twd_price and tx_is_valid) else f"台幣匯率 {twd_price}、VIX 變動 {vix_pct:+.2f}%，建議高出低進不盲目追高。"
             }
         ]
         return {"one_liner": one_liner, "points": points}
@@ -719,6 +771,14 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
     is_us_closed = market_data.get("market_status", {}).get("is_closed", False)
     client = genai.Client(api_key=api_key)
 
+    # 若台指期夜盤標記為 is_stale（舊資料），明確告知 AI 忽略舊夜盤漲跌，避免產生矛盾解讀
+    clean_indices = []
+    for idx_item in market_data.get("indices", []):
+        if "台指期" in idx_item.get("name", "") and idx_item.get("is_stale"):
+            clean_indices.append({"name": "台指期夜盤", "status": "最新夜盤數據尚未結算或維護中，請勿引用舊夜盤漲跌"})
+        else:
+            clean_indices.append(idx_item)
+
     if mode == "STYLE_1":
         style_instruction = f"""
         【當前啟用模式：風格 1 — 盤勢與族群連動派】（觸發條件：{', '.join(triggers)}）
@@ -726,7 +786,7 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
         - one_liner（22字內）：明確點出領漲或領跌指數／ADR 與台指期夜盤氣勢。
         - points（3個重點，每個標題 4-7 字、內文 35 字內）：
           第 1 點：必須點名昨晚波動最劇烈的 1～2 檔美股個股（例如 {top_mover.get('name') if top_mover else '半導體龍頭'}）及其漲跌幅，直接點出今日台股對應的受惠或受壓族群。
-          第 2 點：結合台指期夜盤（05:00收盤）點數與漲跌，分析開盤跳空缺口的支撐或壓力力道。
+          第 2 點：結合台指期夜盤（05:00收盤）點數與漲跌（若夜盤維護中則改分析費半與ADR跳空缺口），分析開盤跳空支撐或壓力。
           第 3 點：觀察外資現貨（前日數據）今日是否順勢追價或調節電子權值。
         """
     else:
@@ -746,7 +806,7 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
 
     【最新市場數據】
     - 美股是否休市：{"是（昨晚美股休市，聚焦台股內資與事件節奏）" if is_us_closed else "否（正常交易）"}
-    - 四大指數與台指期夜盤：{json.dumps(market_data.get('indices', []), ensure_ascii=False)}
+    - 四大指數與台指期夜盤：{json.dumps(clean_indices, ensure_ascii=False)}
     - 科技七巨頭：{json.dumps(market_data.get('mag7', []), ensure_ascii=False)}
     - 半導體指標股：{json.dumps(market_data.get('semi', []), ensure_ascii=False)}
     - 台灣 ADR：{json.dumps(market_data.get('adr', []), ensure_ascii=False)}
