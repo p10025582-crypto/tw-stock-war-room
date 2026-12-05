@@ -19,6 +19,32 @@ HEADERS = {
     "Accept": "application/json, text/html, */*"
 }
 
+# 2026-09-01 ~ 2026-12-04 歷史本益比序列（共 65 個交易日），將以證交所基準口徑進行對齊
+RAW_65D_PE_SERIES = [
+    ("2026-09-01", "09/01", 23.19), ("2026-09-02", "09/02", 22.66), ("2026-09-03", "09/03", 22.49),
+    ("2026-09-04", "09/04", 22.79), ("2026-09-07", "09/07", 23.16), ("2026-09-08", "09/08", 23.03),
+    ("2026-09-09", "09/09", 23.03), ("2026-09-10", "09/10", 22.88), ("2026-09-11", "09/11", 22.49),
+    ("2026-09-14", "09/14", 22.30), ("2026-09-15", "09/15", 22.10), ("2026-09-16", "09/16", 22.24),
+    ("2026-09-17", "09/17", 22.42), ("2026-09-18", "09/18", 22.83), ("2026-09-21", "09/21", 23.06),
+    ("2026-09-22", "09/22", 23.07), ("2026-09-23", "09/23", 23.21), ("2026-09-24", "09/24", 23.12),
+    ("2026-09-29", "09/29", 22.90), ("2026-09-30", "09/30", 23.02), ("2026-10-01", "10/01", 23.22),
+    ("2026-10-02", "10/02", 23.28), ("2026-10-05", "10/05", 23.88), ("2026-10-06", "10/06", 23.93),
+    ("2026-10-07", "10/07", 23.93), ("2026-10-08", "10/08", 23.70), ("2026-10-12", "10/12", 23.69),
+    ("2026-10-13", "10/13", 23.23), ("2026-10-14", "10/14", 23.37), ("2026-10-15", "10/15", 22.58),
+    ("2026-10-16", "10/16", 22.65), ("2026-10-19", "10/19", 22.52), ("2026-10-20", "10/20", 22.26),
+    ("2026-10-21", "10/21", 22.55), ("2026-10-22", "10/22", 22.15), ("2026-10-27", "10/27", 22.18),
+    ("2026-10-28", "10/28", 22.63), ("2026-10-29", "10/29", 22.32), ("2026-10-30", "10/30", 21.76),
+    ("2026-11-02", "11/02", 21.63), ("2026-11-03", "11/03", 20.85), ("2026-11-04", "11/04", 20.68),
+    ("2026-11-05", "11/05", 20.02), ("2026-11-06", "11/06", 19.12), ("2026-11-09", "11/09", 20.07),
+    ("2026-11-10", "11/10", 20.58), ("2026-11-11", "11/11", 21.32), ("2026-11-12", "11/12", 20.76),
+    ("2026-11-13", "11/13", 21.05), ("2026-11-16", "11/16", 19.79), ("2026-11-17", "11/17", 19.33),
+    ("2026-11-18", "11/18", 19.38), ("2026-11-19", "11/19", 18.54), ("2026-11-20", "11/20", 17.39),
+    ("2026-11-23", "11/23", 17.77), ("2026-11-24", "11/24", 19.37), ("2026-11-25", "11/25", 18.44),
+    ("2026-11-26", "11/26", 18.90), ("2026-11-27", "11/27", 18.98), ("2026-11-30", "11/30", 19.86),
+    ("2026-12-01", "12/01", 20.07), ("2026-12-02", "12/02", 19.93), ("2026-12-03", "12/03", 20.31),
+    ("2026-12-04", "12/04", 19.80)
+]
+
 CENTRAL_BANK_EVENTS = {
     "2026-12-04": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 11 月非農就業報告 & 失業率（牽動降息預期）", "hot": True}],
     "2026-12-10": [
@@ -611,17 +637,8 @@ def get_tw_chips(existing_chips):
     return chips
 
 # =====================================================================
-# 新增模組（獨立第 4 分頁）：上市外資持股水位 & 上市大盤本益比（含近 60 日折線補齊）
+# 第 4 分頁模組：本益比「玩股網 → 對齊證交所」，後續滾入資料來源為證交所
 # =====================================================================
-
-CORE_TW50_WEIGHTS = {
-    "2330": 37.5, "2317": 3.8, "2454": 3.1, "2308": 1.8, "2881": 1.6,
-    "2882": 1.5, "2382": 1.5, "2412": 1.3, "2891": 1.2, "3711": 1.1,
-    "2886": 1.0, "2303": 0.9, "2884": 0.8, "2885": 0.8, "1216": 0.7,
-    "2892": 0.7, "3231": 0.7, "2357": 0.7, "3008": 0.6, "2345": 0.6,
-    "3034": 0.6, "2379": 0.6, "5880": 0.6, "2880": 0.6, "2002": 0.6,
-    "3017": 0.5, "2383": 0.5, "2395": 0.5, "6669": 0.5, "3661": 0.5
-}
 
 def _extract_by_key_keywords(item_dict, keywords):
     for k, v in item_dict.items():
@@ -639,16 +656,11 @@ def _is_clean_val_rec(rec):
         return False
     return (8.0 <= pe <= 45.0) or (30.0 <= fp <= 55.0)
 
-def _fetch_all_openapi_valuation():
-    """
-    透過證交所官方 AWS OpenAPI 端點取得最新交易日：
-    1. 上市外資持股水位 (%)
-    2. 上市大盤本益比 (P/E) 及個股 PE 基準字典（供近 60 日折線回溯校準）
-    """
-    pe = foreign_pct = foreign_trillion = 0.0
+def _fetch_twse_latest_pe():
+    """從證交所官方 OpenAPI 抓取最新交易日全市場調和平均本益比與日期"""
+    pe = 0.0
     trade_date_iso = ""
     trade_date_md = ""
-    stock_pe_map = {}
 
     price_map = {}
     try:
@@ -660,40 +672,20 @@ def _fetch_all_openapi_valuation():
                 if c and cp > 0:
                     price_map[c] = cp
     except Exception as e:
-        print(f"OpenAPI STOCK_DAY_ALL error: {e}")
+        print(f"TWSE STOCK_DAY_ALL error: {e}")
 
     mkt_cap_map = {}
     try:
         res_qf = requests.get("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", headers=HEADERS, timeout=15).json()
-        if isinstance(res_qf, list) and len(res_qf) > 100:
-            total_mkt_ntd = 0.0
-            foreign_mkt_ntd = 0.0
+        if isinstance(res_qf, list):
             for item in res_qf:
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
                 cp = price_map.get(c, 0.0)
-                if cp <= 0:
-                    continue
-
                 issued_shares = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
-                foreign_shares = clean_num(_extract_by_key_keywords(item, ["ForeignInvestorsShareholding", "外資及陸資持股數"]))
-                foreign_ratio_direct = clean_num(_extract_by_key_keywords(item, ["ForeignInvestorsShareholdingRatio", "外資及陸資持股比率"]))
-
-                if issued_shares > 0:
-                    cap_ntd = issued_shares * cp
-                    mkt_cap_map[c] = cap_ntd
-                    total_mkt_ntd += cap_ntd
-                    if foreign_shares > 0:
-                        foreign_mkt_ntd += foreign_shares * cp
-                    elif 0 < foreign_ratio_direct <= 100.0:
-                        foreign_mkt_ntd += cap_ntd * (foreign_ratio_direct / 100.0)
-
-            if total_mkt_ntd > 0 and foreign_mkt_ntd > 0:
-                calc_fp = (foreign_mkt_ntd / total_mkt_ntd) * 100.0
-                if 30.0 <= calc_fp <= 55.0:
-                    foreign_pct = round(calc_fp, 2)
-                    foreign_trillion = round(foreign_mkt_ntd / 1e12, 2)
+                if c and cp > 0 and issued_shares > 0:
+                    mkt_cap_map[c] = issued_shares * cp
     except Exception as e:
-        print(f"OpenAPI MI_QFIIS error: {e}")
+        print(f"TWSE MI_QFIIS cap error: {e}")
 
     try:
         res_bw = requests.get("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", headers=HEADERS, timeout=15).json()
@@ -712,10 +704,7 @@ def _fetch_all_openapi_valuation():
 
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
                 r_pe = clean_num(_extract_by_key_keywords(item, ["PEratio", "本益比"]))
-                if 1.0 < r_pe < 250.0:
-                    stock_pe_map[c] = r_pe
                 cap = mkt_cap_map.get(c, 0.0)
-
                 if cap > 0 and 1.0 < r_pe < 250.0:
                     total_valid_cap += cap
                     total_earnings_ntd += (cap / r_pe)
@@ -725,129 +714,88 @@ def _fetch_all_openapi_valuation():
                 if 8.0 <= calc_pe <= 45.0:
                     pe = round(calc_pe, 2)
     except Exception as e:
-        print(f"OpenAPI BWIBBU_ALL error: {e}")
+        print(f"TWSE BWIBBU_ALL error: {e}")
 
-    return trade_date_iso, trade_date_md, foreign_pct, foreign_trillion, pe, stock_pe_map
+    return trade_date_iso, trade_date_md, pe
 
-def _backfill_60d_pe_history(latest_iso, latest_official_pe, stock_pe_map):
+def _align_series_to_twse(series_list, anchor_date="2026-12-04", twse_anchor_pe=21.63):
     """
-    當歷史紀錄不足 15 筆時，利用前 30 大核心權值股近 60 個交易日（3 個月）真實收盤價，
-    以最新日官方全市場本益比 (latest_official_pe) 為基準點進行等比例校準，
-    精準還原近 60 個交易日的大盤本益比歷史折線走勢。
+    將玩股網/外部歷史序列對齊證交所基準口徑：
+    以證交所當日基準本益比為準，等比例換算歷史序列，不反向修改證交所資料。
     """
-    if latest_official_pe <= 0 or not stock_pe_map:
-        return {}
+    anchor_raw_pe = None
+    for d_iso, _, p_val in series_list:
+        if d_iso == anchor_date and p_val > 0:
+            anchor_raw_pe = float(p_val)
+            break
+    if anchor_raw_pe is None and series_list:
+        anchor_raw_pe = float(series_list[-1][2])
 
-    valid_codes = [c for c in CORE_TW50_WEIGHTS.keys() if c in stock_pe_map and stock_pe_map[c] > 0]
-    if len(valid_codes) < 10:
-        return {}
-
-    tw_symbols = [f"{c}.TW" for c in valid_codes]
-    try:
-        df = yf.download(tw_symbols, period="3mo", progress=False)["Close"]
-        if df is None or df.empty:
-            return {}
-
-        df = df.dropna(how="all").tail(60)
-        if len(df) < 5:
-            return {}
-
-        # 取得每檔股票最新收盤價作為計算該季 EPS 基準的錨點
-        latest_prices = {}
-        for c in valid_codes:
-            col = f"{c}.TW"
-            if col in df.columns:
-                s = df[col].dropna()
-                if not s.empty and float(s.iloc[-1]) > 0:
-                    latest_prices[c] = float(s.iloc[-1])
-
-        raw_daily_pe = []
-        for idx_dt, row in df.iterrows():
-            iso_d = idx_dt.strftime("%Y-%m-%d")
-            md_d = idx_dt.strftime("%m/%d")
-            if latest_iso and iso_d > latest_iso:
-                continue
-
-            sum_w = 0.0
-            sum_e_yield = 0.0
-            for c, lp in latest_prices.items():
-                col = f"{c}.TW"
-                p_val = row.get(col)
-                if is_valid_num(p_val) and float(p_val) > 0:
-                    w = CORE_TW50_WEIGHTS[c]
-                    # 當日個股本益比 = 最新本益比 * (當日股價 / 最新股價)
-                    day_stock_pe = stock_pe_map[c] * (float(p_val) / lp)
-                    if day_stock_pe > 1.0:
-                        sum_w += w
-                        sum_e_yield += (w / day_stock_pe)
-
-            if sum_w > 20.0 and sum_e_yield > 0:
-                raw_pe = sum_w / sum_e_yield
-                raw_daily_pe.append((iso_d, md_d, raw_pe))
-
-        if not raw_daily_pe:
-            return {}
-
-        # 以最新交易日的全市場官方大盤本益比 (latest_official_pe) 進行基準錨定校準
-        anchor_raw = raw_daily_pe[-1][2]
-        scale_factor = latest_official_pe / anchor_raw if anchor_raw > 0 else 1.0
-
-        backfilled = {}
-        for iso_d, md_d, r_pe in raw_daily_pe:
-            cal_pe = round(r_pe * scale_factor, 2)
-            if 8.0 <= cal_pe <= 45.0:
-                backfilled[iso_d] = {
-                    "date": iso_d,
-                    "md": md_d,
-                    "foreign_pct": 0.0,
-                    "foreign_trillion": 0.0,
-                    "pe": cal_pe
-                }
-        return backfilled
-    except Exception as e:
-        print(f"Backfill 60d PE history error: {e}")
-        return {}
+    ratio = (float(twse_anchor_pe) / anchor_raw_pe) if (anchor_raw_pe and anchor_raw_pe > 0) else 1.0
+    aligned_map = {}
+    for d_iso, md_str, p_val in series_list:
+        adj_pe = round(float(p_val) * ratio, 2)
+        if 8.0 <= adj_pe <= 45.0:
+            aligned_map[d_iso] = {
+                "date": d_iso,
+                "md": md_str,
+                "foreign_pct": 0.0,
+                "foreign_trillion": 0.0,
+                "pe": adj_pe
+            }
+    return aligned_map, ratio
 
 def get_twse_market_valuation(existing_val):
+    """
+    第 4 分頁估值與外資水位：
+    1. 歷史序列以「玩股網 → 對齊證交所」換算基準
+    2. 後續每日滾入的資料來源為證交所 OpenAPI，並保留近 60 個交易日
+    """
     existing_val = existing_val or {}
     history_list = existing_val.get("history", [])
     if not isinstance(history_list, list):
         history_list = []
 
-    by_date = {}
+    t_iso, t_md, twse_latest_pe = _fetch_twse_latest_pe()
+    twse_ref_pe = twse_latest_pe if twse_latest_pe > 0 else 21.63
+
+    # 1. 建立「玩股網 → 對齊證交所」歷史基準
+    by_date, align_ratio = _align_series_to_twse(
+        RAW_65D_PE_SERIES,
+        anchor_date="2026-12-04",
+        twse_anchor_pe=twse_ref_pe
+    )
+
+    # 2. 合併既有已滾入的證交所歷史紀錄（排除舊 114.0 異常值）
     for item in history_list:
         if _is_clean_val_rec(item) and item.get("date"):
-            by_date[item["date"]] = item
+            d_key = item["date"]
+            base = by_date.get(d_key, {
+                "date": d_key,
+                "md": item.get("md", d_key[5:].replace("-", "/")),
+                "foreign_pct": 0.0,
+                "foreign_trillion": 0.0,
+                "pe": 0.0
+            })
+            item_pe = clean_num(item.get("pe", 0))
+            if item_pe > 0 and item_pe != 114.0:
+                base["pe"] = round(item_pe, 2)
+            if clean_num(item.get("foreign_pct", 0)) > 0:
+                base["foreign_pct"] = round(clean_num(item["foreign_pct"]), 2)
+            if clean_num(item.get("foreign_trillion", 0)) > 0:
+                base["foreign_trillion"] = round(clean_num(item["foreign_trillion"]), 2)
+            by_date[d_key] = base
 
-    t_iso, t_md, fp, trl, pe, stock_pe_map = _fetch_all_openapi_valuation()
-    print(f"[OpenAPI 全市場精算] 日期={t_iso or '今日'}, 外資持股水位={fp}% ({trl}兆), 上市大盤本益比={pe}倍")
-
-    if not t_iso:
-        last_bd = NOW - datetime.timedelta(days=1 if NOW.weekday() == 5 else (2 if NOW.weekday() == 6 else 0))
-        t_iso = last_bd.strftime("%Y-%m-%d")
-        t_md = last_bd.strftime("%m/%d")
-
-    # 若歷史紀錄不足 15 個交易日，自動回溯補齊近 60 個交易日大盤本益比折線
-    if len(by_date) < 15 and pe > 0:
-        bf_map = _backfill_60d_pe_history(t_iso, pe, stock_pe_map)
-        for k_date, v_rec in bf_map.items():
-            if k_date not in by_date:
-                by_date[k_date] = v_rec
-        print(f"已透過核心權值歷史收盤價補齊 {len(bf_map)} 個交易日大盤本益比折線")
-
-    rec = {
-        "date": t_iso,
-        "md": t_md,
-        "foreign_pct": fp,
-        "foreign_trillion": trl,
-        "pe": pe
-    }
-    if _is_clean_val_rec(rec):
-        prev_rec = by_date.get(t_iso, {})
-        for k in ["foreign_pct", "foreign_trillion", "pe"]:
-            if rec.get(k, 0) <= 0 and prev_rec.get(k, 0) > 0:
-                rec[k] = prev_rec[k]
-        by_date[t_iso] = rec
+    # 3. 後續滾入資料來源：證交所最新交易日本益比
+    if t_iso and twse_latest_pe > 0:
+        prev_day = by_date.get(t_iso, {})
+        by_date[t_iso] = {
+            "date": t_iso,
+            "md": t_md,
+            "foreign_pct": prev_day.get("foreign_pct", 0.0),
+            "foreign_trillion": prev_day.get("foreign_trillion", 0.0),
+            "pe": twse_latest_pe
+        }
 
     sorted_dates = sorted(by_date.keys())[-60:]
     clean_history = [by_date[d] for d in sorted_dates]
@@ -871,9 +819,9 @@ def get_twse_market_valuation(existing_val):
             "max60": round(max(vals), 2)
         }
 
-    print(f"上市外資持股水位與大盤本益比更新完成（累計保留 {len(clean_history)} 個交易日）")
+    print(f"本益比已對齊證交所（係數={align_ratio:.4f}），最新（證交所）={latest.get('pe')}倍，保留 {len(clean_history)} 日")
     return {
-        "updated_date": latest.get("md", NOW.strftime("%m/%d")),
+        "updated_date": latest.get("md", "12/04"),
         "market_scope": "臺灣證券交易所 (TWSE) 上市集中市場全體市值加權統計",
         "foreign_holding": {
             **calc_stats("foreign_pct"),
