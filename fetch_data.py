@@ -181,6 +181,16 @@ def clean_num(val_str):
     except:
         return 0.0
 
+def safe_get_json(url, timeout=15):
+    """安全取得 JSON，避免遇到空字串或非 JSON 回應拋出 JSONDecodeError"""
+    res = requests.get(url, headers=HEADERS, timeout=timeout)
+    if res.status_code != 200:
+        return None
+    txt = res.text.strip()
+    if not txt or not (txt.startswith("{") or txt.startswith("[")):
+        return None
+    return json.loads(txt)
+
 def parse_md_from_any_date_str(d_str):
     s = str(d_str).strip()
     m_sep = re.search(r'(\d{1,2})[/-](\d{1,2})$', s)
@@ -656,9 +666,45 @@ def _is_clean_val_rec(rec):
         return False
     return (8.0 <= pe <= 45.0) or (30.0 <= fp <= 60.0)
 
+def _fetch_twse_foreign_pct_from_rwd(price_map):
+    """備援：當 OpenAPI MI_QFIIS 回傳空值時，改由證交所 RWD 外資持股明細端點計算市值加權比例"""
+    for offset in range(0, 7):
+        dt = NOW - datetime.timedelta(days=offset)
+        if dt.weekday() >= 5:
+            continue
+        d_str = dt.strftime("%Y%m%d")
+        try:
+            j = safe_get_json(f"https://www.twse.com.tw/rwd/zh/fund/MI_QFIIS?response=json&date={d_str}&selectType=ALLBUT0999", timeout=15)
+            if not j or j.get("stat") != "OK":
+                continue
+            rows = j.get("data", [])
+            if not rows:
+                continue
+            total_mkt = 0.0
+            foreign_mkt = 0.0
+            for r in rows:
+                if len(r) >= 8:
+                    code = str(r[0]).strip()
+                    cp = price_map.get(code, 0.0)
+                    if cp <= 0:
+                        continue
+                    issued = clean_num(r[2])
+                    f_shares = clean_num(r[5])
+                    if issued > 0 and f_shares >= 0:
+                        cap = issued * cp
+                        total_mkt += cap
+                        foreign_mkt += f_shares * cp
+            if total_mkt > 0 and foreign_mkt > 0:
+                fp = (foreign_mkt / total_mkt) * 100.0
+                if 30.0 <= fp <= 60.0:
+                    return round(fp, 2), round(foreign_mkt / 1e12, 2)
+        except Exception as e:
+            print(f"TWSE RWD MI_QFIIS {d_str} error: {e}")
+    return 0.0, 0.0
+
 def _fetch_twse_latest_metrics():
     """
-    從證交所官方 OpenAPI 抓取最新交易日數據：
+    從證交所官方資料取得最新交易日數據：
     1. 上市大盤本益比 (P/E)：全體上市公司總市值調和平均
     2. 上市外資持股比例 (%) 與外資持有市值（兆元）：全體上市外資持股市值 ÷ 全體上市總市值
     """
@@ -669,7 +715,7 @@ def _fetch_twse_latest_metrics():
     # 1. 取得全體上市個股最新收盤價 (STOCK_DAY_ALL)
     price_map = {}
     try:
-        res_px = requests.get("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", headers=HEADERS, timeout=15).json()
+        res_px = safe_get_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", timeout=15)
         if isinstance(res_px, list):
             for row in res_px:
                 c = str(_extract_by_key_keywords(row, ["Code", "證券代號"])).strip()
@@ -682,7 +728,7 @@ def _fetch_twse_latest_metrics():
     # 2. 取得全體上市外資持股明細 (MI_QFIIS) 並計算市值加權外資持股比例
     mkt_cap_map = {}
     try:
-        res_qf = requests.get("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", headers=HEADERS, timeout=15).json()
+        res_qf = safe_get_json("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", timeout=15)
         if isinstance(res_qf, list) and len(res_qf) > 100:
             total_mkt_ntd = 0.0
             foreign_mkt_ntd = 0.0
@@ -710,12 +756,17 @@ def _fetch_twse_latest_metrics():
                 if 30.0 <= calc_fp <= 60.0:
                     foreign_pct = round(calc_fp, 2)
                     foreign_trillion = round(foreign_mkt_ntd / 1e12, 2)
+        else:
+            print("TWSE MI_QFIIS OpenAPI 回傳空值，切換至 RWD 端點備援")
     except Exception as e:
         print(f"TWSE MI_QFIIS error: {e}")
 
+    if foreign_pct <= 0 and price_map:
+        foreign_pct, foreign_trillion = _fetch_twse_foreign_pct_from_rwd(price_map)
+
     # 3. 取得全體上市個股本益比 (BWIBBU_ALL) 並計算全市場調和平均本益比
     try:
-        res_bw = requests.get("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", headers=HEADERS, timeout=15).json()
+        res_bw = safe_get_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", timeout=15)
         if isinstance(res_bw, list) and len(res_bw) > 100:
             total_valid_cap = 0.0
             total_earnings_ntd = 0.0
@@ -784,7 +835,7 @@ def get_twse_market_valuation(existing_val):
     twse_ref_pe = twse_pe if twse_pe > 0 else 21.63
 
     # 1. 建立本益比對齊證交所歷史基準
-    by_date, align_ratio = _align_series_to_twse(
+    by_date, _ = _align_series_to_twse(
         RAW_65D_PE_SERIES,
         anchor_date="2026-12-04",
         twse_anchor_pe=twse_ref_pe
@@ -1147,9 +1198,9 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
     """
 
     candidate_models = [
-        "gemini-2.5-flash",
-        "gemini-2.0-flash",
-        "gemini-1.5-flash"
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-2.5-flash"
     ]
     for m_name in candidate_models:
         try:
