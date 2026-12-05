@@ -175,10 +175,80 @@ def _get_expected_night_trade_date():
             return dt.date()
     return (NOW - datetime.timedelta(days=1)).date()
 
+def _get_taifex_day_close(expected_dt):
+    """
+    取得指定交易日（expected_dt）台指期近月「日盤（一般交易時段 08:45~13:45）」收盤價，
+    作為夜盤計算漲跌點數與漲跌幅的唯一官方基準（對齊看盤軟體之平盤參考價）。
+    """
+    # 1. 先嘗試期交所 MIS 日盤接口 (MarketType="0")
+    try:
+        url = "https://mis.taifex.com.tw/futures/api/getQuoteList"
+        headers = {
+            "User-Agent": HEADERS["User-Agent"],
+            "Content-Type": "application/json",
+            "Origin": "https://mis.taifex.com.tw",
+            "Referer": "https://mis.taifex.com.tw/futures/RegularSession/EquityIndices/FuturesDomestic/"
+        }
+        payload = {
+            "MarketType": "0",
+            "SymbolType": "F",
+            "KindID": "1",
+            "CID": "TXF",
+            "ExpireMonth": "",
+            "RowSize": "全部",
+            "PageNo": "",
+            "SortColumn": "",
+            "AscDesc": "A"
+        }
+        res = requests.post(url, json=payload, headers=headers, timeout=10)
+        if res.status_code == 200:
+            q_list = res.json().get("RtData", {}).get("QuoteList", [])
+            cands = []
+            for q in q_list:
+                sid = str(q.get("SymbolID", "")).strip()
+                disp = str(q.get("DispCName", "")).strip()
+                if sid.startswith("TXF") and "/" not in sid and "現貨" not in disp:
+                    lp = clean_num(q.get("CLastPrice"))
+                    if lp > 10000:
+                        cands.append(q)
+            if cands:
+                cands.sort(key=lambda x: str(x.get("SymbolID", "")))
+                near = cands[0]
+                cdate_str = str(near.get("CDate", "")).strip()
+                exp_str = expected_dt.strftime("%Y%m%d")
+                if not cdate_str or cdate_str == exp_str:
+                    return clean_num(near.get("CLastPrice"))
+    except Exception as e:
+        print(f"MIS day close check error: {e}")
+
+    # 2. 備援：期交所每日行情 HTML 報表（marketCode="0" 一般交易時段）
+    try:
+        query_date = expected_dt.strftime("%Y/%m/%d")
+        url = "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
+        payload = {
+            "queryType": "2",
+            "marketCode": "0",
+            "commodity_id": "TX",
+            "queryDate": query_date
+        }
+        res = requests.post(url, data=payload, headers=HEADERS, timeout=12)
+        if res.status_code == 200:
+            soup = BeautifulSoup(res.text, "html.parser")
+            for tr in soup.find_all("tr"):
+                tds = [td.get_text(strip=True) for td in tr.find_all("td")]
+                if len(tds) >= 8 and tds[0] == "TX" and re.match(r"^\d{6}$", tds[1]):
+                    close_p = clean_num(tds[5])
+                    if close_p > 10000:
+                        return close_p
+    except Exception as e:
+        print(f"Report day close check error: {e}")
+
+    return 0.0
+
 def _parse_taifex_mis_night(expected_dt):
     """
     第一順位：期交所即時行情系統 MIS API (mis.taifex.com.tw/futures/api/getQuoteList)
-    在週六清晨 05:00~08:00 歷史報表尚未歸檔前，也能直接抓到剛收盤的夜盤最終成交價與漲跌。
+    並強制以「當日日盤 13:45 收盤價」作為平盤基準計算漲跌點數與漲跌幅（對齊看盤軟體）。
     """
     url = "https://mis.taifex.com.tw/futures/api/getQuoteList"
     headers = {
@@ -189,9 +259,9 @@ def _parse_taifex_mis_night(expected_dt):
     }
     payload = {
         "MarketType": "1",      # 1 = 盤後交易時段 (夜盤)
-        "SymbolType": "F",      # F = 期貨
-        "KindID": "1",          # 1 = 指數類
-        "CID": "TXF",           # TXF = 臺股期貨
+        "SymbolType": "F",
+        "KindID": "1",
+        "CID": "TXF",
         "ExpireMonth": "",
         "RowSize": "全部",
         "PageNo": "",
@@ -202,7 +272,6 @@ def _parse_taifex_mis_night(expected_dt):
     if res.status_code == 200:
         j = res.json()
         quote_list = j.get("RtData", {}).get("QuoteList", [])
-        # 篩選出近月台指期合約（SymbolID 格式如 TXFA6-M 或 TXF202612-M，排除價差單 '/'）
         candidates = []
         for q in quote_list:
             sid = str(q.get("SymbolID", "")).strip()
@@ -213,28 +282,34 @@ def _parse_taifex_mis_night(expected_dt):
                     candidates.append(q)
 
         if candidates:
-            # 依合約代碼排序取最近月（或成交量最大之主力近月）
             candidates.sort(key=lambda x: str(x.get("SymbolID", "")))
             near = candidates[0]
             close_p = clean_num(near.get("CLastPrice"))
-            ref_p = clean_num(near.get("CRefPrice"))
-            diff_val = clean_num(near.get("CDiff"))
-            if diff_val == 0 and ref_p > 0:
-                diff_val = close_p - ref_p
-            pct = clean_num(near.get("CDiffRate"))
-            if pct == 0 and ref_p > 0:
-                pct = (diff_val / ref_p) * 100.0
 
-            # 解析報價日期（CDate 格式為 YYYYMMDD）
             cdate_str = str(near.get("CDate", "")).strip()
-            md_label = expected_dt.strftime("%m/%d")
+            trade_dt = expected_dt
             if len(cdate_str) == 8 and cdate_str.isdigit():
                 c_dt = datetime.datetime.strptime(cdate_str, "%Y%m%d").date()
-                # 若 MIS 報價時間是週六(5)清晨 00:00~05:05，歸屬交易日為前一天週五
                 ctime_str = str(near.get("CTime", "")).strip()
                 if c_dt.weekday() == 5 and ctime_str < "060000":
                     c_dt = c_dt - datetime.timedelta(days=1)
-                md_label = c_dt.strftime("%m/%d")
+                trade_dt = c_dt
+            md_label = trade_dt.strftime("%m/%d")
+
+            # 取得當日日盤收盤價（平盤參考價，例如 40,682）
+            day_close_p = _get_taifex_day_close(trade_dt)
+            if day_close_p > 10000 and abs(close_p - day_close_p) < 3000:
+                diff_val = close_p - day_close_p
+                pct = (diff_val / day_close_p) * 100.0
+            else:
+                # 若日盤收盤抓不到才退回 MIS 欄位
+                ref_p = clean_num(near.get("CRefPrice"))
+                diff_val = clean_num(near.get("CDiff"))
+                if diff_val == 0 and ref_p > 0:
+                    diff_val = close_p - ref_p
+                pct = clean_num(near.get("CDiffRate"))
+                if pct == 0 and ref_p > 0:
+                    pct = (diff_val / ref_p) * 100.0
 
             return {
                 "symbol": f"TXN · {md_label}夜盤",
@@ -315,25 +390,19 @@ def _parse_taifex_csv_night(query_date, md_label):
     return None
 
 def get_tx_night_session():
-    """
-    抓取期交所 05:00 收盤之台指期夜盤：
-    1. 優先呼叫期交所 MIS 即時行情系統（週六清晨 05:00~08:00 也能即時抓到剛收盤價格）
-    2. 備援呼叫期交所 HTML / CSV 歷史報表（僅查詢最近一個應有夜盤之交易日，絕不拿前兩天舊數據冒充）
-    """
+    """抓取期交所 05:00 收盤之台指期夜盤（對齊日盤收盤基準價）"""
     expected_dt = _get_expected_night_trade_date()
     expected_md = expected_dt.strftime("%m/%d")
     query_date = expected_dt.strftime("%Y/%m/%d")
 
-    # 第一順位：期交所 MIS API
     try:
         mis_data = _parse_taifex_mis_night(expected_dt)
         if mis_data and mis_data.get("price", 0) > 10000:
-            print(f"MIS API 成功取得台指期夜盤（{mis_data['trade_date']}）：{mis_data['price']} ({mis_data['diff_pts']:+.0f}點)")
+            print(f"MIS API 成功取得台指期夜盤（{mis_data['trade_date']}）：{mis_data['price']} ({mis_data['diff_pts']:+.0f}點 / {mis_data['change_pct']:+.2f}%)")
             return mis_data
     except Exception as e:
         print(f"TAIFEX MIS night session error: {e}")
 
-    # 第二順位：期交所 HTML / CSV 報表（僅查詢 expected_dt 該交易日）
     try:
         data = _parse_taifex_html_night(query_date, expected_md)
         if not data:
@@ -408,7 +477,6 @@ def get_us_market(existing_us_market=None):
                 if is_valid_num(old_item.get("price")) and is_valid_num(old_item.get("change_pct")):
                     result[category].append(old_item)
 
-    # 第 5 格加入早上 05:00 收盤的台指期夜盤
     tx_night = get_tx_night_session()
     if not is_valid_num(tx_night.get("price")) or tx_night.get("price", 0) <= 0:
         old_indices = existing_us_market.get("indices", [])
@@ -869,7 +937,7 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
         - one_liner（22字內）：明確點出領漲或領跌指數／ADR 與台指期夜盤氣勢。
         - points（3個重點，每個標題 4-7 字、內文 35 字內）：
           第 1 點：必須點名昨晚波動最劇烈的 1～2 檔美股個股（例如 {top_mover.get('name') if top_mover else '半導體龍頭'}）及其漲跌幅，直接點出今日台股對應的受惠或受壓族群。
-          第 2 點：結合台指期夜盤（05:00收盤）點數與漲跌（若夜盤維護中則改分析費半與ADR跳空缺口），分析開盤跳空支撐或壓力。
+          第 2 點：結合台指期夜盤（05:00收盤）點數與漲跌（以日盤收盤為基準計算），分析開盤跳空支撐或壓力。
           第 3 點：觀察外資現貨（前日數據）今日是否順勢追價或調節電子權值。
         """
     else:
