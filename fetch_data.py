@@ -195,12 +195,7 @@ def _pick_front_month_txf(quote_list):
     return candidates[0][2]
 
 def _get_taifex_day_settlement(expected_dt):
-    """
-    取得指定交易日（expected_dt）台指期主力近月「日盤官方結算價（最後一分鐘加權平均價，例如 40,682）」，
-    對齊看盤軟體計算夜盤漲跌點數的唯一平盤基準。
-    """
-    # 1. 第一順位：期交所每日行情 HTML 報表（marketCode="0" 一般交易時段）
-    # 欄位索引：tds[5]=最後成交價(40,690), tds[7]=結算價(40,682)
+    """備援函式：當 MIS 夜盤未回傳 CRefPrice 時，從期交所每日行情表補抓日盤官方結算價"""
     try:
         query_date = expected_dt.strftime("%Y/%m/%d")
         url = "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
@@ -216,7 +211,6 @@ def _get_taifex_day_settlement(expected_dt):
             for tr in soup.find_all("tr"):
                 tds = [td.get_text(strip=True) for td in tr.find_all("td")]
                 if len(tds) >= 8 and tds[0] == "TX" and re.match(r"^\d{6}$", tds[1]):
-                    # 優先取結算價 (tds[7])，若為 '-' 或無效才退回最後成交價 (tds[5])
                     settle_p = clean_num(tds[7]) if len(tds) > 7 else 0.0
                     close_p = clean_num(tds[5])
                     target_p = settle_p if settle_p > 10000 else close_p
@@ -224,48 +218,13 @@ def _get_taifex_day_settlement(expected_dt):
                         return target_p
     except Exception as e:
         print(f"Report day settlement check error: {e}")
-
-    # 2. 第二順位：期交所 MIS 日盤接口 (MarketType="0")
-    try:
-        url = "https://mis.taifex.com.tw/futures/api/getQuoteList"
-        headers = {
-            "User-Agent": HEADERS["User-Agent"],
-            "Content-Type": "application/json",
-            "Origin": "https://mis.taifex.com.tw",
-            "Referer": "https://mis.taifex.com.tw/futures/RegularSession/EquityIndices/FuturesDomestic/"
-        }
-        payload = {
-            "MarketType": "0",
-            "SymbolType": "F",
-            "KindID": "1",
-            "CID": "TXF",
-            "ExpireMonth": "",
-            "RowSize": "全部",
-            "PageNo": "",
-            "SortColumn": "",
-            "AscDesc": "A"
-        }
-        res = requests.post(url, json=payload, headers=headers, timeout=10)
-        if res.status_code == 200:
-            q_list = res.json().get("RtData", {}).get("QuoteList", [])
-            near = _pick_front_month_txf(q_list)
-            if near:
-                cdate_str = str(near.get("CDate", "")).strip()
-                exp_str = expected_dt.strftime("%Y%m%d")
-                if not cdate_str or cdate_str == exp_str:
-                    # 優先檢查結算價欄位 CSettlementPrice，無則取 CLastPrice
-                    sp = clean_num(near.get("CSettlementPrice"))
-                    lp = clean_num(near.get("CLastPrice"))
-                    return sp if sp > 10000 else lp
-    except Exception as e:
-        print(f"MIS day close check error: {e}")
-
     return 0.0
 
 def _parse_taifex_mis_night(expected_dt):
     """
     第一順位：期交所即時行情系統 MIS API (mis.taifex.com.tw/futures/api/getQuoteList)
-    依最大成交量鎖定主力近月合約，並以「當日日盤官方結算價（40,682）」為基準計算漲跌點數與漲跌幅。
+    依最大成交量鎖定主力近月合約，直接採用 MIS 夜盤內建的官方平盤參考價 (CRefPrice = 40,682)
+    與官方漲跌 (CDiff = +16)，確保週六清晨日盤介面清空時也能精準對齊看盤軟體。
     """
     url = "https://mis.taifex.com.tw/futures/api/getQuoteList"
     headers = {
@@ -292,6 +251,9 @@ def _parse_taifex_mis_night(expected_dt):
         near = _pick_front_month_txf(quote_list)
         if near:
             close_p = clean_num(near.get("CLastPrice"))
+            ref_p = clean_num(near.get("CRefPrice"))
+            cdiff = clean_num(near.get("CDiff"))
+            cdiff_rate = clean_num(near.get("CDiffRate"))
 
             cdate_str = str(near.get("CDate", "")).strip()
             trade_dt = expected_dt
@@ -303,19 +265,19 @@ def _parse_taifex_mis_night(expected_dt):
                 trade_dt = c_dt
             md_label = trade_dt.strftime("%m/%d")
 
-            # 取得當日日盤官方結算價（例如 40,682）
-            day_settle_p = _get_taifex_day_settlement(trade_dt)
-            if day_settle_p > 10000 and abs(close_p - day_settle_p) < 3000:
-                diff_val = close_p - day_settle_p
-                pct = (diff_val / day_settle_p) * 100.0
+            # 優先直接信任 MIS 夜盤官方平盤參考價 (CRefPrice) 與官方漲跌 (CDiff)
+            if ref_p > 10000 and abs(close_p - ref_p) < 3000:
+                diff_val = cdiff if cdiff != 0 else (close_p - ref_p)
+                pct = cdiff_rate if cdiff_rate != 0 else ((diff_val / ref_p) * 100.0)
             else:
-                ref_p = clean_num(near.get("CRefPrice"))
-                diff_val = clean_num(near.get("CDiff"))
-                if diff_val == 0 and ref_p > 0:
-                    diff_val = close_p - ref_p
-                pct = clean_num(near.get("CDiffRate"))
-                if pct == 0 and ref_p > 0:
-                    pct = (diff_val / ref_p) * 100.0
+                # 若 CRefPrice 缺失，才退回抓取歷史報表結算價
+                day_settle_p = _get_taifex_day_settlement(trade_dt)
+                if day_settle_p > 10000 and abs(close_p - day_settle_p) < 3000:
+                    diff_val = close_p - day_settle_p
+                    pct = (diff_val / day_settle_p) * 100.0
+                else:
+                    diff_val = cdiff
+                    pct = cdiff_rate
 
             return {
                 "symbol": f"TXN · {md_label}夜盤",
@@ -396,7 +358,7 @@ def _parse_taifex_csv_night(query_date, md_label):
     return None
 
 def get_tx_night_session():
-    """抓取期交所 05:00 收盤之台指期夜盤（對齊日盤官方結算價）"""
+    """抓取期交所 05:00 收盤之台指期夜盤（直接對齊 MIS 官方平盤參考價）"""
     expected_dt = _get_expected_night_trade_date()
     expected_md = expected_dt.strftime("%m/%d")
     query_date = expected_dt.strftime("%Y/%m/%d")
@@ -943,7 +905,7 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
         - one_liner（22字內）：明確點出領漲或領跌指數／ADR 與台指期夜盤氣勢。
         - points（3個重點，每個標題 4-7 字、內文 35 字內）：
           第 1 點：必須點名昨晚波動最劇烈的 1～2 檔美股個股（例如 {top_mover.get('name') if top_mover else '半導體龍頭'}）及其漲跌幅，直接點出今日台股對應的受惠或受壓族群。
-          第 2 點：結合台指期夜盤（05:00收盤）點數與漲跌（以日盤結算價為基準計算），分析開盤跳空支撐或壓力。
+          第 2 點：結合台指期夜盤（05:00收盤）點數與漲跌（以日盤平盤參考價為基準計算），分析開盤跳空支撐或壓力。
           第 3 點：觀察外資現貨（前日數據）今日是否順勢追價或調節電子權值。
         """
     else:
