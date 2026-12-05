@@ -19,7 +19,7 @@ HEADERS = {
     "Accept": "application/json, text/html, */*"
 }
 
-# 2026-09-01 ~ 2026-12-04 歷史本益比序列（共 65 個交易日），將以證交所基準口徑進行對齊
+# 2026-09-01 ~ 2026-12-04 歷史本益比序列（共 65 個交易日），以證交所基準口徑進行對齊
 RAW_65D_PE_SERIES = [
     ("2026-09-01", "09/01", 23.19), ("2026-09-02", "09/02", 22.66), ("2026-09-03", "09/03", 22.49),
     ("2026-09-04", "09/04", 22.79), ("2026-09-07", "09/07", 23.16), ("2026-09-08", "09/08", 23.03),
@@ -637,7 +637,7 @@ def get_tw_chips(existing_chips):
     return chips
 
 # =====================================================================
-# 第 4 分頁模組：本益比「玩股網 → 對齊證交所」，後續滾入資料來源為證交所
+# 第 4 分頁模組：上市本益比與外資持股比例（證交所官方資料基準 + 每日滾動累積）
 # =====================================================================
 
 def _extract_by_key_keywords(item_dict, keywords):
@@ -654,14 +654,19 @@ def _is_clean_val_rec(rec):
     fp = clean_num(rec.get("foreign_pct", 0))
     if pe == 114.0:
         return False
-    return (8.0 <= pe <= 45.0) or (30.0 <= fp <= 55.0)
+    return (8.0 <= pe <= 45.0) or (30.0 <= fp <= 60.0)
 
-def _fetch_twse_latest_pe():
-    """從證交所官方 OpenAPI 抓取最新交易日全市場調和平均本益比與日期"""
-    pe = 0.0
+def _fetch_twse_latest_metrics():
+    """
+    從證交所官方 OpenAPI 抓取最新交易日數據：
+    1. 上市大盤本益比 (P/E)：全體上市公司總市值調和平均
+    2. 上市外資持股比例 (%) 與外資持有市值（兆元）：全體上市外資持股市值 ÷ 全體上市總市值
+    """
+    pe = foreign_pct = foreign_trillion = 0.0
     trade_date_iso = ""
     trade_date_md = ""
 
+    # 1. 取得全體上市個股最新收盤價 (STOCK_DAY_ALL)
     price_map = {}
     try:
         res_px = requests.get("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", headers=HEADERS, timeout=15).json()
@@ -674,19 +679,41 @@ def _fetch_twse_latest_pe():
     except Exception as e:
         print(f"TWSE STOCK_DAY_ALL error: {e}")
 
+    # 2. 取得全體上市外資持股明細 (MI_QFIIS) 並計算市值加權外資持股比例
     mkt_cap_map = {}
     try:
         res_qf = requests.get("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", headers=HEADERS, timeout=15).json()
-        if isinstance(res_qf, list):
+        if isinstance(res_qf, list) and len(res_qf) > 100:
+            total_mkt_ntd = 0.0
+            foreign_mkt_ntd = 0.0
             for item in res_qf:
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
                 cp = price_map.get(c, 0.0)
-                issued_shares = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
-                if c and cp > 0 and issued_shares > 0:
-                    mkt_cap_map[c] = issued_shares * cp
-    except Exception as e:
-        print(f"TWSE MI_QFIIS cap error: {e}")
+                if cp <= 0:
+                    continue
 
+                issued_shares = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
+                foreign_shares = clean_num(_extract_by_key_keywords(item, ["ForeignInvestorsShareholding", "外資及陸資持股數"]))
+                foreign_ratio_direct = clean_num(_extract_by_key_keywords(item, ["ForeignInvestorsShareholdingRatio", "外資及陸資持股比率"]))
+
+                if issued_shares > 0:
+                    cap_ntd = issued_shares * cp
+                    mkt_cap_map[c] = cap_ntd
+                    total_mkt_ntd += cap_ntd
+                    if foreign_shares > 0:
+                        foreign_mkt_ntd += foreign_shares * cp
+                    elif 0 < foreign_ratio_direct <= 100.0:
+                        foreign_mkt_ntd += cap_ntd * (foreign_ratio_direct / 100.0)
+
+            if total_mkt_ntd > 0 and foreign_mkt_ntd > 0:
+                calc_fp = (foreign_mkt_ntd / total_mkt_ntd) * 100.0
+                if 30.0 <= calc_fp <= 60.0:
+                    foreign_pct = round(calc_fp, 2)
+                    foreign_trillion = round(foreign_mkt_ntd / 1e12, 2)
+    except Exception as e:
+        print(f"TWSE MI_QFIIS error: {e}")
+
+    # 3. 取得全體上市個股本益比 (BWIBBU_ALL) 並計算全市場調和平均本益比
     try:
         res_bw = requests.get("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", headers=HEADERS, timeout=15).json()
         if isinstance(res_bw, list) and len(res_bw) > 100:
@@ -716,13 +743,10 @@ def _fetch_twse_latest_pe():
     except Exception as e:
         print(f"TWSE BWIBBU_ALL error: {e}")
 
-    return trade_date_iso, trade_date_md, pe
+    return trade_date_iso, trade_date_md, pe, foreign_pct, foreign_trillion
 
 def _align_series_to_twse(series_list, anchor_date="2026-12-04", twse_anchor_pe=21.63):
-    """
-    將玩股網/外部歷史序列對齊證交所基準口徑：
-    以證交所當日基準本益比為準，等比例換算歷史序列，不反向修改證交所資料。
-    """
+    """將歷史本益比序列對齊證交所基準口徑，不反向修改證交所資料"""
     anchor_raw_pe = None
     for d_iso, _, p_val in series_list:
         if d_iso == anchor_date and p_val > 0:
@@ -747,26 +771,26 @@ def _align_series_to_twse(series_list, anchor_date="2026-12-04", twse_anchor_pe=
 
 def get_twse_market_valuation(existing_val):
     """
-    第 4 分頁估值與外資水位：
-    1. 歷史序列以「玩股網 → 對齊證交所」換算基準
-    2. 後續每日滾入的資料來源為證交所 OpenAPI，並保留近 60 個交易日
+    第 4 分頁「上市本益比與外資持股比例」：
+    - 本益比：歷史序列對齊證交所基準，後續每日由證交所 OpenAPI 滾動更新
+    - 外資持股比例：以證交所最新結算數據為起點，每個交易日盤後自動累積一筆，逐步長出近 60 日折線圖
     """
     existing_val = existing_val or {}
     history_list = existing_val.get("history", [])
     if not isinstance(history_list, list):
         history_list = []
 
-    t_iso, t_md, twse_latest_pe = _fetch_twse_latest_pe()
-    twse_ref_pe = twse_latest_pe if twse_latest_pe > 0 else 21.63
+    t_iso, t_md, twse_pe, twse_fp, twse_trl = _fetch_twse_latest_metrics()
+    twse_ref_pe = twse_pe if twse_pe > 0 else 21.63
 
-    # 1. 建立「玩股網 → 對齊證交所」歷史基準
+    # 1. 建立本益比對齊證交所歷史基準
     by_date, align_ratio = _align_series_to_twse(
         RAW_65D_PE_SERIES,
         anchor_date="2026-12-04",
         twse_anchor_pe=twse_ref_pe
     )
 
-    # 2. 合併既有已滾入的證交所歷史紀錄（排除舊 114.0 異常值）
+    # 2. 合併既有已滾動累積的歷史紀錄（保留外資持股比例逐步累積的每日點位）
     for item in history_list:
         if _is_clean_val_rec(item) and item.get("date"):
             d_key = item["date"]
@@ -780,21 +804,26 @@ def get_twse_market_valuation(existing_val):
             item_pe = clean_num(item.get("pe", 0))
             if item_pe > 0 and item_pe != 114.0:
                 base["pe"] = round(item_pe, 2)
-            if clean_num(item.get("foreign_pct", 0)) > 0:
-                base["foreign_pct"] = round(clean_num(item["foreign_pct"]), 2)
-            if clean_num(item.get("foreign_trillion", 0)) > 0:
-                base["foreign_trillion"] = round(clean_num(item["foreign_trillion"]), 2)
+            item_fp = clean_num(item.get("foreign_pct", 0))
+            if item_fp > 0:
+                base["foreign_pct"] = round(item_fp, 2)
+            item_trl = clean_num(item.get("foreign_trillion", 0))
+            if item_trl > 0:
+                base["foreign_trillion"] = round(item_trl, 2)
             by_date[d_key] = base
 
-    # 3. 後續滾入資料來源：證交所最新交易日本益比
-    if t_iso and twse_latest_pe > 0:
+    # 3. 以證交所最新結算資料為起點，每日盤後自動滾入新增一筆
+    if t_iso:
         prev_day = by_date.get(t_iso, {})
+        final_pe = twse_pe if twse_pe > 0 else prev_day.get("pe", 0.0)
+        final_fp = twse_fp if twse_fp > 0 else prev_day.get("foreign_pct", 0.0)
+        final_trl = twse_trl if twse_trl > 0 else prev_day.get("foreign_trillion", 0.0)
         by_date[t_iso] = {
             "date": t_iso,
-            "md": t_md,
-            "foreign_pct": prev_day.get("foreign_pct", 0.0),
-            "foreign_trillion": prev_day.get("foreign_trillion", 0.0),
-            "pe": twse_latest_pe
+            "md": t_md or t_iso[5:].replace("-", "/"),
+            "foreign_pct": final_fp,
+            "foreign_trillion": final_trl,
+            "pe": final_pe
         }
 
     sorted_dates = sorted(by_date.keys())[-60:]
@@ -811,7 +840,7 @@ def get_twse_market_valuation(existing_val):
         if not vals:
             return {"current": 0.0, "diff": 0.0, "min60": 0.0, "max60": 0.0}
         curr_v = float(latest.get(key, vals[-1]))
-        prev_v = float(prev.get(key, curr_v))
+        prev_v = float(prev.get(key, curr_v)) if is_valid_num(prev.get(key)) and float(prev.get(key, 0)) > 0 else curr_v
         return {
             "current": round(curr_v, 2),
             "diff": round(curr_v - prev_v, 2),
@@ -819,7 +848,8 @@ def get_twse_market_valuation(existing_val):
             "max60": round(max(vals), 2)
         }
 
-    print(f"本益比已對齊證交所（係數={align_ratio:.4f}），最新（證交所）={latest.get('pe')}倍，保留 {len(clean_history)} 日")
+    fp_count = sum(1 for x in clean_history if clean_num(x.get("foreign_pct", 0)) > 0)
+    print(f"上市本益比={latest.get('pe')}倍；外資持股比例={latest.get('foreign_pct')}%（已累積 {fp_count} 交易日，總計保留 {len(clean_history)} 日）")
     return {
         "updated_date": latest.get("md", "12/04"),
         "market_scope": "臺灣證券交易所 (TWSE) 上市集中市場全體市值加權統計",
