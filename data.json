@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/05 17:48",
+  "updated_at": "2026/12/05 18:13",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -198,7 +198,7 @@
   },
   "market_valuation": {
     "updated_date": "12/04",
-    "market_scope": "臺灣證券交易所 (TWSE) 上市集中市場加權統計",
+    "market_scope": "臺灣證券交易所 (TWSE) 上市集中市場全體市值加權統計",
     "foreign_holding": {
       "current": 0.0,
       "diff": 0.0,
@@ -211,18 +211,6 @@
       "diff": 0.0,
       "min60": 21.63,
       "max60": 21.63
-    },
-    "pb": {
-      "current": 6.32,
-      "diff": 0.0,
-      "min60": 6.32,
-      "max60": 6.32
-    },
-    "dividend_yield": {
-      "current": 1.87,
-      "diff": 0.0,
-      "min60": 1.87,
-      "max60": 1.87
     },
     "history": [
       {
