@@ -298,12 +298,12 @@
 
         <!-- 位階燈號與公式標準說明表 -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-2 border-t border-slate-800/80 text-xs sm:text-sm">
-          <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1">
+          <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">1. 上市本益比 (P/E Ratio)</div>
-            <div class="text-slate-300">🟢 <16.0倍 偏低甜美 ｜ 🟡 16.0~21.0倍 合理區間 ｜ 🔴 >21.0倍 偏高警戒</div>
-            <div class="text-xs text-slate-400">基準：以證交所口徑為準，後續由證交所每日滾動更新</div>
+            <div class="text-slate-300">🟢 <18.0倍 偏低甜美 ｜ 🟡 18.0~21.0倍 合理區間 ｜ 🔴 >21.0倍 偏高警戒</div>
+            <div class="text-xs text-slate-300 leading-relaxed">本益比燈號屬於「估值溫度計」，不是短線買賣訊號；建議搭配高低點位置、外資持股比例與法人/融資籌碼交叉判斷。</div>
           </div>
-          <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1">
+          <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">2. 外資持股比例（佔上市總市值）</div>
             <div class="text-slate-300">🟢 <40.0% 偏低沉澱 ｜ 🟡 40.0~43.5% 合理水位 ｜ 🔴 >43.5% 偏高警戒</div>
             <div class="text-xs text-slate-400">公式：全體上市外資及陸資持有總市值 ÷ 全體上市公司總發行市值</div>
@@ -564,7 +564,7 @@
         return { label: "🔴 偏高水位", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >43.5%" };
       }
       if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >21倍" };
-      if (v < 16.0) return { label: "🟢 偏低甜美", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "甜美 <16倍" };
+      if (v < 18.0) return { label: "🟢 偏低甜美", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "甜美 <18倍" };
       if (v <= 21.0) return { label: "🟡 合理區間", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >21倍" };
       return { label: "🔴 偏高警戒", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >21倍" };
     }
@@ -583,13 +583,13 @@
         {
           key: "pe",
           title: "1. 上市本益比 (P/E)",
-          sub: "全體上市公司總市值 ÷ 近四季稅後純益總和（調和加權）",
+          sub: "估值溫度計（非短線訊號）· 搭配高低點、外資與法人/融資籌碼交叉判斷",
           valText: `${safeNum(pe.current).toFixed(2)} 倍`,
           diff: safeNum(pe.diff),
           diffUnit: "倍",
           min60: `${safeNum(pe.min60).toFixed(2)} 倍`,
           max60: `${safeNum(pe.max60).toFixed(2)} 倍`,
-          barPct: Math.min(100, Math.max(5, ((safeNum(pe.current) - 12) / (26 - 12)) * 100))
+          barPct: Math.min(100, Math.max(5, ((safeNum(pe.current) - 14) / (26 - 14)) * 100))
         },
         {
           key: "foreign_pct",
@@ -666,7 +666,7 @@
       updateValHoverBar(hist.length - 1);
 
       const metaMap = {
-        pe: { label: "上市本益比 (倍)", unit: "倍", highLine: 21.0, lowLine: 16.0, highText: "偏高警戒 21.0倍", lowText: "偏低甜美 16.0倍" },
+        pe: { label: "上市本益比 (倍)", unit: "倍", highLine: 21.0, lowLine: 18.0, highText: "偏高警戒 21.0倍", lowText: "偏低甜美 18.0倍" },
         foreign_pct: { label: "外資持股比例 (%)", unit: "%", highLine: 43.5, lowLine: 40.0, highText: "偏高警戒 43.5%", lowText: "低水位線 40.0%" }
       };
       const meta = metaMap[metricKey] || metaMap.pe;
