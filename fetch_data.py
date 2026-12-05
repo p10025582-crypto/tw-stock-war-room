@@ -611,11 +611,19 @@ def get_tw_chips(existing_chips):
     return chips
 
 # =====================================================================
-# 新增模組（獨立第 4 分頁）：上市外資持股水位 & 上市大盤本益比（全市場市值調和精算）
+# 新增模組（獨立第 4 分頁）：上市外資持股水位 & 上市大盤本益比（含近 60 日折線補齊）
 # =====================================================================
 
+CORE_TW50_WEIGHTS = {
+    "2330": 37.5, "2317": 3.8, "2454": 3.1, "2308": 1.8, "2881": 1.6,
+    "2882": 1.5, "2382": 1.5, "2412": 1.3, "2891": 1.2, "3711": 1.1,
+    "2886": 1.0, "2303": 0.9, "2884": 0.8, "2885": 0.8, "1216": 0.7,
+    "2892": 0.7, "3231": 0.7, "2357": 0.7, "3008": 0.6, "2345": 0.6,
+    "3034": 0.6, "2379": 0.6, "5880": 0.6, "2880": 0.6, "2002": 0.6,
+    "3017": 0.5, "2383": 0.5, "2395": 0.5, "6669": 0.5, "3661": 0.5
+}
+
 def _extract_by_key_keywords(item_dict, keywords):
-    """動態比對字典鍵名（支援證交所 OpenAPI 中英文雙語鍵名）"""
     for k, v in item_dict.items():
         ks = str(k)
         if any(kw in ks for kw in keywords):
@@ -633,13 +641,14 @@ def _is_clean_val_rec(rec):
 
 def _fetch_all_openapi_valuation():
     """
-    透過證交所官方 AWS OpenAPI 端點，以「全體上市 1,000+ 家公司真實總市值」進行精算：
-    1. 上市外資持股水位 (%) = Σ(外資及陸資持有股數 × 收盤價) ÷ Σ(全體上市公司發行股數 × 收盤價) × 100%
-    2. 上市大盤本益比 (P/E) = Σ(各上市公司總市值) ÷ Σ(各上市公司總市值 ÷ 個股本益比) [證交所官方調和平均公式]
+    透過證交所官方 AWS OpenAPI 端點取得最新交易日：
+    1. 上市外資持股水位 (%)
+    2. 上市大盤本益比 (P/E) 及個股 PE 基準字典（供近 60 日折線回溯校準）
     """
     pe = foreign_pct = foreign_trillion = 0.0
     trade_date_iso = ""
     trade_date_md = ""
+    stock_pe_map = {}
 
     price_map = {}
     try:
@@ -703,6 +712,8 @@ def _fetch_all_openapi_valuation():
 
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
                 r_pe = clean_num(_extract_by_key_keywords(item, ["PEratio", "本益比"]))
+                if 1.0 < r_pe < 250.0:
+                    stock_pe_map[c] = r_pe
                 cap = mkt_cap_map.get(c, 0.0)
 
                 if cap > 0 and 1.0 < r_pe < 250.0:
@@ -716,7 +727,86 @@ def _fetch_all_openapi_valuation():
     except Exception as e:
         print(f"OpenAPI BWIBBU_ALL error: {e}")
 
-    return trade_date_iso, trade_date_md, foreign_pct, foreign_trillion, pe
+    return trade_date_iso, trade_date_md, foreign_pct, foreign_trillion, pe, stock_pe_map
+
+def _backfill_60d_pe_history(latest_iso, latest_official_pe, stock_pe_map):
+    """
+    當歷史紀錄不足 15 筆時，利用前 30 大核心權值股近 60 個交易日（3 個月）真實收盤價，
+    以最新日官方全市場本益比 (latest_official_pe) 為基準點進行等比例校準，
+    精準還原近 60 個交易日的大盤本益比歷史折線走勢。
+    """
+    if latest_official_pe <= 0 or not stock_pe_map:
+        return {}
+
+    valid_codes = [c for c in CORE_TW50_WEIGHTS.keys() if c in stock_pe_map and stock_pe_map[c] > 0]
+    if len(valid_codes) < 10:
+        return {}
+
+    tw_symbols = [f"{c}.TW" for c in valid_codes]
+    try:
+        df = yf.download(tw_symbols, period="3mo", progress=False)["Close"]
+        if df is None or df.empty:
+            return {}
+
+        df = df.dropna(how="all").tail(60)
+        if len(df) < 5:
+            return {}
+
+        # 取得每檔股票最新收盤價作為計算該季 EPS 基準的錨點
+        latest_prices = {}
+        for c in valid_codes:
+            col = f"{c}.TW"
+            if col in df.columns:
+                s = df[col].dropna()
+                if not s.empty and float(s.iloc[-1]) > 0:
+                    latest_prices[c] = float(s.iloc[-1])
+
+        raw_daily_pe = []
+        for idx_dt, row in df.iterrows():
+            iso_d = idx_dt.strftime("%Y-%m-%d")
+            md_d = idx_dt.strftime("%m/%d")
+            if latest_iso and iso_d > latest_iso:
+                continue
+
+            sum_w = 0.0
+            sum_e_yield = 0.0
+            for c, lp in latest_prices.items():
+                col = f"{c}.TW"
+                p_val = row.get(col)
+                if is_valid_num(p_val) and float(p_val) > 0:
+                    w = CORE_TW50_WEIGHTS[c]
+                    # 當日個股本益比 = 最新本益比 * (當日股價 / 最新股價)
+                    day_stock_pe = stock_pe_map[c] * (float(p_val) / lp)
+                    if day_stock_pe > 1.0:
+                        sum_w += w
+                        sum_e_yield += (w / day_stock_pe)
+
+            if sum_w > 20.0 and sum_e_yield > 0:
+                raw_pe = sum_w / sum_e_yield
+                raw_daily_pe.append((iso_d, md_d, raw_pe))
+
+        if not raw_daily_pe:
+            return {}
+
+        # 以最新交易日的全市場官方大盤本益比 (latest_official_pe) 進行基準錨定校準
+        anchor_raw = raw_daily_pe[-1][2]
+        scale_factor = latest_official_pe / anchor_raw if anchor_raw > 0 else 1.0
+
+        backfilled = {}
+        for iso_d, md_d, r_pe in raw_daily_pe:
+            cal_pe = round(r_pe * scale_factor, 2)
+            if 8.0 <= cal_pe <= 45.0:
+                backfilled[iso_d] = {
+                    "date": iso_d,
+                    "md": md_d,
+                    "foreign_pct": 0.0,
+                    "foreign_trillion": 0.0,
+                    "pe": cal_pe
+                }
+        return backfilled
+    except Exception as e:
+        print(f"Backfill 60d PE history error: {e}")
+        return {}
 
 def get_twse_market_valuation(existing_val):
     existing_val = existing_val or {}
@@ -729,13 +819,21 @@ def get_twse_market_valuation(existing_val):
         if _is_clean_val_rec(item) and item.get("date"):
             by_date[item["date"]] = item
 
-    t_iso, t_md, fp, trl, pe = _fetch_all_openapi_valuation()
+    t_iso, t_md, fp, trl, pe, stock_pe_map = _fetch_all_openapi_valuation()
     print(f"[OpenAPI 全市場精算] 日期={t_iso or '今日'}, 外資持股水位={fp}% ({trl}兆), 上市大盤本益比={pe}倍")
 
     if not t_iso:
         last_bd = NOW - datetime.timedelta(days=1 if NOW.weekday() == 5 else (2 if NOW.weekday() == 6 else 0))
         t_iso = last_bd.strftime("%Y-%m-%d")
         t_md = last_bd.strftime("%m/%d")
+
+    # 若歷史紀錄不足 15 個交易日，自動回溯補齊近 60 個交易日大盤本益比折線
+    if len(by_date) < 15 and pe > 0:
+        bf_map = _backfill_60d_pe_history(t_iso, pe, stock_pe_map)
+        for k_date, v_rec in bf_map.items():
+            if k_date not in by_date:
+                by_date[k_date] = v_rec
+        print(f"已透過核心權值歷史收盤價補齊 {len(bf_map)} 個交易日大盤本益比折線")
 
     rec = {
         "date": t_iso,
