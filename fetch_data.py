@@ -166,12 +166,93 @@ def parse_md_from_any_date_str(d_str):
         return f"{int(digits[-4:-2]):02d}/{int(digits[-2:]):02d}"
     return None
 
+def _get_expected_night_trade_date():
+    """計算最近一筆已於 05:00 收盤之夜盤所屬的期交所交易歸屬日（前一個工作日）"""
+    start_offset = 2 if (NOW.hour < 5 or (NOW.hour == 5 and NOW.minute < 15)) else 1
+    for offset in range(start_offset, start_offset + 7):
+        dt = NOW - datetime.timedelta(days=offset)
+        if dt.weekday() < 5:
+            return dt.date()
+    return (NOW - datetime.timedelta(days=1)).date()
+
+def _parse_taifex_mis_night(expected_dt):
+    """
+    第一順位：期交所即時行情系統 MIS API (mis.taifex.com.tw/futures/api/getQuoteList)
+    在週六清晨 05:00~08:00 歷史報表尚未歸檔前，也能直接抓到剛收盤的夜盤最終成交價與漲跌。
+    """
+    url = "https://mis.taifex.com.tw/futures/api/getQuoteList"
+    headers = {
+        "User-Agent": HEADERS["User-Agent"],
+        "Content-Type": "application/json",
+        "Origin": "https://mis.taifex.com.tw",
+        "Referer": "https://mis.taifex.com.tw/futures/AfterHoursSession/EquityIndices/Options/"
+    }
+    payload = {
+        "MarketType": "1",      # 1 = 盤後交易時段 (夜盤)
+        "SymbolType": "F",      # F = 期貨
+        "KindID": "1",          # 1 = 指數類
+        "CID": "TXF",           # TXF = 臺股期貨
+        "ExpireMonth": "",
+        "RowSize": "全部",
+        "PageNo": "",
+        "SortColumn": "",
+        "AscDesc": "A"
+    }
+    res = requests.post(url, json=payload, headers=headers, timeout=12)
+    if res.status_code == 200:
+        j = res.json()
+        quote_list = j.get("RtData", {}).get("QuoteList", [])
+        # 篩選出近月台指期合約（SymbolID 格式如 TXFA6-M 或 TXF202612-M，排除價差單 '/'）
+        candidates = []
+        for q in quote_list:
+            sid = str(q.get("SymbolID", "")).strip()
+            disp = str(q.get("DispCName", "")).strip()
+            if sid.startswith("TXF") and "/" not in sid and "現貨" not in disp:
+                last_p = clean_num(q.get("CLastPrice"))
+                if last_p > 10000:
+                    candidates.append(q)
+
+        if candidates:
+            # 依合約代碼排序取最近月（或成交量最大之主力近月）
+            candidates.sort(key=lambda x: str(x.get("SymbolID", "")))
+            near = candidates[0]
+            close_p = clean_num(near.get("CLastPrice"))
+            ref_p = clean_num(near.get("CRefPrice"))
+            diff_val = clean_num(near.get("CDiff"))
+            if diff_val == 0 and ref_p > 0:
+                diff_val = close_p - ref_p
+            pct = clean_num(near.get("CDiffRate"))
+            if pct == 0 and ref_p > 0:
+                pct = (diff_val / ref_p) * 100.0
+
+            # 解析報價日期（CDate 格式為 YYYYMMDD）
+            cdate_str = str(near.get("CDate", "")).strip()
+            md_label = expected_dt.strftime("%m/%d")
+            if len(cdate_str) == 8 and cdate_str.isdigit():
+                c_dt = datetime.datetime.strptime(cdate_str, "%Y%m%d").date()
+                # 若 MIS 報價時間是週六(5)清晨 00:00~05:05，歸屬交易日為前一天週五
+                ctime_str = str(near.get("CTime", "")).strip()
+                if c_dt.weekday() == 5 and ctime_str < "060000":
+                    c_dt = c_dt - datetime.timedelta(days=1)
+                md_label = c_dt.strftime("%m/%d")
+
+            return {
+                "symbol": f"TXN · {md_label}夜盤",
+                "name": "台指期夜盤",
+                "trade_date": md_label,
+                "is_stale": False,
+                "price": round(close_p, 0),
+                "change_pct": round(pct, 2),
+                "diff_pts": round(diff_val, 0)
+            }
+    return None
+
 def _parse_taifex_html_night(query_date, md_label):
-    """第一軌：解析期交所盤後交易時段 HTML 報表"""
+    """第二順位：解析期交所盤後交易時段 HTML 報表"""
     url = "https://www.taifex.com.tw/cht/3/futDailyMarketReport"
     payload = {
         "queryType": "2",
-        "marketCode": "1",  # 1 = 盤後交易時段（15:00 開盤 ~ 次日 05:00 收盤）
+        "marketCode": "1",
         "commodity_id": "TX",
         "queryDate": query_date
     }
@@ -199,7 +280,7 @@ def _parse_taifex_html_night(query_date, md_label):
     return None
 
 def _parse_taifex_csv_night(query_date, md_label):
-    """第二軌備援：解析期交所官方每日交易行情 CSV 下載接口"""
+    """第三順位：解析期交所官方每日交易行情 CSV 下載接口"""
     url = "https://www.taifex.com.tw/cht/3/futDataDown"
     payload = {
         "down_type": "1",
@@ -235,35 +316,38 @@ def _parse_taifex_csv_night(query_date, md_label):
 
 def get_tx_night_session():
     """
-    精準抓取期交所 05:00 收盤之台指期夜盤：
-    - 期交所盤後時段（15:00 ~ 次日 05:00）的交易日期歸屬於「開盤當天（前一個工作日）」。
-    - 例如週六 07:00 執行時，直接查詢週五日期；週二 07:00 執行時，直接查詢週一日期。
+    抓取期交所 05:00 收盤之台指期夜盤：
+    1. 優先呼叫期交所 MIS 即時行情系統（週六清晨 05:00~08:00 也能即時抓到剛收盤價格）
+    2. 備援呼叫期交所 HTML / CSV 歷史報表（僅查詢最近一個應有夜盤之交易日，絕不拿前兩天舊數據冒充）
     """
-    # 若當前時間尚未過清晨 05:15，昨晚夜盤還沒收盤，必須從「前天」開始往回找已結算的夜盤
-    start_offset = 2 if (NOW.hour < 5 or (NOW.hour == 5 and NOW.minute < 15)) else 1
+    expected_dt = _get_expected_night_trade_date()
+    expected_md = expected_dt.strftime("%m/%d")
+    query_date = expected_dt.strftime("%Y/%m/%d")
 
-    for offset in range(start_offset, start_offset + 7):
-        dt = NOW - datetime.timedelta(days=offset)
-        # 週六(5)與週日(6)沒有新開盤的夜盤交易日
-        if dt.weekday() >= 5:
-            continue
+    # 第一順位：期交所 MIS API
+    try:
+        mis_data = _parse_taifex_mis_night(expected_dt)
+        if mis_data and mis_data.get("price", 0) > 10000:
+            print(f"MIS API 成功取得台指期夜盤（{mis_data['trade_date']}）：{mis_data['price']} ({mis_data['diff_pts']:+.0f}點)")
+            return mis_data
+    except Exception as e:
+        print(f"TAIFEX MIS night session error: {e}")
 
-        query_date = dt.strftime("%Y/%m/%d")
-        md_label = dt.strftime("%m/%d")
-        try:
-            data = _parse_taifex_html_night(query_date, md_label)
-            if not data:
-                data = _parse_taifex_csv_night(query_date, md_label)
-            if data:
-                print(f"成功取得台指期夜盤（歸屬日 {query_date}，05:00 收盤）：{data['price']} ({data['diff_pts']:+.0f}點)")
-                return data
-        except Exception as e:
-            print(f"TAIFEX night session ({query_date}) error: {e}")
+    # 第二順位：期交所 HTML / CSV 報表（僅查詢 expected_dt 該交易日）
+    try:
+        data = _parse_taifex_html_night(query_date, expected_md)
+        if not data:
+            data = _parse_taifex_csv_night(query_date, expected_md)
+        if data:
+            print(f"報表成功取得台指期夜盤（歸屬日 {query_date}）：{data['price']} ({data['diff_pts']:+.0f}點)")
+            return data
+    except Exception as e:
+        print(f"TAIFEX report night session ({query_date}) error: {e}")
 
     return {
-        "symbol": "TXN · 待更新",
+        "symbol": f"TXN · {expected_md}待更新",
         "name": "台指期夜盤",
-        "trade_date": "",
+        "trade_date": expected_md,
         "is_stale": True,
         "price": 0,
         "change_pct": 0.0,
@@ -324,7 +408,7 @@ def get_us_market(existing_us_market=None):
                 if is_valid_num(old_item.get("price")) and is_valid_num(old_item.get("change_pct")):
                     result[category].append(old_item)
 
-    # 第 5 格加入早上 05:00 收盤的台指期夜盤（若本次未抓到新夜盤，明確標記 is_stale=True，避免 AI 誤用舊漲跌）
+    # 第 5 格加入早上 05:00 收盤的台指期夜盤
     tx_night = get_tx_night_session()
     if not is_valid_num(tx_night.get("price")) or tx_night.get("price", 0) <= 0:
         old_indices = existing_us_market.get("indices", [])
@@ -732,7 +816,7 @@ def build_rule_based_brief(market_data, tw_chips, upcoming_48h):
                 "desc": f"{mover_name} ({mover_sym}) 單日波動 {mover_pct:+.2f}%，直接牽動{tw_group}表現。"
             },
             {
-                "title": "夜盤跳空與缺口力道",
+                "title": "夜盤抗跌與開盤力道",
                 "desc": f"{tx_date}夜盤收 {tx_price:,} 點（{tx_diff:+d} 點 / {tx_pct:+.2f}%），觀察開盤後缺口支撐強弱。" if tx_is_valid else f"費半 {sox_pct:+.2f}%、那指 {ixic_pct:+.2f}%，留意開盤電子權值跳空壓力。"
             },
             {
@@ -771,7 +855,6 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
     is_us_closed = market_data.get("market_status", {}).get("is_closed", False)
     client = genai.Client(api_key=api_key)
 
-    # 若台指期夜盤標記為 is_stale（舊資料），明確告知 AI 忽略舊夜盤漲跌，避免產生矛盾解讀
     clean_indices = []
     for idx_item in market_data.get("indices", []):
         if "台指期" in idx_item.get("name", "") and idx_item.get("is_stale"):
