@@ -244,7 +244,7 @@
       <div id="earnings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- ==================== 分頁 4：大盤估值與外資水位（新增獨立分頁） ==================== -->
+    <!-- ==================== 分頁 4：大盤估值與外資水位（精準雙指標版） ==================== -->
     <section id="tab-valuation" class="hidden space-y-5">
       
       <!-- 頂部口徑與結算說明列 -->
@@ -252,38 +252,32 @@
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-bold">TWSE 上市集中市場</span>
-            <h2 class="text-lg sm:text-xl font-black text-white">上市大盤估值與外資持股水位</h2>
+            <h2 class="text-lg sm:text-xl font-black text-white">上市外資持股水位 & 大盤本益比</h2>
           </div>
-          <p class="text-sm text-slate-300 mt-1">資料來源：臺灣證券交易所 (TWSE) 官方盤後加權統計（不含上櫃），每日 15:30 自動更新並保留近 60 個交易日走勢。</p>
+          <p class="text-sm text-slate-300 mt-1">資料來源：臺灣證券交易所 (TWSE) 全體上市公司總市值加權精算（不含上櫃），每日盤後自動累積近 60 個交易日走勢。</p>
         </div>
         <span id="val-updated-badge" class="text-xs sm:text-sm px-3 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 font-mono-num shrink-0">
           最新結算：--/--
         </span>
       </div>
 
-      <!-- 四大指標卡片（順位：1.外資持股水位 2.大盤本益比 3.股價淨值比 4.現金殖利率） -->
-      <div id="val-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <!-- 雙指標卡片（順位：1.上市外資持股水位 2.上市大盤本益比） -->
+      <div id="val-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
 
       <!-- 近 60 個交易日歷史位階折線圖 -->
       <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
           <div>
             <h3 class="text-lg font-black text-white">📈 近 60 個交易日歷史位階走勢（約 1 季 / 3 個月）</h3>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">點擊下方按鈕切換指標，滑鼠移至或手指點選圖表可檢視每日四項完整數值。</p>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">點擊下方按鈕切換指標，滑鼠移至或手指點選圖表可檢視每日完整數值。</p>
           </div>
-          <!-- 切換指標按鈕列（依順位排列） -->
-          <div class="flex items-center gap-2 flex-wrap">
-            <button onclick="switchValChart('foreign_pct', this)" id="val-btn-foreign_pct" class="val-chart-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">
-              1. 外資持股水位 (%)
+          <!-- 切換指標按鈕列 -->
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <button onclick="switchValChart('foreign_pct', this)" id="val-btn-foreign_pct" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">
+              1. 上市外資持股水位 (%)
             </button>
-            <button onclick="switchValChart('pe', this)" id="val-btn-pe" class="val-chart-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
-              2. 大盤本益比 (P/E)
-            </button>
-            <button onclick="switchValChart('pb', this)" id="val-btn-pb" class="val-chart-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
-              3. 股價淨值比 (P/B)
-            </button>
-            <button onclick="switchValChart('yield', this)" id="val-btn-yield" class="val-chart-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
-              4. 現金殖利率 (%)
+            <button onclick="switchValChart('pe', this)" id="val-btn-pe" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+              2. 上市大盤本益比 (P/E)
             </button>
           </div>
         </div>
@@ -291,11 +285,9 @@
         <!-- 互動懸停數值顯示列 -->
         <div id="val-hover-bar" class="bg-slate-900/95 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
           <span class="text-amber-400 font-bold font-mono-num" id="vh-date">最新交易日</span>
-          <div class="flex flex-wrap items-center gap-4 font-mono-num">
-            <span class="text-slate-300">外資水位：<strong class="text-white" id="vh-foreign">--</strong></span>
-            <span class="text-slate-300">本益比：<strong class="text-white" id="vh-pe">--</strong></span>
-            <span class="text-slate-300">淨值比：<strong class="text-white" id="vh-pb">--</strong></span>
-            <span class="text-slate-300">殖利率：<strong class="text-white" id="vh-yield">--</strong></span>
+          <div class="flex flex-wrap items-center gap-5 font-mono-num">
+            <span class="text-slate-300">上市外資持股水位：<strong class="text-white" id="vh-foreign">--</strong></span>
+            <span class="text-slate-300">上市大盤本益比：<strong class="text-white" id="vh-pe">--</strong></span>
           </div>
         </div>
 
@@ -304,23 +296,17 @@
           <div id="val-svg-container" class="min-w-[560px] w-full"></div>
         </div>
 
-        <!-- 位階燈號標準說明表 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-800/80 text-xs sm:text-sm">
-          <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
-            <div class="font-bold text-amber-400 mb-1">1. 上市外資持股水位</div>
-            <div class="text-slate-300">🟢 <40.0% 偏低 ｜ 🟡 40~43.5% 合理 ｜ 🔴 >43.5% 偏高</div>
+        <!-- 位階燈號與公式標準說明表 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-2 border-t border-slate-800/80 text-xs sm:text-sm">
+          <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1">
+            <div class="font-bold text-amber-400">1. 上市外資持股水位（佔上市總市值）</div>
+            <div class="text-slate-300">🟢 <40.0% 偏低沉澱 ｜ 🟡 40.0~43.5% 合理水位 ｜ 🔴 >43.5% 偏高警戒</div>
+            <div class="text-xs text-slate-400">公式：全體上市外資及陸資持有總市值 ÷ 全體上市公司總發行市值</div>
           </div>
-          <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
-            <div class="font-bold text-amber-400 mb-1">2. 上市大盤本益比 (P/E)</div>
-            <div class="text-slate-300">🟢 <16.0倍 偏低 ｜ 🟡 16~21倍 合理 ｜ 🔴 >21.0倍 偏高</div>
-          </div>
-          <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
-            <div class="font-bold text-amber-400 mb-1">3. 上市股價淨值比 (P/B)</div>
-            <div class="text-slate-300">🟢 <1.8倍 偏低 ｜ 🟡 1.8~2.5倍 合理 ｜ 🔴 >2.5倍 偏高</div>
-          </div>
-          <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800">
-            <div class="font-bold text-amber-400 mb-1">4. 上市大盤現金殖利率</div>
-            <div class="text-slate-300">🟢 >4.0% 偏高 ｜ 🟡 2.8~4.0% 合理 ｜ 🔴 <2.8% 偏低</div>
+          <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1">
+            <div class="font-bold text-amber-400">2. 上市大盤本益比 (P/E Ratio)</div>
+            <div class="text-slate-300">🟢 <16.0倍 偏低甜美 ｜ 🟡 16.0~21.0倍 合理區間 ｜ 🔴 >21.0倍 偏高警戒</div>
+            <div class="text-xs text-slate-400">公式：全體上市公司總發行市值 ÷ 全體上市公司近四季稅後純益總和</div>
           </div>
         </div>
       </div>
@@ -364,17 +350,11 @@
       },
       market_valuation: {
         updated_date: "12/04",
-        market_scope: "臺灣證券交易所 (TWSE) 上市集中市場加權統計",
+        market_scope: "臺灣證券交易所 (TWSE) 上市集中市場全體市值加權統計",
         foreign_holding: { current: 42.85, diff: 0.06, min60: 41.20, max60: 43.40, trillion_ntd: 55.2 },
-        pe: { current: 22.60, diff: -0.59, min60: 19.80, max60: 23.40 },
-        pb: { current: 3.58, diff: -0.10, min60: 2.95, max60: 3.68 },
-        dividend_yield: { current: 2.38, diff: 0.06, min60: 2.25, max60: 2.75 },
+        pe: { current: 21.63, diff: -0.25, min60: 19.80, max60: 23.40 },
         history: [
-          { date: "2026-11-28", md: "11/28", foreign_pct: 42.65, foreign_trillion: 54.6, pe: 22.10, pb: 3.48, yield: 2.45 },
-          { date: "2026-12-01", md: "12/01", foreign_pct: 42.71, foreign_trillion: 54.8, pe: 22.45, pb: 3.54, yield: 2.41 },
-          { date: "2026-12-02", md: "12/02", foreign_pct: 42.78, foreign_trillion: 55.0, pe: 22.85, pb: 3.61, yield: 2.36 },
-          { date: "2026-12-03", md: "12/03", foreign_pct: 42.79, foreign_trillion: 55.1, pe: 23.19, pb: 3.68, yield: 2.32 },
-          { date: "2026-12-04", md: "12/04", foreign_pct: 42.85, foreign_trillion: 55.2, pe: 22.60, pb: 3.58, yield: 2.38 }
+          { date: "2026-12-04", md: "12/04", foreign_pct: 42.85, foreign_trillion: 55.2, pe: 21.63 }
         ]
       },
       upcoming_48h: [],
@@ -577,7 +557,7 @@
         </div>
       `).join("");
 
-      // 10. 第 4 分頁：上市大盤估值與外資水位
+      // 10. 第 4 分頁：上市外資持股水位與大盤本益比
       renderValuationTab(data.market_valuation || FALLBACK_DATA.market_valuation);
     }
 
@@ -588,28 +568,19 @@
     function getValSignal(metricKey, val) {
       const v = safeNum(val, 0);
       if (metricKey === 'foreign_pct') {
+        if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >43.5%" };
         if (v < 40.0) return { label: "🟢 低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "保護線 <40%" };
         if (v <= 43.5) return { label: "🟡 合理水位", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >43.5%" };
         return { label: "🔴 偏高水位", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >43.5%" };
       }
-      if (metricKey === 'pe') {
-        if (v < 16.0) return { label: "🟢 偏低甜美", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "甜美 <16倍" };
-        if (v <= 21.0) return { label: "🟡 合理區間", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >21倍" };
-        return { label: "🔴 偏高警戒", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >21倍" };
-      }
-      if (metricKey === 'pb') {
-        if (v < 1.8) return { label: "🟢 偏低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "甜美 <1.8倍" };
-        if (v <= 2.5) return { label: "🟡 合理區間", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >2.5倍" };
-        return { label: "🔴 偏高警戒", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >2.5倍" };
-      }
-      // yield (越高越保護，越低代表股價越貴)
-      if (v > 4.0) return { label: "🟢 高息偏高", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "保護 >4.0%" };
-      if (v >= 2.8) return { label: "🟡 合理區間", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 <2.8%" };
-      return { label: "🔴 偏低警戒", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 <2.8%" };
+      if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >21倍" };
+      if (v < 16.0) return { label: "🟢 偏低甜美", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "甜美 <16倍" };
+      if (v <= 21.0) return { label: "🟡 合理區間", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >21倍" };
+      return { label: "🔴 偏高警戒", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >21倍" };
     }
 
     function renderValuationTab(valData) {
-      cachedValuationData = valData || FALLBACK_DATA.market_valuation;
+      cachedValuationData = (valData && Array.isArray(valData.history) && valData.history.length > 0) ? valData : FALLBACK_DATA.market_valuation;
       const updBadge = document.getElementById("val-updated-badge");
       if (updBadge) {
         updBadge.textContent = `最新結算：${cachedValuationData.updated_date || '--/--'} 盤後`;
@@ -617,14 +588,12 @@
 
       const fh = cachedValuationData.foreign_holding || {};
       const pe = cachedValuationData.pe || {};
-      const pb = cachedValuationData.pb || {};
-      const dy = cachedValuationData.dividend_yield || {};
 
       const cards = [
         {
           key: "foreign_pct",
-          title: "上市外資持股水位",
-          sub: fh.trillion_ntd > 0 ? `持有市值約 ${fh.trillion_ntd} 兆元` : "佔上市集中市場總市值",
+          title: "1. 上市外資持股水位",
+          sub: fh.trillion_ntd > 0 ? `外資持有市值約 ${fh.trillion_ntd} 兆元（佔上市集中市場總市值）` : "佔上市集中市場總發行市值比例",
           valText: `${safeNum(fh.current).toFixed(2)}%`,
           diff: safeNum(fh.diff),
           diffUnit: "%",
@@ -634,36 +603,14 @@
         },
         {
           key: "pe",
-          title: "上市大盤本益比 (P/E)",
-          sub: "全體上市公司加權本益比",
+          title: "2. 上市大盤本益比 (P/E)",
+          sub: "全體上市公司總市值 ÷ 近四季稅後純益總和（調和加權）",
           valText: `${safeNum(pe.current).toFixed(2)} 倍`,
           diff: safeNum(pe.diff),
           diffUnit: "倍",
-          min60: `${safeNum(pe.min60).toFixed(2)}`,
-          max60: `${safeNum(pe.max60).toFixed(2)}`,
+          min60: `${safeNum(pe.min60).toFixed(2)} 倍`,
+          max60: `${safeNum(pe.max60).toFixed(2)} 倍`,
           barPct: Math.min(100, Math.max(5, ((safeNum(pe.current) - 12) / (26 - 12)) * 100))
-        },
-        {
-          key: "pb",
-          title: "上市股價淨值比 (P/B)",
-          sub: "全體上市公司加權淨值比",
-          valText: `${safeNum(pb.current).toFixed(2)} 倍`,
-          diff: safeNum(pb.diff),
-          diffUnit: "倍",
-          min60: `${safeNum(pb.min60).toFixed(2)}`,
-          max60: `${safeNum(pb.max60).toFixed(2)}`,
-          barPct: Math.min(100, Math.max(5, ((safeNum(pb.current) - 1.2) / (4.0 - 1.2)) * 100))
-        },
-        {
-          key: "yield",
-          title: "上市大盤現金殖利率",
-          sub: "全體上市公司平均殖利率",
-          valText: `${safeNum(dy.current).toFixed(2)}%`,
-          diff: safeNum(dy.diff),
-          diffUnit: "%",
-          min60: `${safeNum(dy.min60).toFixed(2)}%`,
-          max60: `${safeNum(dy.max60).toFixed(2)}%`,
-          barPct: Math.min(100, Math.max(5, ((safeNum(dy.current) - 1.5) / (5.0 - 1.5)) * 100))
         }
       ];
 
@@ -672,14 +619,14 @@
         const diffSign = c.diff > 0 ? `+${c.diff.toFixed(2)}` : c.diff.toFixed(2);
         const diffCls = c.diff > 0 ? "text-rose-400" : (c.diff < 0 ? "text-emerald-400" : "text-slate-400");
         return `
-          <div onclick="switchValChart('${c.key}', document.getElementById('val-btn-${c.key}'))" class="card-bg rounded-2xl p-4 sm:p-5 cursor-pointer hover:border-amber-500/50 transition flex flex-col justify-between">
+          <div onclick="switchValChart('${c.key}', document.getElementById('val-btn-${c.key}'))" class="card-bg rounded-2xl p-5 cursor-pointer hover:border-amber-500/50 transition flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 mb-1.5">
-                <span class="text-base font-black text-white">${c.title}</span>
-                <span class="text-xs px-2 py-0.5 rounded-full border font-bold shrink-0 ${sig.cls}">${sig.label}</span>
+                <span class="text-lg font-black text-white">${c.title}</span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full border font-bold shrink-0 ${sig.cls}">${sig.label}</span>
               </div>
-              <div class="text-xs text-slate-400 mb-3">${c.sub}</div>
-              <div class="text-3xl font-black font-mono-num text-white my-1">${c.valText}</div>
+              <div class="text-xs sm:text-sm text-slate-400 mb-3">${c.sub}</div>
+              <div class="text-3xl sm:text-4xl font-black font-mono-num text-white my-1.5">${c.valText}</div>
               <div class="flex items-center justify-between text-xs sm:text-sm font-mono-num mt-2">
                 <span class="${diffCls} font-bold">較前日 ${diffSign}${c.diffUnit}</span>
                 <span class="text-slate-400">${sig.warn}</span>
@@ -690,8 +637,8 @@
                 <div class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 rounded-full" style="width: ${c.barPct}%"></div>
               </div>
               <div class="flex justify-between text-xs text-slate-400 font-mono-num">
-                <span>60日低: ${c.min60}</span>
-                <span>60日高: ${c.max60}</span>
+                <span>區間低點: ${c.min60}</span>
+                <span>區間高點: ${c.max60}</span>
               </div>
             </div>
           </div>
@@ -704,10 +651,10 @@
     function switchValChart(metricKey, btnEl) {
       activeValMetric = metricKey;
       document.querySelectorAll('.val-chart-btn').forEach(btn => {
-        btn.className = "val-chart-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition";
+        btn.className = "val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition";
       });
       if (btnEl) {
-        btnEl.className = "val-chart-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition";
+        btnEl.className = "val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition";
       }
       renderValSvgChart(metricKey);
     }
@@ -719,8 +666,6 @@
       document.getElementById("vh-date").textContent = `日期：${item.date || item.md}`;
       document.getElementById("vh-foreign").textContent = `${safeNum(item.foreign_pct).toFixed(2)}%`;
       document.getElementById("vh-pe").textContent = `${safeNum(item.pe).toFixed(2)} 倍`;
-      document.getElementById("vh-pb").textContent = `${safeNum(item.pb).toFixed(2)} 倍`;
-      document.getElementById("vh-yield").textContent = `${safeNum(item.yield).toFixed(2)}%`;
     }
 
     function renderValSvgChart(metricKey) {
@@ -732,9 +677,7 @@
 
       const metaMap = {
         foreign_pct: { label: "上市外資持股水位 (%)", unit: "%", highLine: 43.5, lowLine: 40.0, highText: "偏高警戒 43.5%", lowText: "低水位線 40.0%" },
-        pe: { label: "上市大盤本益比 (倍)", unit: "倍", highLine: 21.0, lowLine: 16.0, highText: "偏高警戒 21.0倍", lowText: "偏低甜美 16.0倍" },
-        pb: { label: "上市股價淨值比 (倍)", unit: "倍", highLine: 2.5, lowLine: 1.8, highText: "偏高警戒 2.5倍", lowText: "偏低線 1.8倍" },
-        yield: { label: "上市大盤現金殖利率 (%)", unit: "%", highLine: 4.0, lowLine: 2.8, highText: "高息保護 4.0%", lowText: "偏低警戒 2.8%" }
+        pe: { label: "上市大盤本益比 (倍)", unit: "倍", highLine: 21.0, lowLine: 16.0, highText: "偏高警戒 21.0倍", lowText: "偏低甜美 16.0倍" }
       };
       const meta = metaMap[metricKey] || metaMap.foreign_pct;
 
@@ -742,12 +685,12 @@
       const allNums = [...vals, meta.highLine, meta.lowLine].filter(n => n > 0);
       const rawMin = Math.min(...allNums);
       const rawMax = Math.max(...allNums);
-      const pad = (rawMax - rawMin) * 0.15 || 0.5;
+      const pad = (rawMax - rawMin) * 0.18 || 0.5;
       const minY = Math.max(0, rawMin - pad);
       const maxY = rawMax + pad;
 
       const W = 820;
-      const H = 260;
+      const H = 250;
       const padL = 56;
       const padR = 30;
       const padT = 22;
@@ -764,7 +707,6 @@
       const highY = getY(meta.highLine);
       const lowY = getY(meta.lowLine);
 
-      // X 軸標籤（最多顯示 6 個日期避免擁擠）
       const step = Math.max(1, Math.floor((hist.length - 1) / 5));
       let xLabelsSvg = "";
       for (let i = 0; i < hist.length; i += step) {
@@ -775,7 +717,6 @@
         xLabelsSvg += `<text x="${getX(lastI).toFixed(1)}" y="${H - 10}" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle" font-family="JetBrains Mono">${hist[lastI].md}</text>`;
       }
 
-      // Y 軸刻度（4 格）
       let yGridSvg = "";
       for (let g = 0; g <= 3; g++) {
         const yVal = minY + ((maxY - minY) * g) / 3;
@@ -786,7 +727,6 @@
         `;
       }
 
-      // 互動透明感應條與資料點
       const sliceW = hist.length > 1 ? plotW / (hist.length - 1) : plotW;
       const hoverZones = vals.map((v, i) => {
         const cx = getX(i);
@@ -797,7 +737,7 @@
         return `
           <g class="cursor-pointer" onmouseenter="updateValHoverBar(${i})" onclick="updateValHoverBar(${i})">
             <rect x="${rx.toFixed(1)}" y="${padT}" width="${Math.max(6, rw).toFixed(1)}" height="${plotH}" fill="transparent" />
-            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isLast ? 5 : 3}" fill="${isLast ? '#f59e0b' : '#38bdf8'}" stroke="#090d16" stroke-width="1.5" />
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isLast ? 5.5 : 3}" fill="${isLast ? '#f59e0b' : '#38bdf8'}" stroke="#090d16" stroke-width="1.5" />
           </g>
         `;
       }).join("");
@@ -811,15 +751,11 @@
             </linearGradient>
           </defs>
           ${yGridSvg}
-          <!-- 偏高 / 上緣虛線 -->
           <line x1="${padL}" y1="${highY.toFixed(1)}" x2="${W - padR}" y2="${highY.toFixed(1)}" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="5,4" />
           <text x="${W - padR - 4}" y="${(highY - 5).toFixed(1)}" fill="#fb7185" font-size="11" text-anchor="end" font-weight="bold">${meta.highText}</text>
-          <!-- 偏低 / 下緣虛線 -->
           <line x1="${padL}" y1="${lowY.toFixed(1)}" x2="${W - padR}" y2="${lowY.toFixed(1)}" stroke="#10b981" stroke-width="1.2" stroke-dasharray="5,4" />
           <text x="${W - padR - 4}" y="${(lowY - 5).toFixed(1)}" fill="#34d399" font-size="11" text-anchor="end" font-weight="bold">${meta.lowText}</text>
-          <!-- 漸層面積與主折線 -->
-          <polygon points="${areaPts}" fill="url(#valAreaGrad)" />
-          <polyline fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}" />
+          ${hist.length > 1 ? `<polygon points="${areaPts}" fill="url(#valAreaGrad)" /><polyline fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}" />` : ''}
           ${xLabelsSvg}
           ${hoverZones}
         </svg>
