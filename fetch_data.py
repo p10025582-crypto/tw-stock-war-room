@@ -4,6 +4,7 @@ import csv
 import io
 import math
 import json
+import time
 import datetime
 import requests
 from bs4 import BeautifulSoup
@@ -223,8 +224,7 @@ def _get_taifex_day_settlement(expected_dt):
 def _parse_taifex_mis_night(expected_dt):
     """
     第一順位：期交所即時行情系統 MIS API (mis.taifex.com.tw/futures/api/getQuoteList)
-    依最大成交量鎖定主力近月合約，直接採用 MIS 夜盤內建的官方平盤參考價 (CRefPrice = 40,682)
-    與官方漲跌 (CDiff = +16)，確保週六清晨日盤介面清空時也能精準對齊看盤軟體。
+    依最大成交量鎖定主力近月合約，直接採用 MIS 夜盤內建的官方平盤參考價 (CRefPrice) 與官方漲跌 (CDiff)。
     """
     url = "https://mis.taifex.com.tw/futures/api/getQuoteList"
     headers = {
@@ -234,7 +234,7 @@ def _parse_taifex_mis_night(expected_dt):
         "Referer": "https://mis.taifex.com.tw/futures/AfterHoursSession/EquityIndices/Options/"
     }
     payload = {
-        "MarketType": "1",      # 1 = 盤後交易時段 (夜盤)
+        "MarketType": "1",
         "SymbolType": "F",
         "KindID": "1",
         "CID": "TXF",
@@ -265,12 +265,10 @@ def _parse_taifex_mis_night(expected_dt):
                 trade_dt = c_dt
             md_label = trade_dt.strftime("%m/%d")
 
-            # 優先直接信任 MIS 夜盤官方平盤參考價 (CRefPrice) 與官方漲跌 (CDiff)
             if ref_p > 10000 and abs(close_p - ref_p) < 3000:
                 diff_val = cdiff if cdiff != 0 else (close_p - ref_p)
                 pct = cdiff_rate if cdiff_rate != 0 else ((diff_val / ref_p) * 100.0)
             else:
-                # 若 CRefPrice 缺失，才退回抓取歷史報表結算價
                 day_settle_p = _get_taifex_day_settlement(trade_dt)
                 if day_settle_p > 10000 and abs(close_p - day_settle_p) < 3000:
                     diff_val = close_p - day_settle_p
@@ -652,6 +650,183 @@ def get_tw_chips(existing_chips):
     }
     return chips
 
+# =====================================================================
+# 新增模組（獨立第 4 分頁）：上市大盤估值與外資持股水位（近 60 個交易日）
+# =====================================================================
+
+def _fetch_twse_single_day_valuation(dt):
+    """
+    向臺灣證券交易所 (TWSE) 查詢單一交易日的：
+    1. BWIBBU_d：上市大盤本益比 (PE)、股價淨值比 (PB)、現金殖利率 (Yield)
+    2. MI_QFIIS_cat：上市全市場外資及陸資持股比率 (%) 與持有市值
+    """
+    date_str = dt.strftime("%Y%m%d")
+    iso_str = dt.strftime("%Y-%m-%d")
+    md_str = dt.strftime("%m/%d")
+
+    pe = pb = dy = foreign_pct = 0.0
+    foreign_val_trillion = 0.0
+
+    # 1. 抓取上市大盤本益比、殖利率、股價淨值比 (BWIBBU_d 彙總/加權或市場統計)
+    try:
+        url_val = f"https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d?response=json&date={date_str}&selectType=ALL"
+        res_v = requests.get(url_val, headers=HEADERS, timeout=10).json()
+        if res_v.get("stat") == "OK":
+            # 檢查 notes 或 tables 中是否有大盤整體統計，若無則透過官方 OpenAPI / 統計接口補抓
+            for tbl in res_v.get("tables", []):
+                title_txt = str(tbl.get("title", ""))
+                if "大盤" in title_txt or "全體" in title_txt:
+                    for row in tbl.get("data", []):
+                        if len(row) >= 4:
+                            dy = clean_num(row[1])
+                            pe = clean_num(row[2])
+                            pb = clean_num(row[3])
+                            break
+    except Exception as e:
+        print(f"BWIBBU_d check ({date_str}) skipped: {e}")
+
+    # 備援/主接口：證交所「大盤統計資訊 / 市場本益比殖利率淨值比」官方報表 (FMTQIK / MI_INDEX / BFIAMU)
+    if pe <= 0 or pb <= 0:
+        try:
+            url_idx = f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?response=json&date={date_str}&type=MS"
+            res_i = requests.get(url_idx, headers=HEADERS, timeout=10).json()
+            if res_i.get("stat") == "OK":
+                for tbl in res_i.get("tables", []):
+                    for row in tbl.get("data", []):
+                        label = str(row[0]).strip()
+                        if "本益比" in label and len(row) >= 2:
+                            v = clean_num(row[1])
+                            if 5 < v < 80:
+                                pe = v
+                        elif "殖利率" in label and len(row) >= 2:
+                            v = clean_num(row[1])
+                            if 0.5 < v < 15:
+                                dy = v
+                        elif "股價淨值比" in label and len(row) >= 2:
+                            v = clean_num(row[1])
+                            if 0.5 < v < 10:
+                                pb = v
+        except Exception as e:
+            print(f"MI_INDEX MS check ({date_str}) error: {e}")
+
+    # 2. 抓取上市全市場外資持股比率 (MI_QFIIS_cat)
+    try:
+        url_qf = f"https://www.twse.com.tw/rwd/zh/fund/MI_QFIIS_cat?response=json&date={date_str}"
+        res_q = requests.get(url_qf, headers=HEADERS, timeout=10).json()
+        if res_q.get("stat") == "OK":
+            rows = res_q.get("data") or []
+            if not rows and res_q.get("tables"):
+                rows = res_q["tables"][0].get("data", [])
+            for row in rows:
+                cat_name = str(row[0]).strip()
+                if "合計" in cat_name or "全體" in cat_name or "總計" in cat_name:
+                    # 欄位通常為：[產業別, 家數, 總發行市值(百萬元), 外資持有市值(百萬元), 外資持股比率(%)]
+                    nums = [clean_num(c) for c in row[1:]]
+                    pct_cands = [n for n in nums if 25.0 <= n <= 65.0]
+                    if pct_cands:
+                        foreign_pct = round(pct_cands[-1], 2)
+                    big_cands = [n for n in nums if n > 1_000_000]
+                    if len(big_cands) >= 2:
+                        # 外資持有市值（百萬元 -> 兆元）
+                        foreign_val_trillion = round(big_cands[1] / 1_000_000.0, 2)
+                    break
+    except Exception as e:
+        print(f"MI_QFIIS_cat check ({date_str}) error: {e}")
+
+    if pe > 0 or pb > 0 or foreign_pct > 0:
+        return {
+            "date": iso_str,
+            "md": md_str,
+            "foreign_pct": round(foreign_pct, 2),
+            "foreign_trillion": round(foreign_val_trillion, 2),
+            "pe": round(pe, 2),
+            "pb": round(pb, 2),
+            "yield": round(dy, 2)
+        }
+    return None
+
+def get_twse_market_valuation(existing_val):
+    """
+    管理第 4 分頁「上市大盤估值與外資水位」：
+    - 自動保留並滾動維護近 60 個交易日（約 1 季）的歷史紀錄
+    - 若為首次執行或歷史不足 60 筆，自動向證交所回溯補齊過去 60 個交易日
+    """
+    existing_val = existing_val or {}
+    history_list = existing_val.get("history", [])
+    if not isinstance(history_list, list):
+        history_list = []
+
+    by_date = {item.get("date"): item for item in history_list if isinstance(item, dict) and item.get("date")}
+
+    # 決定需要查詢的天數：若已有 >= 55 筆歷史，僅需查近 5 個日曆日補齊最新交易日；否則回溯 95 個日曆日湊滿 60 個交易日
+    lookback_days = 6 if len(by_date) >= 55 else 95
+    fetched_count = 0
+
+    for offset in range(0, lookback_days):
+        if len(by_date) >= 60 and offset > 5:
+            break
+        dt = NOW - datetime.timedelta(days=offset)
+        if dt.weekday() >= 5:
+            continue
+        if offset == 0 and (NOW.hour < 15 or (NOW.hour == 15 and NOW.minute < 20)):
+            continue
+
+        iso_str = dt.strftime("%Y-%m-%d")
+        # 若該日期已存在完整數據且不是最近 2 天，直接跳過節省時間
+        if iso_str in by_date and offset >= 2:
+            old_rec = by_date[iso_str]
+            if old_rec.get("pe", 0) > 0 and old_rec.get("foreign_pct", 0) > 0:
+                continue
+
+        rec = _fetch_twse_single_day_valuation(dt)
+        if rec:
+            # 合併舊資料防呆（避免單一欄位偶發抓不到被蓋成 0）
+            prev_rec = by_date.get(iso_str, {})
+            for k in ["foreign_pct", "foreign_trillion", "pe", "pb", "yield"]:
+                if rec.get(k, 0) <= 0 and prev_rec.get(k, 0) > 0:
+                    rec[k] = prev_rec[k]
+            by_date[iso_str] = rec
+            fetched_count += 1
+            if lookback_days > 10:
+                time.sleep(0.35)
+
+    # 按日期由舊到新排序，並裁切保留最新 60 個交易日
+    sorted_dates = sorted(by_date.keys())[-60:]
+    clean_history = [by_date[d] for d in sorted_dates]
+
+    if not clean_history:
+        return existing_val
+
+    latest = clean_history[-1]
+    prev = clean_history[-2] if len(clean_history) >= 2 else latest
+
+    def calc_stats(key):
+        vals = [float(x.get(key, 0)) for x in clean_history if is_valid_num(x.get(key)) and float(x.get(key, 0)) > 0]
+        if not vals:
+            return {"current": 0.0, "diff": 0.0, "min60": 0.0, "max60": 0.0}
+        curr_v = float(latest.get(key, vals[-1]))
+        prev_v = float(prev.get(key, curr_v))
+        return {
+            "current": round(curr_v, 2),
+            "diff": round(curr_v - prev_v, 2),
+            "min60": round(min(vals), 2),
+            "max60": round(max(vals), 2)
+        }
+
+    print(f"上市大盤估值與外資水位更新完成（本次新增/更新 {fetched_count} 筆，累計保留 {len(clean_history)} 個交易日）")
+    return {
+        "updated_date": latest.get("md", NOW.strftime("%m/%d")),
+        "market_scope": "臺灣證券交易所 (TWSE) 上市集中市場加權統計",
+        "foreign_holding": {
+            **calc_stats("foreign_pct"),
+            "trillion_ntd": latest.get("foreign_trillion", 0.0)
+        },
+        "pe": calc_stats("pe"),
+        "pb": calc_stats("pb"),
+        "dividend_yield": calc_stats("yield"),
+        "history": clean_history
+    }
+
 def fetch_upcoming_corporate_earnings(start_date, end_date):
     events_by_iso = {}
     for comp in TRACKED_EARNINGS_COMPANIES:
@@ -978,6 +1153,7 @@ def main():
 
     us_market = get_us_market(existing_data.get("us_market", {}))
     tw_chips = get_tw_chips(existing_data.get("tw_chips", {}))
+    market_valuation = get_twse_market_valuation(existing_data.get("market_valuation", {}))
     calendar_weeks, upcoming_48h = build_dynamic_calendar_and_48h()
     ai_brief = generate_ai_brief(us_market, tw_chips, upcoming_48h)
 
@@ -986,6 +1162,7 @@ def main():
         "version_label": "盤後籌碼更新版" if NOW.hour >= 15 else "盤前早報版",
         "us_market": us_market,
         "tw_chips": tw_chips,
+        "market_valuation": market_valuation,
         "ai_brief": ai_brief,
         "upcoming_48h": upcoming_48h,
         "calendar_weeks": calendar_weeks,
