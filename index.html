@@ -242,7 +242,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
           <div>
             <h3 class="text-lg font-black text-white">📈 近 60 個交易日歷史位階走勢</h3>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">切換指標並點選或滑動圖表可檢視每日數值。</p>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Y 軸依實際數值區間放大顯示波動，點選或滑動圖表可檢視每日數值。</p>
           </div>
           <div class="flex items-center gap-2.5 flex-wrap">
             <button onclick="switchValChart('pe', this)" id="val-btn-pe" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">
@@ -274,7 +274,7 @@
           </div>
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">2. 外資持股比例</div>
-            <div class="text-slate-300">🟢 <43.0% 偏低沉澱 ｜ 🟡 43.0~47.0% 合理水位 ｜ 🔴 >47.0% 偏高警戒</div>
+            <div class="text-slate-300">🟢 <52.0% 偏低水位 ｜ 🟡 52.0~56.0% 合理水位 ｜ 🔴 >56.0% 偏高水位</div>
             <div class="text-xs text-slate-300 leading-relaxed">計算邏輯：選取整體上市總市值前 50 名權值股進行市值加權計算（每月更新名單）</div>
           </div>
         </div>
@@ -515,10 +515,10 @@
     function getValSignal(metricKey, val) {
       const v = safeNum(val, 0);
       if (metricKey === 'foreign_pct') {
-        if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >47%" };
-        if (v < 43.0) return { label: "🟢 低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "低水位 <43%" };
-        if (v <= 47.0) return { label: "🟡 合理水位", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >47%" };
-        return { label: "🔴 偏高水位", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >47%" };
+        if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >56%" };
+        if (v < 52.0) return { label: "🟢 低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "低水位 <52%" };
+        if (v <= 56.0) return { label: "🟡 合理水位", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >56%" };
+        return { label: "🔴 偏高水位", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >56%" };
       }
       if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >21倍" };
       if (v < 18.0) return { label: "🟢 偏低甜美", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "甜美 <18倍" };
@@ -557,7 +557,7 @@
           diffUnit: "%",
           min60: `${safeNum(fh.min60).toFixed(2)}%`,
           max60: `${safeNum(fh.max60).toFixed(2)}%`,
-          barPct: Math.min(100, Math.max(5, ((safeNum(fh.current) - 40) / (50 - 40)) * 100))
+          barPct: Math.min(100, Math.max(5, ((safeNum(fh.current) - 50) / (58 - 50)) * 100))
         }
       ];
 
@@ -624,29 +624,52 @@
 
       const metaMap = {
         pe: { label: "上市本益比 (倍)", unit: "倍", highLine: 21.0, lowLine: 18.0, highText: "偏高警戒 21.0倍", lowText: "偏低甜美 18.0倍" },
-        foreign_pct: { label: "外資持股比例 (%)", unit: "%", highLine: 47.0, lowLine: 43.0, highText: "偏高警戒 47.0%", lowText: "低水位線 43.0%" }
+        foreign_pct: { label: "外資持股比例 (%)", unit: "%", highLine: 56.0, lowLine: 52.0, highText: "偏高水位 56.0%", lowText: "低水位線 52.0%" }
       };
       const meta = metaMap[metricKey] || metaMap.pe;
 
-      const vals = hist.map(d => safeNum(d[metricKey], 0));
-      const allNums = [...vals, meta.highLine, meta.lowLine].filter(n => n > 0);
-      const rawMin = Math.min(...allNums);
-      const rawMax = Math.max(...allNums);
-      const pad = (rawMax - rawMin) * 0.18 || 0.5;
+      const vals = hist.map(d => safeNum(d[metricKey], 0)).filter(n => n > 0);
+      const baseNums = vals.length > 0 ? vals : [meta.lowLine, meta.highLine];
+      const rawMin = Math.min(...baseNums);
+      const rawMax = Math.max(...baseNums);
+      const span = rawMax - rawMin;
+      // 放大資料區間起伏：若區間很小，給出較緊湊的上下邊界，讓每日波動清晰可見
+      const pad = span > 0 ? span * 0.25 : 0.2;
       const minY = Math.max(0, rawMin - pad);
       const maxY = rawMax + pad;
 
-      const W = 820, H = 250, padL = 56, padR = 30, padT = 22, padB = 34;
+      const W = 820, H = 250, padL = 56, padR = 30, padT = 24, padB = 34;
       const plotW = W - padL - padR, plotH = H - padT - padB;
 
       const getX = (i) => hist.length === 1 ? padL + plotW / 2 : padL + (i / (hist.length - 1)) * plotW;
       const getY = (v) => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
 
-      const pts = vals.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(" ");
-      const areaPts = `${getX(0).toFixed(1)},${(padT + plotH).toFixed(1)} ${pts} ${getX(vals.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)}`;
+      const plotVals = hist.map(d => safeNum(d[metricKey], rawMin));
+      const pts = plotVals.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`).join(" ");
+      const areaPts = `${getX(0).toFixed(1)},${(padT + plotH).toFixed(1)} ${pts} ${getX(plotVals.length - 1).toFixed(1)},${(padT + plotH).toFixed(1)}`;
 
-      const highY = getY(meta.highLine);
-      const lowY = getY(meta.lowLine);
+      let refLinesSvg = "";
+      let outOfRangeNotes = [];
+
+      if (meta.highLine >= minY && meta.highLine <= maxY) {
+        const highY = getY(meta.highLine);
+        refLinesSvg += `
+          <line x1="${padL}" y1="${highY.toFixed(1)}" x2="${W - padR}" y2="${highY.toFixed(1)}" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="5,4" />
+          <text x="${W - padR - 4}" y="${(highY - 5).toFixed(1)}" fill="#fb7185" font-size="11" text-anchor="end" font-weight="bold">${meta.highText}</text>
+        `;
+      } else {
+        outOfRangeNotes.push(meta.highText);
+      }
+
+      if (meta.lowLine >= minY && meta.lowLine <= maxY) {
+        const lowY = getY(meta.lowLine);
+        refLinesSvg += `
+          <line x1="${padL}" y1="${lowY.toFixed(1)}" x2="${W - padR}" y2="${lowY.toFixed(1)}" stroke="#10b981" stroke-width="1.2" stroke-dasharray="5,4" />
+          <text x="${W - padR - 4}" y="${(lowY - 5).toFixed(1)}" fill="#34d399" font-size="11" text-anchor="end" font-weight="bold">${meta.lowText}</text>
+        `;
+      } else {
+        outOfRangeNotes.push(meta.lowText);
+      }
 
       const step = Math.max(1, Math.floor((hist.length - 1) / 5));
       let xLabelsSvg = "";
@@ -669,12 +692,12 @@
       }
 
       const sliceW = hist.length > 1 ? plotW / (hist.length - 1) : plotW;
-      const hoverZones = vals.map((v, i) => {
+      const hoverZones = plotVals.map((v, i) => {
         const cx = getX(i);
         const cy = getY(v);
         const rx = Math.max(padL, cx - sliceW / 2);
         const rw = Math.min(W - padR - rx, sliceW);
-        const isLast = i === vals.length - 1;
+        const isLast = i === plotVals.length - 1;
         return `
           <g class="cursor-pointer" onmouseenter="updateValHoverBar(${i})" onclick="updateValHoverBar(${i})">
             <rect x="${rx.toFixed(1)}" y="${padT}" width="${Math.max(6, rw).toFixed(1)}" height="${plotH}" fill="transparent" />
@@ -682,6 +705,10 @@
           </g>
         `;
       }).join("");
+
+      const topNoteSvg = outOfRangeNotes.length > 0
+        ? `<text x="${W - padR - 4}" y="${padT - 6}" fill="#94a3b8" font-size="11" text-anchor="end">參考門檻：${outOfRangeNotes.join(" / ")}（已放大資料區間）</text>`
+        : "";
 
       container.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">
@@ -692,10 +719,8 @@
             </linearGradient>
           </defs>
           ${yGridSvg}
-          <line x1="${padL}" y1="${highY.toFixed(1)}" x2="${W - padR}" y2="${highY.toFixed(1)}" stroke="#f43f5e" stroke-width="1.2" stroke-dasharray="5,4" />
-          <text x="${W - padR - 4}" y="${(highY - 5).toFixed(1)}" fill="#fb7185" font-size="11" text-anchor="end" font-weight="bold">${meta.highText}</text>
-          <line x1="${padL}" y1="${lowY.toFixed(1)}" x2="${W - padR}" y2="${lowY.toFixed(1)}" stroke="#10b981" stroke-width="1.2" stroke-dasharray="5,4" />
-          <text x="${W - padR - 4}" y="${(lowY - 5).toFixed(1)}" fill="#34d399" font-size="11" text-anchor="end" font-weight="bold">${meta.lowText}</text>
+          ${topNoteSvg}
+          ${refLinesSvg}
           ${hist.length > 1 ? `<polygon points="${areaPts}" fill="url(#valAreaGrad)" /><polyline fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}" />` : ''}
           ${xLabelsSvg}
           ${hoverZones}
