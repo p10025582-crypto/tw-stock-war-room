@@ -644,7 +644,7 @@ def get_tw_chips(existing_chips):
     return chips
 
 # =====================================================================
-# 第 4 分頁模組：本益比（對齊證交所，後續滾入證交所）＋ 外資持股比例（前 50 名市值加權，每月更新名單）
+# 第 4 分頁模組：搭配每日 07:00 更新滾入（前 50 名市值加權，每月更新名單）
 # =====================================================================
 
 DEFAULT_TOP50_SYMBOLS = [
@@ -686,7 +686,6 @@ def _get_twse_price_map():
     return price_map
 
 def _resolve_top50_symbols(existing_meta, price_map):
-    """每月第一個收盤日（盤後 15:30 後）更新整體上市總市值前 50 名名單；其餘交易日沿用"""
     curr_ym = NOW.strftime("%Y-%m")
     saved_ym = (existing_meta or {}).get("month", "")
     saved_syms = [str(s).strip() for s in (existing_meta or {}).get("symbols", []) if str(s).strip()]
@@ -732,7 +731,6 @@ def _resolve_top50_symbols(existing_meta, price_map):
     }
 
 def _fetch_finmind_shareholding_rows(stock_id, start_date_str, end_date_str):
-    """查詢 FinMind TaiwanStockShareholding（單一股票代號，符合免費額度）"""
     params = {
         "dataset": "TaiwanStockShareholding",
         "data_id": stock_id,
@@ -792,10 +790,6 @@ def _fetch_twse_latest_pe_and_cap(price_map):
     return trade_date_iso, trade_date_md, pe
 
 def _compute_top50_foreign_pct_map(top50_symbols, price_map, start_date_str, end_date_str):
-    """
-    依前 50 名權值股計算口徑 A（市值加權外資持股比例）：
-    ∑(外資持股數 × 收盤價) ÷ ∑(發行股數 × 收盤價)
-    """
     by_date_agg = {}
     for sym in top50_symbols:
         cp = price_map.get(sym, 0.0)
@@ -810,7 +804,6 @@ def _compute_top50_foreign_pct_map(top50_symbols, price_map, start_date_str, end
             ratio_pct = clean_num(r.get("ForeignInvestmentSharesRatio", 0))
             if f_shares <= 0 and ratio_pct <= 0:
                 continue
-            # 以外資持股數與比例反推該日發行股數，再乘以股價計算市值權重
             if f_shares > 0 and ratio_pct > 0:
                 est_issued = f_shares / (ratio_pct / 100.0)
             elif f_shares > 0:
@@ -868,6 +861,15 @@ def get_twse_market_valuation(existing_val):
     top50_meta = _resolve_top50_symbols(existing_val.get("top50_meta"), price_map)
     top50_syms = top50_meta.get("symbols", DEFAULT_TOP50_SYMBOLS)
 
+    existing_fp_days = sum(1 for x in history_list if clean_num(x.get("foreign_pct", 0)) > 0)
+    # 每日 07:00 早報時段（NOW.hour < 10）或尚未建立基準時才滾入最新數值；15:30 盤後維持既有數值
+    should_roll_today = (NOW.hour < 10) or (existing_fp_days < 45)
+
+    if not should_roll_today and history_list and existing_val.get("pe"):
+        out = dict(existing_val)
+        out["top50_meta"] = top50_meta
+        return out
+
     t_iso, t_md, twse_pe = _fetch_twse_latest_pe_and_cap(price_map)
     twse_ref_pe = twse_pe if twse_pe > 0 else 21.63
 
@@ -894,9 +896,7 @@ def get_twse_market_valuation(existing_val):
                 base["foreign_trillion"] = round(item_trl, 2)
             by_date[d_key] = base
 
-    existing_fp_days = sum(1 for x in history_list if clean_num(x.get("foreign_pct", 0)) > 0)
     end_str = NOW.strftime("%Y-%m-%d")
-    # 首次初始化抓近 100 天日曆日（約 60+ 交易日）；已累積足夠天數後只抓近 7 天滾入當日最新一筆
     start_str = (NOW - datetime.timedelta(days=100 if existing_fp_days < 45 else 7)).strftime("%Y-%m-%d")
 
     fp_map = _compute_top50_foreign_pct_map(top50_syms, price_map, start_str, end_str)
