@@ -274,8 +274,8 @@
           </div>
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">2. 外資持股比例</div>
-            <div class="text-slate-300">🟢 <52.0% 偏低水位 ｜ 🟡 52.0~56.0% 合理水位 ｜ 🔴 >56.0% 偏高水位</div>
-            <div class="text-xs text-slate-300 leading-relaxed">計算邏輯：選取整體上市總市值前 50 名權值股進行市值加權計算（每月更新名單）</div>
+            <div class="text-slate-300">🟢 <53.0% 偏低水位 ｜ 🟡 53.0~56.0% 合理水位 ｜ 🔴 >56.0% 偏高水位</div>
+            <div class="text-xs text-slate-300 leading-relaxed">計算邏輯：選取整體上市總市值前 50 名權值股進行市值加權計算（每月更新名單）。外資持股水位為「籌碼溫度計」（非短線訊號）：偏低具回補空間、偏高防獲利了結，搭配外資買賣超、匯率與本益比交叉判斷。</div>
           </div>
         </div>
       </div>
@@ -516,7 +516,7 @@
       const v = safeNum(val, 0);
       if (metricKey === 'foreign_pct') {
         if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >56%" };
-        if (v < 52.0) return { label: "🟢 低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "低水位 <52%" };
+        if (v < 53.0) return { label: "🟢 低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "低水位 <53%" };
         if (v <= 56.0) return { label: "🟡 合理水位", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >56%" };
         return { label: "🔴 偏高水位", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >56%" };
       }
@@ -624,7 +624,7 @@
 
       const metaMap = {
         pe: { label: "上市本益比 (倍)", unit: "倍", highLine: 21.0, lowLine: 18.0, highText: "偏高警戒 21.0倍", lowText: "偏低甜美 18.0倍" },
-        foreign_pct: { label: "外資持股比例 (%)", unit: "%", highLine: 56.0, lowLine: 52.0, highText: "偏高水位 56.0%", lowText: "低水位線 52.0%" }
+        foreign_pct: { label: "外資持股比例 (%)", unit: "%", highLine: 56.0, lowLine: 53.0, highText: "偏高水位 56.0%", lowText: "低水位線 53.0%" }
       };
       const meta = metaMap[metricKey] || metaMap.pe;
 
@@ -633,7 +633,6 @@
       const rawMin = Math.min(...baseNums);
       const rawMax = Math.max(...baseNums);
       const span = rawMax - rawMin;
-      // 放大資料區間起伏：若區間很小，給出較緊湊的上下邊界，讓每日波動清晰可見
       const pad = span > 0 ? span * 0.25 : 0.2;
       const minY = Math.max(0, rawMin - pad);
       const maxY = rawMax + pad;
