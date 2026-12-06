@@ -4,7 +4,6 @@ import csv
 import io
 import math
 import json
-import time
 import datetime
 import requests
 from bs4 import BeautifulSoup
@@ -180,8 +179,8 @@ def clean_num(val_str):
     except:
         return 0.0
 
-def safe_get_json(url, timeout=15):
-    res = requests.get(url, headers=HEADERS, timeout=timeout)
+def safe_get_json(url, params=None, timeout=15):
+    res = requests.get(url, params=params, headers=HEADERS, timeout=timeout)
     if res.status_code != 200:
         return None
     txt = res.text.strip()
@@ -620,7 +619,7 @@ def get_tw_chips(existing_chips):
 
     tpex_foreign = tpex_trust = tpex_dealer = 0.0
     try:
-        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
+        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily§=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
         for tbl in res_tpex.get("tables", []):
             for row in tbl.get("data", []):
                 label, diff = str(row[0]), clean_num(row[-1]) / 1e8
@@ -645,8 +644,16 @@ def get_tw_chips(existing_chips):
     return chips
 
 # =====================================================================
-# 第 4 分頁模組：上市本益比與外資持股比例（證交所官方資料基準 + 每日滾動累積）
+# 第 4 分頁模組：本益比（對齊證交所，後續滾入證交所）＋ 外資持股比例（前 50 名市值加權，每月更新名單）
 # =====================================================================
+
+DEFAULT_TOP50_SYMBOLS = [
+    "2330", "2454", "2317", "2308", "2881", "2882", "2382", "3711", "2891", "2886",
+    "1216", "2002", "2412", "3008", "2884", "2885", "3231", "2303", "1301", "1303",
+    "2603", "2892", "2379", "2880", "3034", "2345", "2383", "3661", "3017", "6669",
+    "2207", "1101", "5880", "2883", "2887", "2609", "2615", "2357", "4938", "2408",
+    "3037", "6505", "1590", "2912", "5871", "9910", "1326", "2890", "2327", "3443"
+]
 
 def _extract_by_key_keywords(item_dict, keywords):
     for k, v in item_dict.items():
@@ -662,50 +669,9 @@ def _is_clean_val_rec(rec):
     fp = clean_num(rec.get("foreign_pct", 0))
     if pe == 114.0:
         return False
-    return (8.0 <= pe <= 45.0) or (30.0 <= fp <= 65.0)
+    return (8.0 <= pe <= 45.0) or (30.0 <= fp <= 70.0)
 
-def _fetch_twse_foreign_pct_fallback(price_map):
-    """備援路徑：依序嘗試證交所 RWD 外資持股明細與分類統計，避免單一端點空回應"""
-    for offset in range(0, 7):
-        dt = NOW - datetime.timedelta(days=offset)
-        if dt.weekday() >= 5:
-            continue
-        d_str = dt.strftime("%Y%m%d")
-        try:
-            j = safe_get_json(f"https://www.twse.com.tw/rwd/zh/fund/MI_QFIIS?response=json&date={d_str}&selectType=ALLBUT0999", timeout=15)
-            if j and j.get("stat") == "OK" and j.get("data"):
-                total_mkt = 0.0
-                foreign_mkt = 0.0
-                for r in j["data"]:
-                    if len(r) >= 8:
-                        code = str(r[0]).strip()
-                        cp = price_map.get(code, 0.0)
-                        if cp <= 0:
-                            continue
-                        issued = clean_num(r[2])
-                        f_shares = clean_num(r[5])
-                        if issued > 0 and f_shares >= 0:
-                            cap = issued * cp
-                            total_mkt += cap
-                            foreign_mkt += f_shares * cp
-                if total_mkt > 0 and foreign_mkt > 0:
-                    fp = (foreign_mkt / total_mkt) * 100.0
-                    if 30.0 <= fp <= 65.0:
-                        return round(fp, 2), round(foreign_mkt / 1e12, 2)
-        except Exception as e:
-            print(f"TWSE RWD MI_QFIIS {d_str} error: {e}")
-    return 0.0, 0.0
-
-def _fetch_twse_latest_metrics():
-    """
-    從證交所官方資料取得最新交易日數據：
-    1. 上市大盤本益比 (P/E)：全體上市公司總市值調和平均
-    2. 上市外資持股比例 (%) 與外資持有市值（兆元）：全體上市外資持股市值 ÷ 全體上市總市值
-    """
-    pe = foreign_pct = foreign_trillion = 0.0
-    trade_date_iso = ""
-    trade_date_md = ""
-
+def _get_twse_price_map():
     price_map = {}
     try:
         res_px = safe_get_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", timeout=15)
@@ -717,42 +683,84 @@ def _fetch_twse_latest_metrics():
                     price_map[c] = cp
     except Exception as e:
         print(f"TWSE STOCK_DAY_ALL error: {e}")
+    return price_map
 
-    mkt_cap_map = {}
+def _resolve_top50_symbols(existing_meta, price_map):
+    """每月第一個收盤日（盤後 15:30 後）更新整體上市總市值前 50 名名單；其餘交易日沿用"""
+    curr_ym = NOW.strftime("%Y-%m")
+    saved_ym = (existing_meta or {}).get("month", "")
+    saved_syms = [str(s).strip() for s in (existing_meta or {}).get("symbols", []) if str(s).strip()]
+
+    is_after_close = (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 30))
+    need_refresh = (len(saved_syms) < 20) or (saved_ym != curr_ym and is_after_close and NOW.weekday() < 5)
+
+    if not need_refresh and saved_syms:
+        return existing_meta
+
     try:
         res_qf = safe_get_json("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", timeout=15)
+        cap_ranked = []
         if isinstance(res_qf, list) and len(res_qf) > 100:
-            total_mkt_ntd = 0.0
-            foreign_mkt_ntd = 0.0
             for item in res_qf:
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
                 cp = price_map.get(c, 0.0)
-                if cp <= 0:
-                    continue
-
-                issued_shares = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
-                foreign_shares = clean_num(_extract_by_key_keywords(item, ["ForeignInvestorsShareholding", "外資及陸資持股數"]))
-                foreign_ratio_direct = clean_num(_extract_by_key_keywords(item, ["ForeignInvestorsShareholdingRatio", "外資及陸資持股比率"]))
-
-                if issued_shares > 0:
-                    cap_ntd = issued_shares * cp
-                    mkt_cap_map[c] = cap_ntd
-                    total_mkt_ntd += cap_ntd
-                    if foreign_shares > 0:
-                        foreign_mkt_ntd += foreign_shares * cp
-                    elif 0 < foreign_ratio_direct <= 100.0:
-                        foreign_mkt_ntd += cap_ntd * (foreign_ratio_direct / 100.0)
-
-            if total_mkt_ntd > 0 and foreign_mkt_ntd > 0:
-                calc_fp = (foreign_mkt_ntd / total_mkt_ntd) * 100.0
-                if 30.0 <= calc_fp <= 65.0:
-                    foreign_pct = round(calc_fp, 2)
-                    foreign_trillion = round(foreign_mkt_ntd / 1e12, 2)
+                issued = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
+                if len(c) == 4 and c.isdigit() and cp > 0 and issued > 0:
+                    cap_ranked.append((issued * cp, c))
+        if len(cap_ranked) >= 50:
+            cap_ranked.sort(key=lambda x: x[0], reverse=True)
+            top50 = [c for _, c in cap_ranked[:50]]
+            return {
+                "month": curr_ym,
+                "updated_date": NOW.strftime("%Y-%m-%d"),
+                "symbols": top50
+            }
     except Exception as e:
-        print(f"TWSE MI_QFIIS OpenAPI error: {e}")
+        print(f"Top50 ranking fetch error: {e}")
 
-    if foreign_pct <= 0 and price_map:
-        foreign_pct, foreign_trillion = _fetch_twse_foreign_pct_fallback(price_map)
+    if saved_syms:
+        return {
+            "month": saved_ym or curr_ym,
+            "updated_date": (existing_meta or {}).get("updated_date", NOW.strftime("%Y-%m-%d")),
+            "symbols": saved_syms[:50]
+        }
+
+    return {
+        "month": curr_ym,
+        "updated_date": "seed",
+        "symbols": DEFAULT_TOP50_SYMBOLS
+    }
+
+def _fetch_finmind_shareholding_rows(stock_id, start_date_str, end_date_str):
+    """查詢 FinMind TaiwanStockShareholding（單一股票代號，符合免費額度）"""
+    params = {
+        "dataset": "TaiwanStockShareholding",
+        "data_id": stock_id,
+        "start_date": start_date_str,
+        "end_date": end_date_str
+    }
+    j = safe_get_json("https://api.finmindtrade.com/api/v4/data", params=params, timeout=15)
+    if isinstance(j, dict) and j.get("msg") == "success" and isinstance(j.get("data"), list):
+        return j["data"]
+    return []
+
+def _fetch_twse_latest_pe_and_cap(price_map):
+    pe = 0.0
+    trade_date_iso = ""
+    trade_date_md = ""
+    mkt_cap_map = {}
+
+    try:
+        res_qf = safe_get_json("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", timeout=15)
+        if isinstance(res_qf, list):
+            for item in res_qf:
+                c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
+                cp = price_map.get(c, 0.0)
+                issued = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
+                if c and cp > 0 and issued > 0:
+                    mkt_cap_map[c] = issued * cp
+    except Exception:
+        pass
 
     try:
         res_bw = safe_get_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", timeout=15)
@@ -768,14 +776,12 @@ def _fetch_twse_latest_metrics():
                         d = int(raw_d[5:7])
                         trade_date_iso = f"{y:04d}-{m:02d}-{d:02d}"
                         trade_date_md = f"{m:02d}/{d:02d}"
-
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
                 r_pe = clean_num(_extract_by_key_keywords(item, ["PEratio", "本益比"]))
                 cap = mkt_cap_map.get(c, 0.0)
                 if cap > 0 and 1.0 < r_pe < 250.0:
                     total_valid_cap += cap
                     total_earnings_ntd += (cap / r_pe)
-
             if total_valid_cap > 0 and total_earnings_ntd > 0:
                 calc_pe = total_valid_cap / total_earnings_ntd
                 if 8.0 <= calc_pe <= 45.0:
@@ -783,7 +789,51 @@ def _fetch_twse_latest_metrics():
     except Exception as e:
         print(f"TWSE BWIBBU_ALL error: {e}")
 
-    return trade_date_iso, trade_date_md, pe, foreign_pct, foreign_trillion
+    return trade_date_iso, trade_date_md, pe
+
+def _compute_top50_foreign_pct_map(top50_symbols, price_map, start_date_str, end_date_str):
+    """
+    依前 50 名權值股計算口徑 A（市值加權外資持股比例）：
+    ∑(外資持股數 × 收盤價) ÷ ∑(發行股數 × 收盤價)
+    """
+    by_date_agg = {}
+    for sym in top50_symbols:
+        cp = price_map.get(sym, 0.0)
+        if cp <= 0:
+            continue
+        rows = _fetch_finmind_shareholding_rows(sym, start_date_str, end_date_str)
+        for r in rows:
+            d_str = str(r.get("date", "")).strip()
+            if not d_str:
+                continue
+            f_shares = clean_num(r.get("ForeignInvestmentShares", 0))
+            ratio_pct = clean_num(r.get("ForeignInvestmentSharesRatio", 0))
+            if f_shares <= 0 and ratio_pct <= 0:
+                continue
+            # 以外資持股數與比例反推該日發行股數，再乘以股價計算市值權重
+            if f_shares > 0 and ratio_pct > 0:
+                est_issued = f_shares / (ratio_pct / 100.0)
+            elif f_shares > 0:
+                est_issued = f_shares / 0.45
+            else:
+                continue
+
+            f_mkt = f_shares * cp
+            tot_mkt = est_issued * cp
+            bucket = by_date_agg.setdefault(d_str, {"f_mkt": 0.0, "tot_mkt": 0.0})
+            bucket["f_mkt"] += f_mkt
+            bucket["tot_mkt"] += tot_mkt
+
+    result_map = {}
+    for d_str, agg in by_date_agg.items():
+        if agg["tot_mkt"] > 0 and agg["f_mkt"] > 0:
+            fp = (agg["f_mkt"] / agg["tot_mkt"]) * 100.0
+            if 30.0 <= fp <= 70.0:
+                result_map[d_str] = {
+                    "foreign_pct": round(fp, 2),
+                    "foreign_trillion": round(agg["f_mkt"] / 1e12, 2)
+                }
+    return result_map
 
 def _align_series_to_twse(series_list, anchor_date="2026-12-04", twse_anchor_pe=21.63):
     anchor_raw_pe = None
@@ -806,7 +856,7 @@ def _align_series_to_twse(series_list, anchor_date="2026-12-04", twse_anchor_pe=
                 "foreign_trillion": 0.0,
                 "pe": adj_pe
             }
-    return aligned_map, ratio
+    return aligned_map
 
 def get_twse_market_valuation(existing_val):
     existing_val = existing_val or {}
@@ -814,14 +864,14 @@ def get_twse_market_valuation(existing_val):
     if not isinstance(history_list, list):
         history_list = []
 
-    t_iso, t_md, twse_pe, twse_fp, twse_trl = _fetch_twse_latest_metrics()
+    price_map = _get_twse_price_map()
+    top50_meta = _resolve_top50_symbols(existing_val.get("top50_meta"), price_map)
+    top50_syms = top50_meta.get("symbols", DEFAULT_TOP50_SYMBOLS)
+
+    t_iso, t_md, twse_pe = _fetch_twse_latest_pe_and_cap(price_map)
     twse_ref_pe = twse_pe if twse_pe > 0 else 21.63
 
-    by_date, _ = _align_series_to_twse(
-        RAW_65D_PE_SERIES,
-        anchor_date="2026-12-04",
-        twse_anchor_pe=twse_ref_pe
-    )
+    by_date = _align_series_to_twse(RAW_65D_PE_SERIES, anchor_date="2026-12-04", twse_anchor_pe=twse_ref_pe)
 
     for item in history_list:
         if _is_clean_val_rec(item) and item.get("date"):
@@ -844,22 +894,37 @@ def get_twse_market_valuation(existing_val):
                 base["foreign_trillion"] = round(item_trl, 2)
             by_date[d_key] = base
 
-    if t_iso:
+    existing_fp_days = sum(1 for x in history_list if clean_num(x.get("foreign_pct", 0)) > 0)
+    end_str = NOW.strftime("%Y-%m-%d")
+    # 首次初始化抓近 100 天日曆日（約 60+ 交易日）；已累積足夠天數後只抓近 7 天滾入當日最新一筆
+    start_str = (NOW - datetime.timedelta(days=100 if existing_fp_days < 45 else 7)).strftime("%Y-%m-%d")
+
+    fp_map = _compute_top50_foreign_pct_map(top50_syms, price_map, start_str, end_str)
+    for d_str, fp_info in fp_map.items():
+        md_str = d_str[5:].replace("-", "/")
+        entry = by_date.get(d_str, {
+            "date": d_str,
+            "md": md_str,
+            "foreign_pct": 0.0,
+            "foreign_trillion": 0.0,
+            "pe": twse_ref_pe
+        })
+        entry["foreign_pct"] = fp_info["foreign_pct"]
+        entry["foreign_trillion"] = fp_info["foreign_trillion"]
+        by_date[d_str] = entry
+
+    if t_iso and twse_pe > 0:
         prev_day = by_date.get(t_iso, {})
-        final_pe = twse_pe if twse_pe > 0 else prev_day.get("pe", 0.0)
-        final_fp = twse_fp if twse_fp > 0 else prev_day.get("foreign_pct", 0.0)
-        final_trl = twse_trl if twse_trl > 0 else prev_day.get("foreign_trillion", 0.0)
         by_date[t_iso] = {
             "date": t_iso,
-            "md": t_md or t_iso[5:].replace("-", "/"),
-            "foreign_pct": final_fp,
-            "foreign_trillion": final_trl,
-            "pe": final_pe
+            "md": t_md,
+            "foreign_pct": prev_day.get("foreign_pct", 0.0),
+            "foreign_trillion": prev_day.get("foreign_trillion", 0.0),
+            "pe": twse_pe
         }
 
     sorted_dates = sorted(by_date.keys())[-60:]
     clean_history = [by_date[d] for d in sorted_dates]
-
     if not clean_history:
         return {}
 
@@ -879,11 +944,10 @@ def get_twse_market_valuation(existing_val):
             "max60": round(max(vals), 2)
         }
 
-    fp_count = sum(1 for x in clean_history if clean_num(x.get("foreign_pct", 0)) > 0)
-    print(f"上市本益比={latest.get('pe')}倍；外資持股比例={latest.get('foreign_pct')}%（已累積 {fp_count} 交易日，總計保留 {len(clean_history)} 日）")
     return {
         "updated_date": latest.get("md", "12/04"),
-        "market_scope": "臺灣證券交易所 (TWSE) 上市集中市場全體市值加權統計",
+        "market_scope": "臺灣證券交易所 (TWSE) 上市總市值前 50 名市值加權",
+        "top50_meta": top50_meta,
         "foreign_holding": {
             **calc_stats("foreign_pct"),
             "trillion_ntd": latest.get("foreign_trillion", 0.0)
@@ -1188,12 +1252,10 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
             text = response.text.strip().removeprefix("```json").removesuffix("```").strip()
             parsed = json.loads(text)
             if parsed.get("one_liner") and isinstance(parsed.get("points"), list) and len(parsed["points"]) >= 3:
-                print(f"AI 摘要生成成功（模式：{mode} / 模型：{m_name}）")
                 return parsed
         except Exception as e:
             print(f"模型 {m_name} 呼叫失敗: {e}")
 
-    print(f"AI 模型皆無法連線，自動切換至雙模式規則引擎（模式：{mode}）")
     return build_rule_based_brief(market_data, tw_chips, upcoming_48h)
 
 def sanitize_json_obj(obj):
