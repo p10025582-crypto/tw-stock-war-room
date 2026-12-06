@@ -43,12 +43,9 @@
 </head>
 <body class="min-h-screen pb-14">
 
-  <!-- 頂部戰情總覽列 -->
   <header class="border-b border-slate-800 bg-[#0d1320] sticky top-0 z-30 shadow-xl">
     <div class="max-w-7xl mx-auto px-4 py-4">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
-        
-        <!-- 左側標題與更新狀態 -->
         <div class="flex items-start sm:items-center gap-3">
           <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-2xl shrink-0 shadow-md">
             戰
@@ -66,7 +63,6 @@
           </div>
         </div>
 
-        <!-- 右側今日一句話總結 -->
         <div class="bg-slate-900/95 border border-amber-500/50 rounded-xl px-4 py-3 lg:max-w-md">
           <div class="flex items-center justify-between gap-2 mb-1">
             <span class="text-xs sm:text-sm font-bold text-amber-400 tracking-wider">⚡ AI 盤勢一句話定調</span>
@@ -78,7 +74,6 @@
         </div>
       </div>
 
-      <!-- 主分頁切換列 -->
       <div class="flex items-center gap-2.5 mt-4 overflow-x-auto pb-1">
         <button onclick="switchTab('brief', this)" id="btn-brief" class="tab-active px-4 py-2.5 rounded-xl text-[15px] sm:text-base transition whitespace-nowrap">
           📊 每日盤前早報
@@ -98,10 +93,7 @@
 
   <main class="max-w-7xl mx-auto px-4 pt-5">
 
-    <!-- ==================== 分頁 1：每日盤前早報 ==================== -->
     <section id="tab-brief" class="space-y-6">
-
-      <!-- 置頂：未來 48 小時即將發生提醒卡 -->
       <div class="bg-gradient-to-r from-amber-500/15 via-slate-900 to-slate-900 border border-amber-500/40 rounded-2xl p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
           <div class="flex items-center gap-2">
@@ -115,7 +107,6 @@
         <div id="upcoming-events" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
       </div>
 
-      <!-- 美股四大指數 & 台指期夜盤 -->
       <div>
         <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
           <div class="flex items-center gap-2">
@@ -127,12 +118,8 @@
         <div id="us-indices" class="grid grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
       </div>
 
-      <!-- 中間雙欄 -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        
-        <!-- 左欄 (7欄) -->
         <div class="lg:col-span-7 space-y-5">
-          
           <div class="card-bg rounded-2xl p-4 sm:p-5">
             <div class="flex items-center justify-between mb-3.5">
               <div class="flex items-center gap-2">
@@ -165,12 +152,9 @@
             </div>
             <div id="us-adr" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
           </div>
-
         </div>
 
-        <!-- 右欄 (5欄) -->
         <div class="lg:col-span-5 space-y-5">
-
           <div class="card-bg rounded-2xl p-4 sm:p-5">
             <div class="flex items-start sm:items-center justify-between flex-wrap gap-2 border-b border-slate-800 pb-3 mb-3.5">
               <div class="flex items-center gap-2">
@@ -203,11 +187,9 @@
             </div>
             <div id="macro-box" class="divide-y divide-slate-800/80"></div>
           </div>
-
         </div>
       </div>
 
-      <!-- 底部：AI 觀點與看盤邏輯 -->
       <div class="card-bg rounded-2xl p-4 sm:p-5">
         <div class="flex items-center gap-2 mb-3.5">
           <span class="px-2.5 py-0.5 rounded bg-amber-500 text-slate-950 text-xs sm:text-sm font-black">觀點</span>
@@ -215,10 +197,8 @@
         </div>
         <div id="ai-points" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
       </div>
-
     </section>
 
-    <!-- ==================== 分頁 2：雙週財經行事曆 ==================== -->
     <section id="tab-calendar" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -231,11 +211,9 @@
           <button onclick="filterCalendar('EARNINGS', this)" class="cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700">📊 美台財報/營收</button>
         </div>
       </div>
-
       <div id="calendar-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
     </section>
 
-    <!-- ==================== 分頁 3：財報與台股供應鏈對照 ==================== -->
     <section id="tab-earnings" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5">
         <h2 class="text-lg sm:text-xl font-black text-white">美股關鍵財報與台股供應鏈連動對照</h2>
@@ -244,34 +222,28 @@
       <div id="earnings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- ==================== 分頁 4：上市本益比與外資持股比例 ==================== -->
     <section id="tab-valuation" class="hidden space-y-5">
-      
-      <!-- 頂部口徑與結算說明列 -->
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-bold">TWSE 上市集中市場</span>
             <h2 class="text-lg sm:text-xl font-black text-white">上市本益比與外資持股比例</h2>
           </div>
-          <p class="text-sm text-slate-300 mt-1">資料來源：臺灣證券交易所 (TWSE) 上市集中市場統計（不含上櫃），每日盤後自動滾動更新近 60 個交易日走勢。</p>
+          <p class="text-sm text-slate-300 mt-1">每日盤後滾動更新近 60 個交易日走勢。</p>
         </div>
         <span id="val-updated-badge" class="text-xs sm:text-sm px-3 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 font-mono-num shrink-0">
           最新結算：--/--
         </span>
       </div>
 
-      <!-- 雙指標卡片 -->
       <div id="val-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
 
-      <!-- 近 60 個交易日歷史位階折線圖 -->
       <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
           <div>
-            <h3 class="text-lg font-black text-white">📈 近 60 個交易日歷史位階走勢（約 1 季 / 3 個月）</h3>
-            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">點擊下方按鈕切換指標，滑鼠移至或手指點選圖表可檢視每日完整數值。</p>
+            <h3 class="text-lg font-black text-white">📈 近 60 個交易日歷史位階走勢</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">切換指標並點選或滑動圖表可檢視每日數值。</p>
           </div>
-          <!-- 切換指標按鈕列 -->
           <div class="flex items-center gap-2.5 flex-wrap">
             <button onclick="switchValChart('pe', this)" id="val-btn-pe" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">
               1. 上市本益比 (P/E)
@@ -282,7 +254,6 @@
           </div>
         </div>
 
-        <!-- 互動懸停數值顯示列 -->
         <div id="val-hover-bar" class="bg-slate-900/95 border border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
           <span class="text-amber-400 font-bold font-mono-num" id="vh-date">最新交易日</span>
           <div class="flex flex-wrap items-center gap-5 font-mono-num">
@@ -291,26 +262,23 @@
           </div>
         </div>
 
-        <!-- SVG 折線圖容器 -->
         <div class="relative w-full overflow-x-auto">
           <div id="val-svg-container" class="min-w-[560px] w-full"></div>
         </div>
 
-        <!-- 位階燈號與公式標準說明表 -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-2 border-t border-slate-800/80 text-xs sm:text-sm">
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">1. 上市本益比 (P/E Ratio)</div>
             <div class="text-slate-300">🟢 <18.0倍 偏低甜美 ｜ 🟡 18.0~21.0倍 合理區間 ｜ 🔴 >21.0倍 偏高警戒</div>
-            <div class="text-xs text-slate-300 leading-relaxed">本益比燈號屬於「估值溫度計」，不是短線買賣訊號；建議搭配高低點位置、外資持股比例與法人/融資籌碼交叉判斷。</div>
+            <div class="text-xs text-slate-300 leading-relaxed">本益比燈號屬於「估值溫度計」，不是短線買賣訊號；搭配高低點位置、外資持股比例與法人/融資籌碼交叉判斷。</div>
           </div>
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
-            <div class="font-bold text-amber-400">2. 外資持股比例（佔上市總市值）</div>
-            <div class="text-slate-300">🟢 <40.0% 偏低沉澱 ｜ 🟡 40.0~43.5% 合理水位 ｜ 🔴 >43.5% 偏高警戒</div>
-            <div class="text-xs text-slate-400">公式：全體上市外資及陸資持有總市值 ÷ 全體上市公司總發行市值</div>
+            <div class="font-bold text-amber-400">2. 外資持股比例</div>
+            <div class="text-slate-300">🟢 <43.0% 偏低沉澱 ｜ 🟡 43.0~47.0% 合理水位 ｜ 🔴 >47.0% 偏高警戒</div>
+            <div class="text-xs text-slate-300 leading-relaxed">計算邏輯：選取整體上市總市值前 50 名權值股進行市值加權計算（每月更新名單）</div>
           </div>
         </div>
       </div>
-
     </section>
 
   </main>
@@ -336,30 +304,20 @@
           { symbol: "^SOX", name: "費城半導體", price: 9186.71, change_pct: 0.45 },
           { symbol: "TXN · 12/04夜盤", name: "台指期夜盤", price: 40698, change_pct: 0.04, diff_pts: 16 }
         ],
-        mag7: [],
-        semi: [],
-        adr: [],
-        macro: []
+        mag7: [], semi: [], adr: [], macro: []
       },
       tw_chips: {
-        date: "12/04",
-        is_closed: false,
-        status_label: "",
+        date: "12/04", is_closed: false, status_label: "",
         institutional: { foreign: 85.2, trust: 32.4, dealer: 15.1, total: 132.7 },
         margin: { date: "12/04", status_label: "12/04 最新結算", twse_balance: 3320.5, twse_diff: 12.4, tpex_balance: 1125.8, tpex_diff: 4.2 }
       },
       market_valuation: {
         updated_date: "12/04",
-        market_scope: "臺灣證券交易所 (TWSE) 上市集中市場全體市值加權統計",
         foreign_holding: { current: 0.0, diff: 0.0, min60: 0.0, max60: 0.0, trillion_ntd: 0.0 },
         pe: { current: 21.63, diff: 0.0, min60: 19.0, max60: 26.14 },
-        history: [
-          { date: "2026-12-04", md: "12/04", foreign_pct: 0.0, foreign_trillion: 0.0, pe: 21.63 }
-        ]
+        history: [{ date: "2026-12-04", md: "12/04", foreign_pct: 0.0, foreign_trillion: 0.0, pe: 21.63 }]
       },
-      upcoming_48h: [],
-      calendar_weeks: [],
-      earnings_chain: []
+      upcoming_48h: [], calendar_weeks: [], earnings_chain: []
     };
 
     function safeNum(val, fallback = 0) {
@@ -551,17 +509,16 @@
       renderValuationTab(data.market_valuation || FALLBACK_DATA.market_valuation);
     }
 
-    // ==================== 第 4 分頁渲染與互動邏輯 ====================
     let activeValMetric = 'pe';
     let cachedValuationData = FALLBACK_DATA.market_valuation;
 
     function getValSignal(metricKey, val) {
       const v = safeNum(val, 0);
       if (metricKey === 'foreign_pct') {
-        if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >43.5%" };
-        if (v < 40.0) return { label: "🟢 低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "保護線 <40%" };
-        if (v <= 43.5) return { label: "🟡 合理水位", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >43.5%" };
-        return { label: "🔴 偏高水位", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >43.5%" };
+        if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >47%" };
+        if (v < 43.0) return { label: "🟢 低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "低水位 <43%" };
+        if (v <= 47.0) return { label: "🟡 合理水位", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >47%" };
+        return { label: "🔴 偏高水位", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >47%" };
       }
       if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >21倍" };
       if (v < 18.0) return { label: "🟢 偏低甜美", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "甜美 <18倍" };
@@ -594,13 +551,13 @@
         {
           key: "foreign_pct",
           title: "2. 外資持股比例",
-          sub: fh.trillion_ntd > 0 ? `外資持有市值約 ${fh.trillion_ntd} 兆元（佔上市集中市場總市值）` : "佔上市集中市場總發行市值比例",
+          sub: fh.trillion_ntd > 0 ? `外資持有市值約 ${fh.trillion_ntd} 兆元（前 50 名市值加權）` : "前 50 名權值股外資持股市值 ÷ 總市值",
           valText: `${safeNum(fh.current).toFixed(2)}%`,
           diff: safeNum(fh.diff),
           diffUnit: "%",
           min60: `${safeNum(fh.min60).toFixed(2)}%`,
           max60: `${safeNum(fh.max60).toFixed(2)}%`,
-          barPct: Math.min(100, Math.max(5, ((safeNum(fh.current) - 36) / (46 - 36)) * 100))
+          barPct: Math.min(100, Math.max(5, ((safeNum(fh.current) - 40) / (50 - 40)) * 100))
         }
       ];
 
@@ -667,7 +624,7 @@
 
       const metaMap = {
         pe: { label: "上市本益比 (倍)", unit: "倍", highLine: 21.0, lowLine: 18.0, highText: "偏高警戒 21.0倍", lowText: "偏低甜美 18.0倍" },
-        foreign_pct: { label: "外資持股比例 (%)", unit: "%", highLine: 43.5, lowLine: 40.0, highText: "偏高警戒 43.5%", lowText: "低水位線 40.0%" }
+        foreign_pct: { label: "外資持股比例 (%)", unit: "%", highLine: 47.0, lowLine: 43.0, highText: "偏高警戒 47.0%", lowText: "低水位線 43.0%" }
       };
       const meta = metaMap[metricKey] || metaMap.pe;
 
@@ -679,14 +636,8 @@
       const minY = Math.max(0, rawMin - pad);
       const maxY = rawMax + pad;
 
-      const W = 820;
-      const H = 250;
-      const padL = 56;
-      const padR = 30;
-      const padT = 22;
-      const padB = 34;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
+      const W = 820, H = 250, padL = 56, padR = 30, padT = 22, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
 
       const getX = (i) => hist.length === 1 ? padL + plotW / 2 : padL + (i / (hist.length - 1)) * plotW;
       const getY = (v) => padT + plotH - ((v - minY) / (maxY - minY)) * plotH;
