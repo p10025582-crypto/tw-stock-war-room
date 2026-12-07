@@ -27,7 +27,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install yfinance requests google-genai
+          pip install yfinance requests google-genai beautifulsoup4 youtube-transcript-api
 
       - name: Run data fetch script
         env:
