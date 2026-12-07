@@ -961,10 +961,6 @@ def get_twse_market_valuation(existing_val):
         "history": clean_history
     }
 
-# =====================================================================
-# 頻道最新影片自動抓取與重點摘錄（搭配每日 07:00 更新）
-# =====================================================================
-
 DEFAULT_CHANNEL_BRIEF = {
     "title": "等待每日 07:00 自動同步最新一集",
     "published_md": "",
@@ -1067,19 +1063,25 @@ def _fetch_video_transcript_text(video_id):
 
 def generate_channel_brief(existing_brief):
     existing_brief = existing_brief if isinstance(existing_brief, dict) and existing_brief.get("market_group") else DEFAULT_CHANNEL_BRIEF
-    # 每日 07:00 早報時段（NOW.hour < 10）或尚無有效摘要時才更新，15:30 盤後保留既有內容
-    if NOW.hour >= 10 and existing_brief.get("video_id"):
+
+    is_fallback_content = (
+        "將於每日 07:00 更新任務自動擷取" in str(existing_brief.get("news_chips", ""))
+        or "尚未取得最新影片摘要" in str(existing_brief.get("market_group", ""))
+    )
+
+    if NOW.hour >= 10 and existing_brief.get("video_id") and not is_fallback_content:
         return existing_brief
 
     latest_vid = _fetch_latest_channel_video()
     if not latest_vid:
         return existing_brief
 
-    if existing_brief.get("video_id") == latest_vid["video_id"] and existing_brief.get("market_group"):
+    if existing_brief.get("video_id") == latest_vid["video_id"] and not is_fallback_content:
         return existing_brief
 
     transcript = _fetch_video_transcript_text(latest_vid["video_id"])
-    source_text = transcript if len(transcript) > 80 else latest_vid.get("description", "")
+    desc_text = latest_vid.get("description", "").strip()
+    source_text = transcript if len(transcript) > 100 else desc_text
 
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key or not source_text:
@@ -1088,40 +1090,41 @@ def generate_channel_brief(existing_brief):
             "title": latest_vid["title"],
             "published_md": latest_vid.get("published_md", ""),
             "url": latest_vid["url"],
-            "market_group": latest_vid["description"][:140] if latest_vid.get("description") else existing_brief["market_group"],
+            "market_group": desc_text[:140] if desc_text else existing_brief["market_group"],
             "news_chips": existing_brief["news_chips"],
             "watch_points": existing_brief["watch_points"]
         }
 
     prompt = f"""
-    你是專業的財經摘要助手。請根據以下「小綾談世界財經」最新影片內容，產出繁體中文重點摘錄：
+    你是專業的財經摘要助手。請根據以下「小綾談世界財經」最新影片標題與內容素材，整理成繁體中文 3 點重點摘錄：
     影片標題：{latest_vid['title']}
     內容素材：{source_text}
 
-    請嚴格回傳純 JSON 格式（不要包含 markdown 標記），包含 3 個欄位（每欄 1～2 句、精簡客觀、不浮誇）：
+    請嚴格回傳純 JSON 格式（不要包含 markdown 標記），包含 3 個欄位（每欄 1～2 句、精簡客觀、完整句子不截斷）：
     1. "market_group": 盤面與族群重點（大盤/櫃買走勢、強弱族群或受壓供應鏈）
-    2. "news_chips": 消息與籌碼重點（關鍵消息面解讀、法人/融資動向或預期心理）
+    2. "news_chips": 消息與籌碼重點（關鍵消息面解讀、法人/融資動向或市場預期心理）
     3. "watch_points": 後續觀察點（接下來交易日或本週重要時程與觀察指標）
     """
 
     client = genai.Client(api_key=api_key)
-    for m_name in ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"]:
-        try:
-            resp = client.models.generate_content(model=m_name, contents=prompt)
-            raw_txt = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
-            parsed = json.loads(raw_txt)
-            if parsed.get("market_group") and parsed.get("news_chips") and parsed.get("watch_points"):
-                return {
-                    "video_id": latest_vid["video_id"],
-                    "title": latest_vid["title"],
-                    "published_md": latest_vid.get("published_md", ""),
-                    "url": latest_vid["url"],
-                    "market_group": str(parsed["market_group"]).strip(),
-                    "news_chips": str(parsed["news_chips"]).strip(),
-                    "watch_points": str(parsed["watch_points"]).strip()
-                }
-        except Exception as e:
-            print(f"Channel brief model {m_name} failed: {e}")
+    for m_name in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"]:
+        for attempt in range(2):
+            try:
+                resp = client.models.generate_content(model=m_name, contents=prompt)
+                raw_txt = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
+                parsed = json.loads(raw_txt)
+                if parsed.get("market_group") and parsed.get("news_chips") and parsed.get("watch_points"):
+                    return {
+                        "video_id": latest_vid["video_id"],
+                        "title": latest_vid["title"],
+                        "published_md": latest_vid.get("published_md", ""),
+                        "url": latest_vid["url"],
+                        "market_group": str(parsed["market_group"]).strip(),
+                        "news_chips": str(parsed["news_chips"]).strip(),
+                        "watch_points": str(parsed["watch_points"]).strip()
+                    }
+            except Exception as e:
+                print(f"Channel brief model {m_name} (try {attempt + 1}) failed: {e}")
 
     return {
         "video_id": latest_vid["video_id"],
@@ -1419,9 +1422,9 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
     """
 
     candidate_models = [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash",
-        "gemini-2.5-flash"
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-3.5-flash-lite"
     ]
     for m_name in candidate_models:
         try:
