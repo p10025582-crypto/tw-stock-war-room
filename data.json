@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/07 15:26",
+  "updated_at": "2026/12/07 15:32",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -32,9 +32,9 @@
         "name": "台指期夜盤",
         "trade_date": "12/07",
         "is_stale": false,
-        "price": 39211.0,
-        "change_pct": 0.77,
-        "diff_pts": 300.0
+        "price": 39220.0,
+        "change_pct": 0.79,
+        "diff_pts": 309.0
       }
     ],
     "mag7": [
@@ -149,8 +149,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 84.57,
-        "change_pct": 1.71
+        "price": 84.45,
+        "change_pct": 1.56
       },
       {
         "symbol": "^VIX",
@@ -167,8 +167,8 @@
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.972,
-        "change_pct": 0.16
+        "price": 32.983,
+        "change_pct": 0.2
       }
     ],
     "market_status": {
@@ -644,7 +644,7 @@
       },
       {
         "title": "夜盤抗跌與開盤力道",
-        "desc": "12/07夜盤收 39,211 點（+300 點 / +0.77%），觀察開盤後缺口支撐強弱。"
+        "desc": "12/07夜盤收 39,220 點（+309 點 / +0.79%），觀察開盤後缺口支撐強弱。"
       },
       {
         "title": "外資現貨順勢追價觀察",
