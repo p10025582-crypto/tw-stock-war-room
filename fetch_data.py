@@ -868,15 +868,16 @@ def get_twse_market_valuation(existing_val):
     top50_syms = top50_meta.get("symbols", DEFAULT_TOP50_SYMBOLS)
 
     existing_fp_days = sum(1 for x in history_list if clean_num(x.get("foreign_pct", 0)) > 0)
-    should_roll_today = (NOW.hour < 10) or (existing_fp_days < 45)
+    is_roll_window = (NOW.hour < 10) or (NOW.hour >= 15) or (existing_fp_days < 45)
 
-    if not should_roll_today and history_list and existing_val.get("pe"):
+    if not is_roll_window and history_list and existing_val.get("pe"):
         out = dict(existing_val)
         out["top50_meta"] = top50_meta
         return out
 
     t_iso, t_md, twse_pe = _fetch_twse_latest_pe_and_cap(price_map)
-    twse_ref_pe = twse_pe if twse_pe > 0 else 21.63
+    prev_saved_pe = clean_num((existing_val.get("pe") or {}).get("current", 0))
+    twse_ref_pe = twse_pe if twse_pe > 0 else (prev_saved_pe if prev_saved_pe > 0 else 21.63)
 
     by_date = _align_series_to_twse(RAW_65D_PE_SERIES, anchor_date="2026-12-04", twse_anchor_pe=twse_ref_pe)
 
@@ -902,7 +903,7 @@ def get_twse_market_valuation(existing_val):
             by_date[d_key] = base
 
     end_str = NOW.strftime("%Y-%m-%d")
-    start_str = (NOW - datetime.timedelta(days=100 if existing_fp_days < 45 else 7)).strftime("%Y-%m-%d")
+    start_str = (NOW - datetime.timedelta(days=100 if existing_fp_days < 45 else 10)).strftime("%Y-%m-%d")
 
     fp_map = _compute_top50_foreign_pct_map(top50_syms, price_map, start_str, end_str)
     for d_str, fp_info in fp_map.items():
@@ -934,30 +935,45 @@ def get_twse_market_valuation(existing_val):
         return {}
 
     latest = clean_history[-1]
-    prev = clean_history[-2] if len(clean_history) >= 2 else latest
+    latest_fp_date = max(
+        (x.get("date", "") for x in clean_history if is_valid_num(x.get("foreign_pct")) and float(x.get("foreign_pct", 0)) > 0),
+        default=""
+    )
+    print(f"[Valuation Debug] TWSE PE date={t_iso or 'none'}, pe={twse_pe or 'fallback'}; Latest Foreign date={latest_fp_date or 'none'}, history_latest={latest.get('date')}")
 
     def calc_stats(key):
-        vals = [float(x.get(key, 0)) for x in clean_history if is_valid_num(x.get(key)) and float(x.get(key, 0)) > 0]
-        if not vals:
+        valid_entries = [
+            float(x.get(key, 0))
+            for x in clean_history
+            if is_valid_num(x.get(key)) and float(x.get(key, 0)) > 0
+        ]
+        if not valid_entries:
             return {"current": 0.0, "diff": 0.0, "min60": 0.0, "max60": 0.0}
-        curr_v = float(latest.get(key, vals[-1]))
-        prev_v = float(prev.get(key, curr_v)) if is_valid_num(prev.get(key)) and float(prev.get(key, 0)) > 0 else curr_v
+        curr_v = valid_entries[-1]
+        prev_v = valid_entries[-2] if len(valid_entries) >= 2 else curr_v
         return {
             "current": round(curr_v, 2),
             "diff": round(curr_v - prev_v, 2),
-            "min60": round(min(vals), 2),
-            "max60": round(max(vals), 2)
+            "min60": round(min(valid_entries), 2),
+            "max60": round(max(valid_entries), 2)
         }
+
+    pe_stats = calc_stats("pe")
+    fp_stats = calc_stats("foreign_pct")
+    latest_trl = next(
+        (float(x.get("foreign_trillion", 0)) for x in reversed(clean_history) if is_valid_num(x.get("foreign_trillion")) and float(x.get("foreign_trillion", 0)) > 0),
+        0.0
+    )
 
     return {
         "updated_date": latest.get("md", "12/04"),
         "market_scope": "臺灣證券交易所 (TWSE) 上市總市值前 50 名市值加權",
         "top50_meta": top50_meta,
         "foreign_holding": {
-            **calc_stats("foreign_pct"),
-            "trillion_ntd": latest.get("foreign_trillion", 0.0)
+            **fp_stats,
+            "trillion_ntd": round(latest_trl, 2)
         },
-        "pe": calc_stats("pe"),
+        "pe": pe_stats,
         "history": clean_history
     }
 
