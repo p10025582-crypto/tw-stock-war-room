@@ -74,12 +74,16 @@
         </div>
       </div>
 
+      <!-- 分頁導覽列（第 3 個分頁為 🖼️ 台股盤後資訊） -->
       <div class="flex items-center gap-2.5 mt-4 overflow-x-auto pb-1">
         <button onclick="switchTab('brief', this)" id="btn-brief" class="tab-active px-4 py-2.5 rounded-xl text-[15px] sm:text-base transition whitespace-nowrap">
           📊 每日盤前早報
         </button>
         <button onclick="switchTab('calendar', this)" id="btn-calendar" class="tab-inactive px-4 py-2.5 rounded-xl text-[15px] sm:text-base transition whitespace-nowrap">
           📅 雙週財經行事曆
+        </button>
+        <button onclick="switchTab('afterhours', this)" id="btn-afterhours" class="tab-inactive px-4 py-2.5 rounded-xl text-[15px] sm:text-base transition whitespace-nowrap">
+          🖼️ 台股盤後資訊
         </button>
         <button onclick="switchTab('earnings', this)" id="btn-earnings" class="tab-inactive px-4 py-2.5 rounded-xl text-[15px] sm:text-base transition whitespace-nowrap">
           🔗 財報與台股供應鏈
@@ -93,6 +97,7 @@
 
   <main class="max-w-7xl mx-auto px-4 pt-5">
 
+    <!-- 分頁 1：每日盤前早報 -->
     <section id="tab-brief" class="space-y-6">
       <div class="bg-gradient-to-r from-amber-500/15 via-slate-900 to-slate-900 border border-amber-500/40 rounded-2xl p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
@@ -199,6 +204,7 @@
       </div>
     </section>
 
+    <!-- 分頁 2：雙週財經行事曆 -->
     <section id="tab-calendar" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -214,6 +220,43 @@
       <div id="calendar-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
     </section>
 
+    <!-- 分頁 3（新增）：台股盤後資訊 -->
+    <section id="tab-afterhours" class="hidden space-y-5">
+      <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/30 text-xs sm:text-sm font-bold">每日 17:40 雲端同步</span>
+            <h2 class="text-lg sm:text-xl font-black text-white">台股盤後籌碼戰情總覽</h2>
+          </div>
+          <p class="text-sm text-slate-300 mt-1">
+            戰情室主系統於每日 07:00 與 15:30 更新；本分頁圖卡由盤後機器人於每日 17:40 產出並即時同步最新圖檔（含加權/櫃買收盤、近 5 日成交量、三大法人、匯率、外資期貨、5MA 乖離率與融資餘額）。
+          </p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button onclick="refreshAfterHoursChart()" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 hover:bg-amber-400 transition shadow">
+            🔄 立即重新整理圖卡
+          </button>
+          <a id="afterhours-raw-link" href="https://raw.githubusercontent.com/p10025582-crypto/taiwan-stock-linebot/main/charts/daily_chart.png" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 transition">
+            🔍 開啟原圖
+          </a>
+        </div>
+      </div>
+
+      <div class="card-bg rounded-2xl p-3 sm:p-6 flex flex-col items-center justify-center">
+        <div id="afterhours-loading" class="text-sm text-amber-300 font-mono-num mb-3 hidden">
+          正在從 GitHub 同步最新盤後圖卡...
+        </div>
+        <img
+          id="afterhours-chart-img"
+          src="https://raw.githubusercontent.com/p10025582-crypto/taiwan-stock-linebot/main/charts/daily_chart.png"
+          alt="台股盤後籌碼戰情總覽"
+          class="w-full max-w-4xl h-auto rounded-2xl shadow-2xl border border-slate-700/80"
+        />
+        <div id="afterhours-sync-time" class="text-xs text-slate-400 font-mono-num mt-3"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 4：財報與台股供應鏈 -->
     <section id="tab-earnings" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5">
         <h2 class="text-lg sm:text-xl font-black text-white">美股關鍵財報與台股供應鏈連動對照</h2>
@@ -222,6 +265,7 @@
       <div id="earnings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
+    <!-- 分頁 5：上市本益比與外資持股比例 -->
     <section id="tab-valuation" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
@@ -284,14 +328,42 @@
   </main>
 
   <script>
+    const AFTERHOURS_CHART_BASE_URL = "https://raw.githubusercontent.com/p10025582-crypto/taiwan-stock-linebot/main/charts/daily_chart.png";
+
+    function refreshAfterHoursChart() {
+      const img = document.getElementById("afterhours-chart-img");
+      const link = document.getElementById("afterhours-raw-link");
+      const loading = document.getElementById("afterhours-loading");
+      const syncLabel = document.getElementById("afterhours-sync-time");
+      if (!img) return;
+
+      const ts = Date.now();
+      const freshUrl = `${AFTERHOURS_CHART_BASE_URL}?t=${ts}`;
+      if (loading) loading.classList.remove("hidden");
+
+      img.onload = () => {
+        if (loading) loading.classList.add("hidden");
+        const nowStr = new Date().toLocaleString("zh-TW", { hour12: false });
+        if (syncLabel) syncLabel.textContent = `圖片同步時間：${nowStr}（來源：GitHub 自動產出圖庫）`;
+      };
+      img.onerror = () => {
+        if (loading) {
+          loading.textContent = "圖卡暫時無法載入，請檢查網路連線或稍後再試。";
+        }
+      };
+
+      img.src = freshUrl;
+      if (link) link.href = freshUrl;
+    }
+
     const FALLBACK_DATA = {
-      updated_at: "2026/12/05 07:00",
-      version_label: "盤前早報版",
+      updated_at: "2026/12/07 15:30",
+      version_label: "盤後籌碼更新版",
       ai_brief: {
         one_liner: "美股高檔震盪，盤面聚焦內資籌碼與雙週重磅事件節奏",
         points: [
           { title: "內資籌碼與融資風向", desc: "觀察投信與外資現貨動向，留意上市與上櫃融資餘額增減。" },
-          { title: "台指期夜盤穩盤力道", desc: "夜盤收在 40,698 點 (+16點 / +0.04%)，觀察開盤權值股表現。" },
+          { title: "台指期夜盤穩盤力道", desc: "觀察夜盤收盤點數與現貨價差，掌握開盤權值股表現。" },
           { title: "重磅央行決議前節奏", desc: "緊盯未來 48 小時總經與美台財報時程，事件前避免過度追高。" }
         ]
       },
@@ -302,20 +374,20 @@
           { symbol: "^GSPC", name: "S&P 500", price: 7297.49, change_pct: 0.19 },
           { symbol: "^IXIC", name: "那斯達克", price: 24129.50, change_pct: 0.31 },
           { symbol: "^SOX", name: "費城半導體", price: 9186.71, change_pct: 0.45 },
-          { symbol: "TXN · 12/04夜盤", name: "台指期夜盤", price: 40698, change_pct: 0.04, diff_pts: 16 }
+          { symbol: "TXN · 夜盤", name: "台指期夜盤", price: 40698, change_pct: 0.04, diff_pts: 16 }
         ],
         mag7: [], semi: [], adr: [], macro: []
       },
       tw_chips: {
-        date: "12/04", is_closed: false, status_label: "",
-        institutional: { foreign: 85.2, trust: 32.4, dealer: 15.1, total: 132.7 },
-        margin: { date: "12/04", status_label: "12/04 最新結算", twse_balance: 3320.5, twse_diff: 12.4, tpex_balance: 1125.8, tpex_diff: 4.2 }
+        date: "12/07", is_closed: false, status_label: "",
+        institutional: { foreign: -152.3, trust: 28.4, dealer: -83.4, total: -207.3 },
+        margin: { date: "12/04", status_label: "12/04 最新結算", twse_balance: 4369.8, twse_diff: -9.1, tpex_balance: 1338.5, tpex_diff: 26.0 }
       },
       market_valuation: {
         updated_date: "12/04",
-        foreign_holding: { current: 0.0, diff: 0.0, min60: 0.0, max60: 0.0, trillion_ntd: 0.0 },
+        foreign_holding: { current: 54.20, diff: 0.12, min60: 52.80, max60: 55.90, trillion_ntd: 38.5 },
         pe: { current: 21.63, diff: 0.0, min60: 19.0, max60: 26.14 },
-        history: [{ date: "2026-12-04", md: "12/04", foreign_pct: 0.0, foreign_trillion: 0.0, pe: 21.63 }]
+        history: [{ date: "2026-12-04", md: "12/04", foreign_pct: 54.20, foreign_trillion: 38.5, pe: 21.63 }]
       },
       upcoming_48h: [], calendar_weeks: [], earnings_chain: []
     };
@@ -786,7 +858,7 @@
     }
 
     function switchTab(tab, btnEl) {
-      ['brief', 'calendar', 'earnings', 'valuation'].forEach(t => {
+      ['brief', 'calendar', 'afterhours', 'earnings', 'valuation'].forEach(t => {
         const panel = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`btn-${t}`);
         if (panel) panel.classList.add('hidden');
@@ -797,9 +869,13 @@
       if (btnEl) {
         btnEl.className = "tab-active px-4 py-2.5 rounded-xl text-[15px] sm:text-base transition whitespace-nowrap";
       }
+      if (tab === 'afterhours') {
+        refreshAfterHoursChart();
+      }
     }
 
     async function init() {
+      refreshAfterHoursChart();
       try {
         const res = await fetch('./data.json?t=' + Date.now());
         if (res.ok) {
