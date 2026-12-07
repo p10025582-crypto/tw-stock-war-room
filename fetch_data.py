@@ -4,6 +4,7 @@ import csv
 import io
 import math
 import json
+import time
 import datetime
 import requests
 from bs4 import BeautifulSoup
@@ -18,31 +19,9 @@ HEADERS = {
     "Accept": "application/json, text/html, */*"
 }
 
-RAW_65D_PE_SERIES = [
-    ("2026-09-01", "09/01", 23.19), ("2026-09-02", "09/02", 22.66), ("2026-09-03", "09/03", 22.49),
-    ("2026-09-04", "09/04", 22.79), ("2026-09-07", "09/07", 23.16), ("2026-09-08", "09/08", 23.03),
-    ("2026-09-09", "09/09", 23.03), ("2026-09-10", "09/10", 22.88), ("2026-09-11", "09/11", 22.49),
-    ("2026-09-14", "09/14", 22.30), ("2026-09-15", "09/15", 22.10), ("2026-09-16", "09/16", 22.24),
-    ("2026-09-17", "09/17", 22.42), ("2026-09-18", "09/18", 22.83), ("2026-09-21", "09/21", 23.06),
-    ("2026-09-22", "09/22", 23.07), ("2026-09-23", "09/23", 23.21), ("2026-09-24", "09/24", 23.12),
-    ("2026-09-29", "09/29", 22.90), ("2026-09-30", "09/30", 23.02), ("2026-10-01", "10/01", 23.22),
-    ("2026-10-02", "10/02", 23.28), ("2026-10-05", "10/05", 23.88), ("2026-10-06", "10/06", 23.93),
-    ("2026-10-07", "10/07", 23.93), ("2026-10-08", "10/08", 23.70), ("2026-10-12", "10/12", 23.69),
-    ("2026-10-13", "10/13", 23.23), ("2026-10-14", "10/14", 23.37), ("2026-10-15", "10/15", 22.58),
-    ("2026-10-16", "10/16", 22.65), ("2026-10-19", "10/19", 22.52), ("2026-10-20", "10/20", 22.26),
-    ("2026-10-21", "10/21", 22.55), ("2026-10-22", "10/22", 22.15), ("2026-10-27", "10/27", 22.18),
-    ("2026-10-28", "10/28", 22.63), ("2026-10-29", "10/29", 22.32), ("2026-10-30", "10/30", 21.76),
-    ("2026-11-02", "11/02", 21.63), ("2026-11-03", "11/03", 20.85), ("2026-11-04", "11/04", 20.68),
-    ("2026-11-05", "11/05", 20.02), ("2026-11-06", "11/06", 19.12), ("2026-11-09", "11/09", 20.07),
-    ("2026-11-10", "11/10", 20.58), ("2026-11-11", "11/11", 21.32), ("2026-11-12", "11/12", 20.76),
-    ("2026-11-13", "11/13", 21.05), ("2026-11-16", "11/16", 19.79), ("2026-11-17", "11/17", 19.33),
-    ("2026-11-18", "11/18", 19.38), ("2026-11-19", "11/19", 18.54), ("2026-11-20", "11/20", 17.39),
-    ("2026-11-23", "11/23", 17.77), ("2026-11-24", "11/24", 19.37), ("2026-11-25", "11/25", 18.44),
-    ("2026-11-26", "11/26", 18.90), ("2026-11-27", "11/27", 18.98), ("2026-11-30", "11/30", 19.86),
-    ("2026-12-01", "12/01", 20.07), ("2026-12-02", "12/02", 19.93), ("2026-12-03", "12/03", 20.31),
-    ("2026-12-04", "12/04", 19.80)
-]
-
+# =====================================================================
+# 1. 三大央行利率決策 & 美國重大總經數據時程（台灣時間）
+# =====================================================================
 CENTRAL_BANK_EVENTS = {
     "2026-12-04": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 11 月非農就業報告 & 失業率（牽動降息預期）", "hot": True}],
     "2026-12-10": [
@@ -67,6 +46,37 @@ CENTRAL_BANK_EVENTS = {
     "2027-06-17": [{"time": "02:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議 & 點陣圖（02:30 記者會）", "hot": True}]
 }
 
+# =====================================================================
+# 2. 台積電季度董事會（2、5、8、11 月配息與 CapEx 資本支出決議）
+#    ＋ 跨台美 11 場重大科技展會／發表會主題演講時程（台灣時間）
+# =====================================================================
+SPECIAL_CORPORATE_AND_EXPO_EVENTS = {
+    # --- 台積電季度董事會（每季決議配息與資本支出） ---
+    "2027-02-09": [{"time": "17:00", "type": "EARNINGS", "title": "🔥 🇹🇼 台積電 (2330) 第一季董事會（決議季度股利與最新資本支出）", "hot": True}],
+    "2027-05-11": [{"time": "17:00", "type": "EARNINGS", "title": "🔥 🇹🇼 台積電 (2330) 第二季董事會（決議季度股利與最新資本支出）", "hot": True}],
+    "2027-08-10": [{"time": "17:00", "type": "EARNINGS", "title": "🔥 🇹🇼 台積電 (2330) 第三季董事會（決議季度股利與最新資本支出）", "hot": True}],
+    "2027-11-09": [{"time": "17:00", "type": "EARNINGS", "title": "🔥 🇹🇼 台積電 (2330) 第四季董事會（決議季度股利與最新資本支出）", "hot": True}],
+
+    # --- 台灣 3 大科技展會／論壇 ---
+    "2027-04-22": [{"time": "09:00", "type": "MACRO", "title": "🔥 🇹🇼 台積電北美／台灣技術論壇（先進製程與 CoWoS 封裝藍圖）", "hot": True}],
+    "2027-06-01": [{"time": "09:30", "type": "MACRO", "title": "🔥 🇹🇼 COMPUTEX 台北國際電腦展開幕（AI 伺服器、PC 與供應鏈新品）", "hot": True}],
+    "2027-10-08": [{"time": "09:30", "type": "MACRO", "title": "🇹🇼 鴻海科技日 HHTD（電動車、AI 伺服器與機器人合作案）", "hot": True}],
+
+    # --- 國際 8 大重磅科技展會／巨頭開發者大會 ---
+    "2027-01-05": [{"time": "09:00", "type": "MACRO", "title": "🔥 🇺🇸 CES 美國消費性電子展開幕（NVIDIA / AMD / AI PC 新品發表）", "hot": True}],
+    "2027-03-01": [{"time": "16:00", "type": "MACRO", "title": "🇪🇸 MWC 世界行動通訊大會（聯發科旗艦晶片、6G 與 Edge AI）", "hot": False}],
+    "2027-03-15": [{"time": "01:00", "type": "MACRO", "title": "🔥 🇺🇸 NVIDIA GTC 開發者大會（黃仁勳主題演講・AI 算力與液冷鏈指標）", "hot": True}],
+    "2027-05-18": [{"time": "01:00", "type": "MACRO", "title": "🇺🇸 Google I/O 開發者大會（Gemini 模型迭代與 TPU 算力進展）", "hot": False}],
+    "2027-05-25": [{"time": "00:00", "type": "MACRO", "title": "🇺🇸 Microsoft Build 開發者大會（Azure 雲端 AI 基礎設施與自研晶片）", "hot": False}],
+    "2027-06-07": [{"time": "01:00", "type": "MACRO", "title": "🇺🇸 Apple WWDC 全球開發者大會（iOS 新系統與 Apple Intelligence）", "hot": False}],
+    "2027-09-08": [{"time": "01:00", "type": "MACRO", "title": "🔥 🇺🇸 Apple 秋季新品發表會（新一代 iPhone 與自研晶片・牽動蘋概股）", "hot": True}],
+    "2027-11-29": [{"time": "00:30", "type": "MACRO", "title": "🔥 🇺🇸 AWS re:Invent 雲端運算大會（Trainium 自研 ASIC 與資料中心架構）", "hot": True}]
+}
+
+# =====================================================================
+# 3. 納入行事曆自動追蹤的台美企業名單
+#    台灣核心 5 檔：台積電(2330)、鴻海(2317)、聯發科(2454)、台達電(2308)、台光電(2383)
+# =====================================================================
 TRACKED_EARNINGS_COMPANIES = [
     {"symbol": "NVDA", "name": "NVIDIA 輝達", "market": "US", "hot": True},
     {"symbol": "AVGO", "name": "Broadcom 博通", "market": "US", "hot": True},
@@ -87,13 +97,12 @@ TRACKED_EARNINGS_COMPANIES = [
     {"symbol": "COHR", "name": "Coherent", "market": "US", "hot": False},
     {"symbol": "HPQ", "name": "HP 惠普", "market": "US", "hot": False},
     {"symbol": "DELL", "name": "Dell 戴爾", "market": "US", "hot": True},
+    # 台灣首批納入行事曆追蹤之 5 檔核心權值與 AI 指標股
     {"symbol": "2330.TW", "name": "台積電 (2330)", "market": "TW", "hot": True},
-    {"symbol": "2454.TW", "name": "聯發科 (2454)", "market": "TW", "hot": True},
     {"symbol": "2317.TW", "name": "鴻海 (2317)", "market": "TW", "hot": True},
-    {"symbol": "3231.TW", "name": "緯創 (3231)", "market": "TW", "hot": False},
-    {"symbol": "2382.TW", "name": "廣達 (2382)", "market": "TW", "hot": True},
-    {"symbol": "2308.TW", "name": "台達電 (2308)", "market": "TW", "hot": False},
-    {"symbol": "2383.TW", "name": "台光電 (2383)", "market": "TW", "hot": False}
+    {"symbol": "2454.TW", "name": "聯發科 (2454)", "market": "TW", "hot": True},
+    {"symbol": "2308.TW", "name": "台達電 (2308)", "market": "TW", "hot": True},
+    {"symbol": "2383.TW", "name": "台光電 (2383)", "market": "TW", "hot": True}
 ]
 
 STOCK_TO_TW_GROUP = {
@@ -178,15 +187,6 @@ def clean_num(val_str):
         return f if is_valid_num(f) else 0.0
     except:
         return 0.0
-
-def safe_get_json(url, params=None, timeout=15):
-    res = requests.get(url, params=params, headers=HEADERS, timeout=timeout)
-    if res.status_code != 200:
-        return None
-    txt = res.text.strip()
-    if not txt or not (txt.startswith("{") or txt.startswith("[")):
-        return None
-    return json.loads(txt)
 
 def parse_md_from_any_date_str(d_str):
     s = str(d_str).strip()
@@ -644,17 +644,8 @@ def get_tw_chips(existing_chips):
     return chips
 
 # =====================================================================
-# 第 4 分頁模組：搭配每日 07:00 更新滾入（前 50 名市值加權，每月更新名單）
+# 獨立第 4 分頁：上市外資持股水位 & 上市大盤本益比（全市場市值調和精算）
 # =====================================================================
-
-DEFAULT_TOP50_SYMBOLS = [
-    "2330", "2454", "2317", "2308", "2881", "2882", "2382", "3711", "2891", "2886",
-    "1216", "2002", "2412", "3008", "2884", "2885", "3231", "2303", "1301", "1303",
-    "2603", "2892", "2379", "2880", "3034", "2345", "2383", "3661", "3017", "6669",
-    "2207", "1101", "5880", "2883", "2887", "2609", "2615", "2357", "4938", "2408",
-    "3037", "6505", "1590", "2912", "5871", "9910", "1326", "2890", "2327", "3443"
-]
-
 def _extract_by_key_keywords(item_dict, keywords):
     for k, v in item_dict.items():
         ks = str(k)
@@ -669,12 +660,16 @@ def _is_clean_val_rec(rec):
     fp = clean_num(rec.get("foreign_pct", 0))
     if pe == 114.0:
         return False
-    return (8.0 <= pe <= 45.0) or (30.0 <= fp <= 70.0)
+    return (8.0 <= pe <= 45.0) or (30.0 <= fp <= 55.0)
 
-def _get_twse_price_map():
+def _fetch_all_openapi_valuation():
+    pe = foreign_pct = foreign_trillion = 0.0
+    trade_date_iso = ""
+    trade_date_md = ""
+
     price_map = {}
     try:
-        res_px = safe_get_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", timeout=15)
+        res_px = requests.get("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", headers=HEADERS, timeout=15).json()
         if isinstance(res_px, list):
             for row in res_px:
                 c = str(_extract_by_key_keywords(row, ["Code", "證券代號"])).strip()
@@ -682,86 +677,43 @@ def _get_twse_price_map():
                 if c and cp > 0:
                     price_map[c] = cp
     except Exception as e:
-        print(f"TWSE STOCK_DAY_ALL error: {e}")
-    return price_map
+        print(f"OpenAPI STOCK_DAY_ALL error: {e}")
 
-def _resolve_top50_symbols(existing_meta, price_map):
-    curr_ym = NOW.strftime("%Y-%m")
-    saved_ym = (existing_meta or {}).get("month", "")
-    saved_syms = [str(s).strip() for s in (existing_meta or {}).get("symbols", []) if str(s).strip()]
-
-    is_after_close = (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 30))
-    need_refresh = (len(saved_syms) < 20) or (saved_ym != curr_ym and is_after_close and NOW.weekday() < 5)
-
-    if not need_refresh and saved_syms:
-        return existing_meta
-
-    try:
-        res_qf = safe_get_json("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", timeout=15)
-        cap_ranked = []
-        if isinstance(res_qf, list) and len(res_qf) > 100:
-            for item in res_qf:
-                c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
-                cp = price_map.get(c, 0.0)
-                issued = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
-                if len(c) == 4 and c.isdigit() and cp > 0 and issued > 0:
-                    cap_ranked.append((issued * cp, c))
-        if len(cap_ranked) >= 50:
-            cap_ranked.sort(key=lambda x: x[0], reverse=True)
-            top50 = [c for _, c in cap_ranked[:50]]
-            return {
-                "month": curr_ym,
-                "updated_date": NOW.strftime("%Y-%m-%d"),
-                "symbols": top50
-            }
-    except Exception as e:
-        print(f"Top50 ranking fetch error: {e}")
-
-    if saved_syms:
-        return {
-            "month": saved_ym or curr_ym,
-            "updated_date": (existing_meta or {}).get("updated_date", NOW.strftime("%Y-%m-%d")),
-            "symbols": saved_syms[:50]
-        }
-
-    return {
-        "month": curr_ym,
-        "updated_date": "seed",
-        "symbols": DEFAULT_TOP50_SYMBOLS
-    }
-
-def _fetch_finmind_shareholding_rows(stock_id, start_date_str, end_date_str):
-    params = {
-        "dataset": "TaiwanStockShareholding",
-        "data_id": stock_id,
-        "start_date": start_date_str,
-        "end_date": end_date_str
-    }
-    j = safe_get_json("https://api.finmindtrade.com/api/v4/data", params=params, timeout=15)
-    if isinstance(j, dict) and j.get("msg") == "success" and isinstance(j.get("data"), list):
-        return j["data"]
-    return []
-
-def _fetch_twse_latest_pe_and_cap(price_map):
-    pe = 0.0
-    trade_date_iso = ""
-    trade_date_md = ""
     mkt_cap_map = {}
-
     try:
-        res_qf = safe_get_json("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", timeout=15)
-        if isinstance(res_qf, list):
+        res_qf = requests.get("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", headers=HEADERS, timeout=15).json()
+        if isinstance(res_qf, list) and len(res_qf) > 100:
+            total_mkt_ntd = 0.0
+            foreign_mkt_ntd = 0.0
             for item in res_qf:
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
                 cp = price_map.get(c, 0.0)
-                issued = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
-                if c and cp > 0 and issued > 0:
-                    mkt_cap_map[c] = issued * cp
-    except Exception:
-        pass
+                if cp <= 0:
+                    continue
+
+                issued_shares = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
+                foreign_shares = clean_num(_extract_by_key_keywords(item, ["ForeignInvestorsShareholding", "外資及陸資持股數"]))
+                foreign_ratio_direct = clean_num(_extract_by_key_keywords(item, ["ForeignInvestorsShareholdingRatio", "外資及陸資持股比率"]))
+
+                if issued_shares > 0:
+                    cap_ntd = issued_shares * cp
+                    mkt_cap_map[c] = cap_ntd
+                    total_mkt_ntd += cap_ntd
+                    if foreign_shares > 0:
+                        foreign_mkt_ntd += foreign_shares * cp
+                    elif 0 < foreign_ratio_direct <= 100.0:
+                        foreign_mkt_ntd += cap_ntd * (foreign_ratio_direct / 100.0)
+
+            if total_mkt_ntd > 0 and foreign_mkt_ntd > 0:
+                calc_fp = (foreign_mkt_ntd / total_mkt_ntd) * 100.0
+                if 30.0 <= calc_fp <= 55.0:
+                    foreign_pct = round(calc_fp, 2)
+                    foreign_trillion = round(foreign_mkt_ntd / 1e12, 2)
+    except Exception as e:
+        print(f"OpenAPI MI_QFIIS error: {e}")
 
     try:
-        res_bw = safe_get_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", timeout=15)
+        res_bw = requests.get("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", headers=HEADERS, timeout=15).json()
         if isinstance(res_bw, list) and len(res_bw) > 100:
             total_valid_cap = 0.0
             total_earnings_ntd = 0.0
@@ -774,82 +726,23 @@ def _fetch_twse_latest_pe_and_cap(price_map):
                         d = int(raw_d[5:7])
                         trade_date_iso = f"{y:04d}-{m:02d}-{d:02d}"
                         trade_date_md = f"{m:02d}/{d:02d}"
+
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
                 r_pe = clean_num(_extract_by_key_keywords(item, ["PEratio", "本益比"]))
                 cap = mkt_cap_map.get(c, 0.0)
+
                 if cap > 0 and 1.0 < r_pe < 250.0:
                     total_valid_cap += cap
                     total_earnings_ntd += (cap / r_pe)
+
             if total_valid_cap > 0 and total_earnings_ntd > 0:
                 calc_pe = total_valid_cap / total_earnings_ntd
                 if 8.0 <= calc_pe <= 45.0:
                     pe = round(calc_pe, 2)
     except Exception as e:
-        print(f"TWSE BWIBBU_ALL error: {e}")
+        print(f"OpenAPI BWIBBU_ALL error: {e}")
 
-    return trade_date_iso, trade_date_md, pe
-
-def _compute_top50_foreign_pct_map(top50_symbols, price_map, start_date_str, end_date_str):
-    by_date_agg = {}
-    for sym in top50_symbols:
-        cp = price_map.get(sym, 0.0)
-        if cp <= 0:
-            continue
-        rows = _fetch_finmind_shareholding_rows(sym, start_date_str, end_date_str)
-        for r in rows:
-            d_str = str(r.get("date", "")).strip()
-            if not d_str:
-                continue
-            f_shares = clean_num(r.get("ForeignInvestmentShares", 0))
-            ratio_pct = clean_num(r.get("ForeignInvestmentSharesRatio", 0))
-            if f_shares <= 0 and ratio_pct <= 0:
-                continue
-            if f_shares > 0 and ratio_pct > 0:
-                est_issued = f_shares / (ratio_pct / 100.0)
-            elif f_shares > 0:
-                est_issued = f_shares / 0.45
-            else:
-                continue
-
-            f_mkt = f_shares * cp
-            tot_mkt = est_issued * cp
-            bucket = by_date_agg.setdefault(d_str, {"f_mkt": 0.0, "tot_mkt": 0.0})
-            bucket["f_mkt"] += f_mkt
-            bucket["tot_mkt"] += tot_mkt
-
-    result_map = {}
-    for d_str, agg in by_date_agg.items():
-        if agg["tot_mkt"] > 0 and agg["f_mkt"] > 0:
-            fp = (agg["f_mkt"] / agg["tot_mkt"]) * 100.0
-            if 30.0 <= fp <= 70.0:
-                result_map[d_str] = {
-                    "foreign_pct": round(fp, 2),
-                    "foreign_trillion": round(agg["f_mkt"] / 1e12, 2)
-                }
-    return result_map
-
-def _align_series_to_twse(series_list, anchor_date="2026-12-04", twse_anchor_pe=21.63):
-    anchor_raw_pe = None
-    for d_iso, _, p_val in series_list:
-        if d_iso == anchor_date and p_val > 0:
-            anchor_raw_pe = float(p_val)
-            break
-    if anchor_raw_pe is None and series_list:
-        anchor_raw_pe = float(series_list[-1][2])
-
-    ratio = (float(twse_anchor_pe) / anchor_raw_pe) if (anchor_raw_pe and anchor_raw_pe > 0) else 1.0
-    aligned_map = {}
-    for d_iso, md_str, p_val in series_list:
-        adj_pe = round(float(p_val) * ratio, 2)
-        if 8.0 <= adj_pe <= 45.0:
-            aligned_map[d_iso] = {
-                "date": d_iso,
-                "md": md_str,
-                "foreign_pct": 0.0,
-                "foreign_trillion": 0.0,
-                "pe": adj_pe
-            }
-    return aligned_map
+    return trade_date_iso, trade_date_md, foreign_pct, foreign_trillion, pe
 
 def get_twse_market_valuation(existing_val):
     existing_val = existing_val or {}
@@ -857,74 +750,36 @@ def get_twse_market_valuation(existing_val):
     if not isinstance(history_list, list):
         history_list = []
 
-    price_map = _get_twse_price_map()
-    top50_meta = _resolve_top50_symbols(existing_val.get("top50_meta"), price_map)
-    top50_syms = top50_meta.get("symbols", DEFAULT_TOP50_SYMBOLS)
-
-    existing_fp_days = sum(1 for x in history_list if clean_num(x.get("foreign_pct", 0)) > 0)
-    # 每日 07:00 早報時段（NOW.hour < 10）或尚未建立基準時才滾入最新數值；15:30 盤後維持既有數值
-    should_roll_today = (NOW.hour < 10) or (existing_fp_days < 45)
-
-    if not should_roll_today and history_list and existing_val.get("pe"):
-        out = dict(existing_val)
-        out["top50_meta"] = top50_meta
-        return out
-
-    t_iso, t_md, twse_pe = _fetch_twse_latest_pe_and_cap(price_map)
-    twse_ref_pe = twse_pe if twse_pe > 0 else 21.63
-
-    by_date = _align_series_to_twse(RAW_65D_PE_SERIES, anchor_date="2026-12-04", twse_anchor_pe=twse_ref_pe)
-
+    by_date = {}
     for item in history_list:
         if _is_clean_val_rec(item) and item.get("date"):
-            d_key = item["date"]
-            base = by_date.get(d_key, {
-                "date": d_key,
-                "md": item.get("md", d_key[5:].replace("-", "/")),
-                "foreign_pct": 0.0,
-                "foreign_trillion": 0.0,
-                "pe": 0.0
-            })
-            item_pe = clean_num(item.get("pe", 0))
-            if item_pe > 0 and item_pe != 114.0:
-                base["pe"] = round(item_pe, 2)
-            item_fp = clean_num(item.get("foreign_pct", 0))
-            if item_fp > 0:
-                base["foreign_pct"] = round(item_fp, 2)
-            item_trl = clean_num(item.get("foreign_trillion", 0))
-            if item_trl > 0:
-                base["foreign_trillion"] = round(item_trl, 2)
-            by_date[d_key] = base
+            by_date[item["date"]] = item
 
-    end_str = NOW.strftime("%Y-%m-%d")
-    start_str = (NOW - datetime.timedelta(days=100 if existing_fp_days < 45 else 7)).strftime("%Y-%m-%d")
+    t_iso, t_md, fp, trl, pe = _fetch_all_openapi_valuation()
+    print(f"[OpenAPI 全市場精算] 日期={t_iso or '今日'}, 外資持股水位={fp}% ({trl}兆), 上市大盤本益比={pe}倍")
 
-    fp_map = _compute_top50_foreign_pct_map(top50_syms, price_map, start_str, end_str)
-    for d_str, fp_info in fp_map.items():
-        md_str = d_str[5:].replace("-", "/")
-        entry = by_date.get(d_str, {
-            "date": d_str,
-            "md": md_str,
-            "foreign_pct": 0.0,
-            "foreign_trillion": 0.0,
-            "pe": twse_ref_pe
-        })
-        entry["foreign_pct"] = fp_info["foreign_pct"]
-        entry["foreign_trillion"] = fp_info["foreign_trillion"]
-        by_date[d_str] = entry
+    if not t_iso:
+        last_bd = NOW - datetime.timedelta(days=1 if NOW.weekday() == 5 else (2 if NOW.weekday() == 6 else 0))
+        t_iso = last_bd.strftime("%Y-%m-%d")
+        t_md = last_bd.strftime("%m/%d")
 
-    if t_iso and twse_pe > 0:
-        prev_day = by_date.get(t_iso, {})
-        by_date[t_iso] = {
-            "date": t_iso,
-            "md": t_md,
-            "foreign_pct": prev_day.get("foreign_pct", 0.0),
-            "foreign_trillion": prev_day.get("foreign_trillion", 0.0),
-            "pe": twse_pe
-        }
+    rec = {
+        "date": t_iso,
+        "md": t_md,
+        "foreign_pct": fp,
+        "foreign_trillion": trl,
+        "pe": pe
+    }
+    if _is_clean_val_rec(rec):
+        prev_rec = by_date.get(t_iso, {})
+        for k in ["foreign_pct", "foreign_trillion", "pe"]:
+            if rec.get(k, 0) <= 0 and prev_rec.get(k, 0) > 0:
+                rec[k] = prev_rec[k]
+        by_date[t_iso] = rec
 
     sorted_dates = sorted(by_date.keys())[-60:]
     clean_history = [by_date[d] for d in sorted_dates]
+
     if not clean_history:
         return {}
 
@@ -936,7 +791,7 @@ def get_twse_market_valuation(existing_val):
         if not vals:
             return {"current": 0.0, "diff": 0.0, "min60": 0.0, "max60": 0.0}
         curr_v = float(latest.get(key, vals[-1]))
-        prev_v = float(prev.get(key, curr_v)) if is_valid_num(prev.get(key)) and float(prev.get(key, 0)) > 0 else curr_v
+        prev_v = float(prev.get(key, curr_v))
         return {
             "current": round(curr_v, 2),
             "diff": round(curr_v - prev_v, 2),
@@ -944,10 +799,10 @@ def get_twse_market_valuation(existing_val):
             "max60": round(max(vals), 2)
         }
 
+    print(f"上市外資持股水位與大盤本益比更新完成（累計保留 {len(clean_history)} 個交易日）")
     return {
-        "updated_date": latest.get("md", "12/04"),
-        "market_scope": "臺灣證券交易所 (TWSE) 上市總市值前 50 名市值加權",
-        "top50_meta": top50_meta,
+        "updated_date": latest.get("md", NOW.strftime("%m/%d")),
+        "market_scope": "臺灣證券交易所 (TWSE) 上市集中市場全體市值加權統計",
         "foreign_holding": {
             **calc_stats("foreign_pct"),
             "trillion_ntd": latest.get("foreign_trillion", 0.0)
@@ -956,6 +811,9 @@ def get_twse_market_valuation(existing_val):
         "history": clean_history
     }
 
+# =====================================================================
+# 4. 動態雙週財經行事曆與未來 48 小時倒數引擎（已依最新共識改版）
+# =====================================================================
 def fetch_upcoming_corporate_earnings(start_date, end_date):
     events_by_iso = {}
     for comp in TRACKED_EARNINGS_COMPANIES:
@@ -986,7 +844,7 @@ def fetch_upcoming_corporate_earnings(start_date, end_date):
                         title = f"{'🔥 ' if is_hot else ''}{cname} ({sym}) 盤後財報公布（台灣時間清晨）"
                         ev_time = "05:00"
                     else:
-                        title = f"{'🔥 ' if is_hot else ''}🇹🇼 {cname} 財報 / 法說會重點日"
+                        title = f"{'🔥 ' if is_hot else ''}🇹🇼 {cname} 財報公布 / 法說會重點日"
                         ev_time = "14:00"
                     events_by_iso[iso_str].append({
                         "time": ev_time,
@@ -1014,36 +872,56 @@ def build_dynamic_calendar_and_48h():
         iso_key = d.strftime("%Y-%m-%d")
         evs = []
 
+        # 1. 三大央行利率決策 & 美國重大總經數據
         if iso_key in CENTRAL_BANK_EVENTS:
             for item in CENTRAL_BANK_EVENTS[iso_key]:
                 evs.append(dict(item))
 
+        # 2. 台積電季度董事會 & 跨台美 11 場重大科技展會／開發者大會
+        if iso_key in SPECIAL_CORPORATE_AND_EXPO_EVENTS:
+            for item in SPECIAL_CORPORATE_AND_EXPO_EVENTS[iso_key]:
+                evs.append(dict(item))
+
+        # 3. 台美核心企業財報／法說會（含台灣首批 5 檔：台積電、鴻海、聯發科、台達電、台光電）
         if iso_key in corp_earnings_map:
             for item in corp_earnings_map[iso_key]:
                 evs.append(dict(item))
 
+        # 4. 每月營收公布追蹤（鎖定台積電 / 鴻海 / 聯發科 / 台達電 / 台光電）
         if d.day == 10:
-            evs.append({"time": "17:00", "type": "EARNINGS", "title": "🇹🇼 台股上市櫃上月合併營收公布截止日（追蹤台積電/鴻海/廣達等）", "hot": False})
+            evs.append({
+                "time": "17:00",
+                "type": "EARNINGS",
+                "title": "🇹🇼 台股上月合併營收公布截止日（重點追蹤：台積電、鴻海、聯發科、台達電、台光電）",
+                "hot": True
+            })
         elif d.day in (7, 8, 9) and d.weekday() == 0:
-            evs.append({"time": "14:00", "type": "EARNINGS", "title": "🇹🇼 台股上市櫃月營收密集公布期", "hot": False})
+            evs.append({
+                "time": "14:00",
+                "type": "EARNINGS",
+                "title": "🇹🇼 核心台企月營收密集公布期（台積電、鴻海、聯發科、台達電、台光電）",
+                "hot": False
+            })
 
-        if d.weekday() == 2:
-            if 15 <= d.day <= 21:
-                evs.append({"time": "13:30", "type": "MACRO", "title": "🔥 台指期與月選擇權結算日（留意尾盤波動）", "hot": True})
-            else:
-                evs.append({"time": "13:30", "type": "MACRO", "title": "台股週選擇權結算", "hot": False})
+        # 5. 期貨結算（已移除每週三週選擇權結算，僅保留每月第三個週三台指期與月選結算）
+        if d.weekday() == 2 and (15 <= d.day <= 21):
+            evs.append({
+                "time": "13:30",
+                "type": "MACRO",
+                "title": "🔥 台指期與月選擇權結算日（留意尾盤波動）",
+                "hot": True
+            })
 
+        # 6. 美國當週初領失業金人數
         if d.weekday() == 3:
-            evs.append({"time": "21:30", "type": "MACRO", "title": "美國當週初領失業金人數", "hot": False})
+            evs.append({
+                "time": "21:30",
+                "type": "MACRO",
+                "title": "美國當週初領失業金人數",
+                "hot": False
+            })
 
-        if not evs:
-            if d.weekday() == 0:
-                evs.append({"time": "09:00", "type": "MACRO", "title": "本週國際股市開盤與台股資金輪動觀察", "hot": False})
-            elif d.weekday() == 1:
-                evs.append({"time": "14:30", "type": "EARNINGS", "title": "台股上市櫃法說會與法人籌碼動向", "hot": False})
-            elif d.weekday() == 4:
-                evs.append({"time": "22:00", "type": "MACRO", "title": "美國週末前總經指標與科技股表現", "hot": False})
-
+        # 注：若當日無任何上述重要事件，不再硬塞通用例行文字，直接維持空陣列 [] 跳過
         evs.sort(key=lambda x: str(x.get("time", "99:99")).zfill(5))
         return evs
 
@@ -1070,13 +948,17 @@ def build_dynamic_calendar_and_48h():
         build_week(w2_mon, "下週提前預警 (W2)")
     ]
 
+    # 未來重要事件倒數（自動跳過無事件的空白日，往後抓取最近 3 筆重要排程）
     upcoming_48h = []
-    for offset in range(0, 10):
+    for offset in range(0, 14):
         d = today + datetime.timedelta(days=offset)
         if d.weekday() >= 5:
             continue
+        day_evs = get_events_for_date(d)
+        if not day_evs:
+            continue
         day_label = "今日" if offset == 0 else ("明日" if offset == 1 else f"{weekday_names[d.weekday()]} ({d.strftime('%m/%d')})")
-        for ev in get_events_for_date(d):
+        for ev in day_evs:
             tag_name = "央行/決戰" if ev.get("hot") else ("美台財報" if ev.get("type") == "EARNINGS" else "總經/結算")
             upcoming_48h.append({
                 "time": f"{day_label} {ev['time']}",
@@ -1219,7 +1101,7 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
         - one_liner（22字內）：點出美股震盪格局與內資／事件觀望重心。
         - points（3個重點，每個標題 4-7 字、內文 35 字內）：
           第 1 點：具體分析「外資、投信買賣超」與「上市／上櫃融資餘額增減」，判斷內資中小型股熱度或散戶槓桿動向。
-          第 2 點：點名「未來 48 小時即將發生的重大財經事件」（參考：{json.dumps(upcoming_48h[:2], ensure_ascii=False)}），提醒事件前夕的資金避險或押寶節奏。
+          第 2 點：點名「即將發生的重大財經事件」（參考：{json.dumps(upcoming_48h[:2], ensure_ascii=False)}），提醒事件前夕的資金避險或押寶節奏。
           第 3 點：結合台幣匯率、美債殖利率或 VIX 變化，給出偏多進攻、區間震盪或減碼觀望的具體節奏建議。
         """
 
@@ -1242,9 +1124,9 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
     """
 
     candidate_models = [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash",
-        "gemini-2.5-flash"
+        "gemini-2.5-flash",
+        "gemini-2.0-flash",
+        "gemini-1.5-flash"
     ]
     for m_name in candidate_models:
         try:
@@ -1252,10 +1134,12 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
             text = response.text.strip().removeprefix("```json").removesuffix("```").strip()
             parsed = json.loads(text)
             if parsed.get("one_liner") and isinstance(parsed.get("points"), list) and len(parsed["points"]) >= 3:
+                print(f"AI 摘要生成成功（模式：{mode} / 模型：{m_name}）")
                 return parsed
         except Exception as e:
             print(f"模型 {m_name} 呼叫失敗: {e}")
 
+    print(f"AI 模型皆無法連線，自動切換至雙模式規則引擎（模式：{mode}）")
     return build_rule_based_brief(market_data, tw_chips, upcoming_48h)
 
 def sanitize_json_obj(obj):
