@@ -74,7 +74,6 @@
         </div>
       </div>
 
-      <!-- 分頁導覽列（第 3 個分頁為 🖼️ 台股盤後資訊） -->
       <div class="flex items-center gap-2.5 mt-4 overflow-x-auto pb-1">
         <button onclick="switchTab('brief', this)" id="btn-brief" class="tab-active px-4 py-2.5 rounded-xl text-[15px] sm:text-base transition whitespace-nowrap">
           📊 每日盤前早報
@@ -97,7 +96,6 @@
 
   <main class="max-w-7xl mx-auto px-4 pt-5">
 
-    <!-- 分頁 1：每日盤前早報 -->
     <section id="tab-brief" class="space-y-6">
       <div class="bg-gradient-to-r from-amber-500/15 via-slate-900 to-slate-900 border border-amber-500/40 rounded-2xl p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
@@ -195,16 +193,30 @@
         </div>
       </div>
 
-      <div class="card-bg rounded-2xl p-4 sm:p-5">
-        <div class="flex items-center gap-2 mb-3.5">
+      <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center gap-2">
           <span class="px-2.5 py-0.5 rounded bg-amber-500 text-slate-950 text-xs sm:text-sm font-black">觀點</span>
           <h3 class="text-lg sm:text-xl font-black text-white">今日看盤邏輯與觀察重點</h3>
         </div>
         <div id="ai-points" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+        <!-- 橫式獨立卡片：頻道重點摘錄（3 點放在同一個格子內以條列式呈現） -->
+        <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-bold">📺 頻道重點摘錄</span>
+              <span class="text-base font-bold text-white">小綾談世界財經</span>
+              <span id="channel-pub-date" class="text-xs text-slate-400 font-mono-num"></span>
+            </div>
+            <a id="channel-video-link" href="https://www.youtube.com/channel/UC0SDKT4nH1JRYfPsAJV02yQ" target="_blank" rel="noopener noreferrer" class="text-xs sm:text-sm text-amber-400 hover:text-amber-300 underline font-medium truncate max-w-md">
+              <span id="channel-video-title">查看最新影片</span> →
+            </a>
+          </div>
+          <ul id="channel-brief-list" class="space-y-2 text-[15px] text-slate-200 leading-relaxed list-none"></ul>
+        </div>
       </div>
     </section>
 
-    <!-- 分頁 2：雙週財經行事曆 -->
     <section id="tab-calendar" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -220,7 +232,6 @@
       <div id="calendar-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
     </section>
 
-    <!-- 分頁 3（新增）：台股盤後資訊 -->
     <section id="tab-afterhours" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -256,7 +267,6 @@
       </div>
     </section>
 
-    <!-- 分頁 4：財報與台股供應鏈 -->
     <section id="tab-earnings" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5">
         <h2 class="text-lg sm:text-xl font-black text-white">美股關鍵財報與台股供應鏈連動對照</h2>
@@ -265,7 +275,6 @@
       <div id="earnings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- 分頁 5：上市本益比與外資持股比例 -->
     <section id="tab-valuation" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
@@ -357,8 +366,8 @@
     }
 
     const FALLBACK_DATA = {
-      updated_at: "2026/12/07 15:30",
-      version_label: "盤後籌碼更新版",
+      updated_at: "2026/12/08 07:00",
+      version_label: "盤前早報版",
       ai_brief: {
         one_liner: "美股高檔震盪，盤面聚焦內資籌碼與雙週重磅事件節奏",
         points: [
@@ -366,6 +375,14 @@
           { title: "台指期夜盤穩盤力道", desc: "觀察夜盤收盤點數與現貨價差，掌握開盤權值股表現。" },
           { title: "重磅央行決議前節奏", desc: "緊盯未來 48 小時總經與美台財報時程，事件前避免過度追高。" }
         ]
+      },
+      channel_brief: {
+        title: "台股暴跌2077點！AI供應鏈為何跌最重？輝達出貨風波＋星期二關鍵觀察｜小綾談世界財經",
+        published_md: "12/07",
+        url: "http://www.youtube.com/watch?v=vDE7GYbajTw",
+        market_group: "大盤重挫、AI 伺服器材料與電源散熱承壓較重，客製化晶片跌幅相對較小，電信與部分資安股相對抗跌。",
+        news_chips: "輝達出貨與合規審查消息引發短線恐慌與停損，法人賣超金額雖未極端放大，仍需留意融資槓桿是否出清。",
+        watch_points: "留意跌停鎖死個股能否打開止跌、美股 AI 股走勢，以及本週財報、利率決策與總經數據公布時程。"
       },
       us_market: {
         market_status: { is_closed: false, last_trade_date: "", label: "" },
@@ -385,9 +402,9 @@
       },
       market_valuation: {
         updated_date: "12/04",
-        foreign_holding: { current: 54.20, diff: 0.12, min60: 52.80, max60: 55.90, trillion_ntd: 38.5 },
+        foreign_holding: { current: 54.33, diff: -0.02, min60: 54.32, max60: 56.18, trillion_ntd: 57.34 },
         pe: { current: 21.63, diff: 0.0, min60: 19.0, max60: 26.14 },
-        history: [{ date: "2026-12-04", md: "12/04", foreign_pct: 54.20, foreign_trillion: 38.5, pe: 21.63 }]
+        history: [{ date: "2026-12-04", md: "12/04", foreign_pct: 54.33, foreign_trillion: 57.34, pe: 21.63 }]
       },
       upcoming_48h: [], calendar_weeks: [], earnings_chain: []
     };
@@ -413,6 +430,32 @@
       if (num > 0) return { text: `+${num.toFixed(1)}${unit}`, cls: "text-rose-400" };
       if (num < 0) return { text: `${num.toFixed(1)}${unit}`, cls: "text-emerald-400" };
       return { text: `0.0${unit}`, cls: "text-slate-300" };
+    }
+
+    function renderChannelBrief(cb) {
+      const data = (cb && typeof cb === "object") ? cb : FALLBACK_DATA.channel_brief;
+      const pubEl = document.getElementById("channel-pub-date");
+      const linkEl = document.getElementById("channel-video-link");
+      const titleEl = document.getElementById("channel-video-title");
+      const listEl = document.getElementById("channel-brief-list");
+
+      if (pubEl) pubEl.textContent = data.published_md ? `(${data.published_md})` : "";
+      if (linkEl && data.url) linkEl.href = data.url;
+      if (titleEl) titleEl.textContent = data.title || "查看最新影片";
+
+      if (listEl) {
+        const items = [
+          { num: "①", label: "盤面與族群", text: data.market_group || FALLBACK_DATA.channel_brief.market_group },
+          { num: "②", label: "消息與籌碼", text: data.news_chips || FALLBACK_DATA.channel_brief.news_chips },
+          { num: "③", label: "後續觀察點", text: data.watch_points || FALLBACK_DATA.channel_brief.watch_points }
+        ];
+        listEl.innerHTML = items.map(it => `
+          <li class="flex items-start gap-2">
+            <span class="font-bold text-amber-400 shrink-0">${it.num} ${it.label}：</span>
+            <span class="text-slate-200">${it.text}</span>
+          </li>
+        `).join("");
+      }
     }
 
     function renderDashboard(data) {
@@ -558,6 +601,8 @@
           <p class="text-[15px] text-slate-200 leading-relaxed">${p.desc}</p>
         </div>
       `).join("");
+
+      renderChannelBrief(data.channel_brief);
 
       renderCalendar(pickList(data.calendar_weeks, FALLBACK_DATA.calendar_weeks), 'all');
 
