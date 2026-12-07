@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/07 09:57",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/07 15:26",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -28,13 +28,13 @@
         "change_pct": -6.4
       },
       {
-        "symbol": "TXN · 12/04夜盤",
+        "symbol": "TXN · 12/07夜盤",
         "name": "台指期夜盤",
-        "trade_date": "12/04",
+        "trade_date": "12/07",
         "is_stale": false,
-        "price": 40698.0,
-        "change_pct": 0.04,
-        "diff_pts": 16.0
+        "price": 39211.0,
+        "change_pct": 0.77,
+        "diff_pts": 300.0
       }
     ],
     "mag7": [
@@ -149,8 +149,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 83.9,
-        "change_pct": 0.9
+        "price": 84.57,
+        "change_pct": 1.71
       },
       {
         "symbol": "^VIX",
@@ -161,14 +161,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.98,
-        "change_pct": 0.08
+        "price": 104.91,
+        "change_pct": 0.01
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.003,
-        "change_pct": 0.26
+        "price": 32.972,
+        "change_pct": 0.16
       }
     ],
     "market_status": {
@@ -178,18 +178,18 @@
     }
   },
   "tw_chips": {
-    "date": "12/04",
+    "date": "12/07",
     "is_closed": false,
-    "status_label": "顯示前日 12/04 收盤籌碼",
+    "status_label": "顯示前日 12/07 收盤籌碼",
     "institutional": {
-      "foreign": -412.2,
-      "trust": 74.1,
-      "dealer": -49.2,
-      "total": -387.3
+      "foreign": -107.1,
+      "trust": -67.8,
+      "dealer": -32.5,
+      "total": -207.4
     },
     "margin": {
       "date": "12/04",
-      "status_label": "12/04 最新結算",
+      "status_label": "12/04 數據（當日約 21:30 公布）",
       "twse_balance": 4369.8,
       "twse_diff": -9.1,
       "tpex_balance": 1336.3,
@@ -644,11 +644,11 @@
       },
       {
         "title": "夜盤抗跌與開盤力道",
-        "desc": "12/04夜盤收 40,698 點（+16 點 / +0.04%），觀察開盤後缺口支撐強弱。"
+        "desc": "12/07夜盤收 39,211 點（+300 點 / +0.77%），觀察開盤後缺口支撐強弱。"
       },
       {
         "title": "外資現貨順勢追價觀察",
-        "desc": "前日外資 -412.2 億、投信 +74.1 億，觀察外資今日現貨是否順勢擴大買賣超。"
+        "desc": "前日外資 -107.1 億、投信 -67.8 億，觀察外資今日現貨是否順勢擴大買賣超。"
       }
     ]
   },
