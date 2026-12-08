@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/08 08:23",
+  "updated_at": "2026/12/08 09:59",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -41,102 +41,102 @@
       {
         "symbol": "AAPL",
         "name": "Apple",
-        "price": 349.46,
-        "change_pct": 1.04
+        "price": 345.87,
+        "change_pct": -0.28
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
-        "price": 458.57,
-        "change_pct": 1.9
+        "price": 450.0,
+        "change_pct": -3.66
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
-        "price": 130.87,
-        "change_pct": -5.72
+        "price": 138.81,
+        "change_pct": -7.81
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
-        "price": 287.75,
-        "change_pct": 0.83
+        "price": 285.39,
+        "change_pct": -2.17
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
-        "price": 255.26,
-        "change_pct": 0.29
+        "price": 254.52,
+        "change_pct": -1.65
       },
       {
         "symbol": "META",
         "name": "Meta",
-        "price": 650.6,
-        "change_pct": 3.98
+        "price": 625.7,
+        "change_pct": -0.29
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
-        "price": 368.12,
-        "change_pct": -10.36
+        "price": 410.65,
+        "change_pct": -3.32
       }
     ],
     "semi": [
       {
         "symbol": "AMD",
         "name": "AMD",
-        "price": 428.69,
-        "change_pct": -4.98
+        "price": 451.14,
+        "change_pct": -8.01
       },
       {
         "symbol": "MU",
         "name": "美光",
-        "price": 678.12,
-        "change_pct": -6.73
+        "price": 727.08,
+        "change_pct": -4.47
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
-        "price": 55.64,
-        "change_pct": -4.91
+        "price": 58.51,
+        "change_pct": -7.22
       },
       {
         "symbol": "AVGO",
         "name": "博通",
-        "price": 310.22,
-        "change_pct": -2.19
+        "price": 317.18,
+        "change_pct": -7.82
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
-        "price": 146.71,
-        "change_pct": -3.42
+        "price": 151.91,
+        "change_pct": -5.91
       }
     ],
     "adr": [
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 340.8,
-        "change_pct": -4.91
+        "price": 358.41,
+        "change_pct": -4.69
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
-        "price": 32.16,
-        "change_pct": -5.88
+        "price": 34.17,
+        "change_pct": -4.26
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 13.27,
-        "change_pct": -4.12
+        "price": 13.84,
+        "change_pct": -4.35
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 50.7,
-        "change_pct": 3.03
+        "price": 49.21,
+        "change_pct": 1.07
       }
     ],
     "macro": [
@@ -149,8 +149,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 81.11,
-        "change_pct": -2.45
+        "price": 81.1,
+        "change_pct": -2.47
       },
       {
         "symbol": "^VIX",
@@ -161,14 +161,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.68,
-        "change_pct": -0.21
+        "price": 104.64,
+        "change_pct": -0.24
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.969,
-        "change_pct": -0.21
+        "price": 32.955,
+        "change_pct": -0.26
       }
     ],
     "market_status": {
@@ -692,19 +692,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "費半重挫與台積電ADR大跌拖累，夜盤重跌377點",
+    "one_liner": "費半重挫、台積電ADR大跌，夜盤續弱失守壓力區。",
     "points": [
       {
-        "title": "特斯拉重挫拖累",
-        "desc": "特斯拉暴跌10.36%、輝達跌5.72%，美股科技股重壓，今日台股AI概念與電動車供應鏈面臨沉重賣壓。"
+        "title": "美股重挫與受壓族群",
+        "desc": "NVIDIA大跌7.81%、AMD重挫8.01%，今日台股半導體與AI供應鏈將面臨龐大賣壓。"
       },
       {
-        "title": "夜盤跳空與壓力",
-        "desc": "台指期夜盤大跌377點至38534點收盤，開盤直接面臨跳空下殺壓力，需關注下方重要支撐防線。"
+        "title": "夜盤走勢與開盤壓力",
+        "desc": "台指期夜盤收在38534點，大跌377點（-0.97%），今日台股開盤恐直接面臨沉重跳空下行壓力。"
       },
       {
-        "title": "外資籌碼與調節",
-        "desc": "外資前日現貨大舉賣超107.1億元，預期今日將順勢調節電子權值股，盤勢偏向保守震盪。"
+        "title": "外資籌碼與追價意願",
+        "desc": "外資前日現貨大舉賣超206.8億元，在美股科技股重挫下，今日恐順勢調節電子權值股。"
       }
     ]
   },
@@ -719,22 +719,22 @@
   },
   "upcoming_48h": [
     {
-      "time": "今日 14:30",
-      "tag": "美台財報",
-      "title": "台股上市櫃法說會與法人籌碼動向",
-      "hot": false
-    },
-    {
-      "time": "明日 13:30",
-      "tag": "總經/結算",
-      "title": "台股週選擇權結算",
-      "hot": false
-    },
-    {
       "time": "週四 (12/10) 03:00",
       "tag": "央行/決戰",
       "title": "🔥 美國聯準會 FOMC 利率決議 & 經濟預測點陣圖（03:30 記者會）",
       "hot": true
+    },
+    {
+      "time": "週四 (12/10) 05:00",
+      "tag": "央行/決戰",
+      "title": "🔥 Broadcom 博通 (AVGO) 盤後財報公布（台灣時間清晨）",
+      "hot": true
+    },
+    {
+      "time": "週四 (12/10) 17:00",
+      "tag": "美台財報",
+      "title": "🇹🇼 台股上月合併營收公布截止日（追蹤台積電/鴻海/聯發科/台達電/台光電）",
+      "hot": false
     }
   ],
   "calendar_weeks": [
@@ -750,7 +750,7 @@
             {
               "time": "14:00",
               "type": "EARNINGS",
-              "title": "🇹🇼 台股上市櫃月營收密集公布期",
+              "title": "🇹🇼 台股月營收密集公布期（留意台積電/鴻海/聯發科/台達電/台光電）",
               "hot": false
             }
           ]
@@ -760,28 +760,14 @@
           "md": "12/08",
           "is_today": true,
           "is_past": false,
-          "events": [
-            {
-              "time": "14:30",
-              "type": "EARNINGS",
-              "title": "台股上市櫃法說會與法人籌碼動向",
-              "hot": false
-            }
-          ]
+          "events": []
         },
         {
           "date": "週三 12/09",
           "md": "12/09",
           "is_today": false,
           "is_past": false,
-          "events": [
-            {
-              "time": "13:30",
-              "type": "MACRO",
-              "title": "台股週選擇權結算",
-              "hot": false
-            }
-          ]
+          "events": []
         },
         {
           "date": "週四 12/10",
@@ -804,7 +790,7 @@
             {
               "time": "17:00",
               "type": "EARNINGS",
-              "title": "🇹🇼 台股上市櫃上月合併營收公布截止日（追蹤台積電/鴻海/廣達等）",
+              "title": "🇹🇼 台股上月合併營收公布截止日（追蹤台積電/鴻海/聯發科/台達電/台光電）",
               "hot": false
             },
             {
@@ -845,14 +831,7 @@
           "md": "12/14",
           "is_today": false,
           "is_past": false,
-          "events": [
-            {
-              "time": "09:00",
-              "type": "MACRO",
-              "title": "本週國際股市開盤與台股資金輪動觀察",
-              "hot": false
-            }
-          ]
+          "events": []
         },
         {
           "date": "週二 12/15",
