@@ -98,10 +98,8 @@ TRACKED_EARNINGS_COMPANIES = [
     {"symbol": "HPQ", "name": "HP 惠普", "market": "US", "hot": False},
     {"symbol": "DELL", "name": "Dell 戴爾", "market": "US", "hot": True},
     {"symbol": "2330.TW", "name": "台積電 (2330)", "market": "TW", "hot": True},
-    {"symbol": "2454.TW", "name": "聯發科 (2454)", "market": "TW", "hot": True},
     {"symbol": "2317.TW", "name": "鴻海 (2317)", "market": "TW", "hot": True},
-    {"symbol": "3231.TW", "name": "緯創 (3231)", "market": "TW", "hot": False},
-    {"symbol": "2382.TW", "name": "廣達 (2382)", "market": "TW", "hot": True},
+    {"symbol": "2454.TW", "name": "聯發科 (2454)", "market": "TW", "hot": True},
     {"symbol": "2308.TW", "name": "台達電 (2308)", "market": "TW", "hot": False},
     {"symbol": "2383.TW", "name": "台光電 (2383)", "market": "TW", "hot": False}
 ]
@@ -1219,26 +1217,63 @@ def build_dynamic_calendar_and_48h():
                 evs.append(dict(item))
 
         if d.day == 10:
-            evs.append({"time": "17:00", "type": "EARNINGS", "title": "🇹🇼 台股上市櫃上月合併營收公布截止日（追蹤台積電/鴻海/廣達等）", "hot": False})
+            evs.append({
+                "time": "17:00",
+                "type": "EARNINGS",
+                "title": "🇹🇼 台股上月合併營收公布截止日（追蹤台積電/鴻海/聯發科/台達電/台光電）",
+                "hot": False
+            })
         elif d.day in (7, 8, 9) and d.weekday() == 0:
-            evs.append({"time": "14:00", "type": "EARNINGS", "title": "🇹🇼 台股上市櫃月營收密集公布期", "hot": False})
+            evs.append({
+                "time": "14:00",
+                "type": "EARNINGS",
+                "title": "🇹🇼 台股月營收密集公布期（留意台積電/鴻海/聯發科/台達電/台光電）",
+                "hot": False
+            })
 
-        if d.weekday() == 2:
-            if 15 <= d.day <= 21:
-                evs.append({"time": "13:30", "type": "MACRO", "title": "🔥 台指期與月選擇權結算日（留意尾盤波動）", "hot": True})
-            else:
-                evs.append({"time": "13:30", "type": "MACRO", "title": "台股週選擇權結算", "hot": False})
+        # 台積電季度董事會（每年 2、5、8、11 月中旬前後，關注配息與 CapEx）
+        if d.month in (2, 5, 8, 11) and 10 <= d.day <= 12 and d.weekday() < 5:
+            evs.append({
+                "time": "14:30",
+                "type": "EARNINGS",
+                "title": "🔥 台積電 (2330) 季度董事會預警（留意季度配息與資本支出 CapEx 決議）",
+                "hot": True
+            })
+
+        # 重大科技展覽／發表會月份預警（待確切日期公布後可補入精準日）
+        if d.month == 4 and 20 <= d.day <= 24 and d.weekday() < 5:
+            evs.append({
+                "time": "10:00",
+                "type": "MACRO",
+                "title": "台積電技術論壇檔期預警（留意官方確切日程與先進製程／封裝藍圖）",
+                "hot": False
+            })
+        if d.month == 5 and 25 <= d.day <= 29 and d.weekday() < 5:
+            evs.append({
+                "time": "10:00",
+                "type": "MACRO",
+                "title": "COMPUTEX 台北國際電腦展前夕預警（留意 AI 伺服器、PC 與供應鏈發表會）",
+                "hot": False
+            })
+        if d.month == 10 and 5 <= d.day <= 9 and d.weekday() < 5:
+            evs.append({
+                "time": "10:00",
+                "type": "MACRO",
+                "title": "鴻海科技日 HHTD 檔期預警（留意官方確切日程與 AI／電動車／機器人合作案）",
+                "hot": False
+            })
+
+        # 移除每週三週選擇權結算，僅保留每月第三個週三「台指期與月選擇權結算日」
+        if d.weekday() == 2 and (15 <= d.day <= 21):
+            evs.append({
+                "time": "13:30",
+                "type": "MACRO",
+                "title": "🔥 台指期與月選擇權結算日（留意尾盤波動）",
+                "hot": True
+            })
 
         if d.weekday() == 3:
             evs.append({"time": "21:30", "type": "MACRO", "title": "美國當週初領失業金人數", "hot": False})
-
-        if not evs:
-            if d.weekday() == 0:
-                evs.append({"time": "09:00", "type": "MACRO", "title": "本週國際股市開盤與台股資金輪動觀察", "hot": False})
-            elif d.weekday() == 1:
-                evs.append({"time": "14:30", "type": "EARNINGS", "title": "台股上市櫃法說會與法人籌碼動向", "hot": False})
-            elif d.weekday() == 4:
-                evs.append({"time": "22:00", "type": "MACRO", "title": "美國週末前總經指標與科技股表現", "hot": False})
 
         evs.sort(key=lambda x: str(x.get("time", "99:99")).zfill(5))
         return evs
