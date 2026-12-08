@@ -1123,7 +1123,7 @@ def generate_channel_brief(existing_brief):
     """
 
     client = genai.Client(api_key=api_key)
-    for m_name in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite"]:
+    for m_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]:
         for attempt in range(2):
             try:
                 resp = client.models.generate_content(model=m_name, contents=prompt)
@@ -1438,9 +1438,9 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h):
     """
 
     candidate_models = [
+        "gemini-3.5-flash-lite",
         "gemini-2.5-flash",
-        "gemini-2.5-flash-lite",
-        "gemini-3.5-flash-lite"
+        "gemini-2.5-flash-lite"
     ]
     for m_name in candidate_models:
         try:
