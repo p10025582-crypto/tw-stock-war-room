@@ -1016,10 +1016,8 @@ def _fetch_latest_channel_video():
                         "url": f"https://www.youtube.com/watch?v={vid}",
                         "description": desc
                     })
-            for item in parsed_entries:
-                if "小綾談世界財經" in item["title"]:
-                    return item
             if parsed_entries:
+                print(f"[Channel Debug] RSS latest video: {parsed_entries[0]['video_id']} | {parsed_entries[0]['published_md']} | {parsed_entries[0]['title']}")
                 return parsed_entries[0]
     except Exception as e:
         print(f"RSS fetch error: {e}")
@@ -1028,26 +1026,14 @@ def _fetch_latest_channel_video():
         res_html = requests.get(f"{CHANNEL_URL}/videos", headers=HEADERS, timeout=12)
         if res_html.status_code == 200:
             matches = re.findall(r'"videoId":"([a-zA-Z0-9_-]{11})".*?"title":\{"runs":\[\{"text":"([^"]+)"\}\]', res_html.text)
-            seen = set()
-            for vid, t in matches:
-                if vid in seen:
-                    continue
-                seen.add(vid)
-                if "小綾談世界財經" in t:
-                    return {
-                        "video_id": vid,
-                        "title": t,
-                        "published_md": NOW.strftime("%m/%d"),
-                        "url": f"https://www.youtube.com/watch?v={vid}",
-                        "description": ""
-                    }
-            if seen:
-                first_vid = next(iter(seen))
+            if matches:
+                vid, t = matches[0]
+                print(f"[Channel Debug] HTML latest video: {vid} | {t}")
                 return {
-                    "video_id": first_vid,
-                    "title": "小綾談世界財經 最新影片",
+                    "video_id": vid,
+                    "title": t,
                     "published_md": NOW.strftime("%m/%d"),
-                    "url": f"https://www.youtube.com/watch?v={first_vid}",
+                    "url": f"https://www.youtube.com/watch?v={vid}",
                     "description": ""
                 }
     except Exception as e:
@@ -1083,14 +1069,12 @@ def generate_channel_brief(existing_brief):
         or "尚未取得最新影片摘要" in str(existing_brief.get("market_group", ""))
     )
 
-    if NOW.hour >= 10 and existing_brief.get("video_id") and not is_fallback_content:
-        return existing_brief
-
     latest_vid = _fetch_latest_channel_video()
     if not latest_vid:
         return existing_brief
 
-    if existing_brief.get("video_id") == latest_vid["video_id"] and not is_fallback_content:
+    vid_changed = existing_brief.get("video_id") != latest_vid["video_id"]
+    if not vid_changed and not is_fallback_content:
         return existing_brief
 
     transcript = _fetch_video_transcript_text(latest_vid["video_id"])
@@ -1104,9 +1088,9 @@ def generate_channel_brief(existing_brief):
             "title": latest_vid["title"],
             "published_md": latest_vid.get("published_md", ""),
             "url": latest_vid["url"],
-            "market_group": desc_text[:140] if desc_text else existing_brief["market_group"],
-            "news_chips": existing_brief["news_chips"],
-            "watch_points": existing_brief["watch_points"]
+            "market_group": desc_text[:140] if desc_text else (existing_brief["market_group"] if not vid_changed else "影片尚無字幕或說明文字，待後續更新摘要。"),
+            "news_chips": existing_brief["news_chips"] if not vid_changed else "影片最新上架，待字幕或重點素材就緒後自動補充。",
+            "watch_points": existing_brief["watch_points"] if not vid_changed else "可點擊上方影片連結前往 YouTube 查看最新解析。"
         }
 
     prompt = f"""
@@ -1146,8 +1130,8 @@ def generate_channel_brief(existing_brief):
         "published_md": latest_vid.get("published_md", ""),
         "url": latest_vid["url"],
         "market_group": source_text[:120].strip() + "...",
-        "news_chips": existing_brief["news_chips"],
-        "watch_points": existing_brief["watch_points"]
+        "news_chips": existing_brief["news_chips"] if not vid_changed else "摘要生成重試中，請稍後再重新整理。",
+        "watch_points": existing_brief["watch_points"] if not vid_changed else "可點擊上方影片連結前往 YouTube 查看最新解析。"
     }
 
 def fetch_upcoming_corporate_earnings(start_date, end_date):
@@ -1231,7 +1215,6 @@ def build_dynamic_calendar_and_48h():
                 "hot": False
             })
 
-        # 台積電季度董事會（每年 2、5、8、11 月中旬前後，關注配息與 CapEx）
         if d.month in (2, 5, 8, 11) and 10 <= d.day <= 12 and d.weekday() < 5:
             evs.append({
                 "time": "14:30",
@@ -1240,7 +1223,6 @@ def build_dynamic_calendar_and_48h():
                 "hot": True
             })
 
-        # 重大科技展覽／發表會月份預警（待確切日期公布後可補入精準日）
         if d.month == 4 and 20 <= d.day <= 24 and d.weekday() < 5:
             evs.append({
                 "time": "10:00",
@@ -1263,7 +1245,6 @@ def build_dynamic_calendar_and_48h():
                 "hot": False
             })
 
-        # 移除每週三週選擇權結算，僅保留每月第三個週三「台指期與月選擇權結算日」
         if d.weekday() == 2 and (15 <= d.day <= 21):
             evs.append({
                 "time": "13:30",
