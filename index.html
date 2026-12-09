@@ -12,8 +12,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
     }
     .panel-card {
-      background: linear-gradient(180deg, rgba(17, 24, 39, 0.95) 0%, rgba(11, 16, 28, 0.98) 100%);
-      border: 1px solid rgba(51, 65, 85, 0.7);
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(11, 16, 28, 0.99) 100%);
+      border: 1px solid rgba(71, 85, 105, 0.65);
     }
     .tab-btn {
       transition: all 0.15s ease;
@@ -21,7 +21,7 @@
     .tab-btn.active {
       background-color: #f59e0b;
       color: #090d16;
-      font-weight: 700;
+      font-weight: 800;
       border-color: #f59e0b;
     }
     .meter-bar {
@@ -49,9 +49,9 @@
     <!-- 頂部標題與 AI 定調 -->
     <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="space-y-2">
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-          <span class="tracking-wider uppercase font-semibold text-amber-400">TAIWAN & US MARKET BRIEF</span>
-          <span id="meta-updated-badge" class="px-2.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200">
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-slate-400">
+          <span class="tracking-wider uppercase font-bold text-amber-400">TAIWAN & US MARKET BRIEF</span>
+          <span id="meta-updated-badge" class="px-2.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-200 font-medium">
             更新：載入中...
           </span>
         </div>
@@ -65,39 +65,149 @@
         </div>
       </div>
 
-      <div class="panel-card rounded-xl p-3.5 lg:max-w-md w-full border-amber-500/30">
-        <div class="flex items-center justify-between text-xs mb-1">
+      <div class="panel-card rounded-xl p-4 lg:max-w-md w-full border-amber-500/40">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-1">
           <span class="font-bold text-amber-400">⚡ AI 盤勢一句話定調</span>
           <span class="text-slate-400">紅漲綠跌 · 台灣時間</span>
         </div>
-        <p id="ai-one-liner" class="text-sm sm:text-base font-bold text-white leading-snug">
+        <p id="ai-one-liner" class="text-base sm:text-lg font-bold text-white leading-snug">
           載入最新盤勢定調中...
         </p>
       </div>
     </header>
 
     <!-- 分頁導覽列 -->
-    <nav class="flex flex-wrap gap-2">
-      <button type="button" data-tab="brief" class="tab-btn px-3.5 py-2 rounded-lg text-sm border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500">
+    <nav class="flex flex-wrap gap-2" id="main-tabs">
+      <button type="button" data-tab="brief" class="tab-btn active px-4 py-2.5 rounded-lg text-sm sm:text-base border border-amber-400">
         📊 每日盤前早報
       </button>
-      <button type="button" data-tab="calendar" class="tab-btn px-3.5 py-2 rounded-lg text-sm border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500">
+      <button type="button" data-tab="calendar" class="tab-btn px-4 py-2.5 rounded-lg text-sm sm:text-base border border-slate-700 bg-slate-900/90 text-slate-300 hover:border-slate-500">
         🗓️ 雙週財經行事曆
       </button>
-      <button type="button" data-tab="chips" class="tab-btn px-3.5 py-2 rounded-lg text-sm border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500">
+      <button type="button" data-tab="chips" class="tab-btn px-4 py-2.5 rounded-lg text-sm sm:text-base border border-slate-700 bg-slate-900/90 text-slate-300 hover:border-slate-500">
         📈 台股盤後資訊
       </button>
-      <button type="button" data-tab="chain" class="tab-btn px-3.5 py-2 rounded-lg text-sm border border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500">
+      <button type="button" data-tab="chain" class="tab-btn px-4 py-2.5 rounded-lg text-sm sm:text-base border border-slate-700 bg-slate-900/90 text-slate-300 hover:border-slate-500">
         🔗 財報與台股供應鏈
       </button>
-      <button type="button" data-tab="valuation" class="tab-btn active px-3.5 py-2 rounded-lg text-sm border border-amber-400">
+      <button type="button" data-tab="valuation" class="tab-btn px-4 py-2.5 rounded-lg text-sm sm:text-base border border-slate-700 bg-slate-900/90 text-slate-300 hover:border-slate-500">
         📈 上市本益比與外資持股比例
       </button>
     </nav>
 
-    <!-- 分頁 5：上市本益比與外資持股比例 -->
-    <section id="view-valuation" class="space-y-5">
-      <!-- 口徑說明橫幅 -->
+    <!-- ================= 分頁 1：每日盤前早報 ================= -->
+    <section id="view-brief" class="tab-panel space-y-5">
+      <!-- AI 三大戰情重點 + 未來48小時倒數 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 panel-card rounded-xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white">🎯 今日盤前三大戰情重點</h2>
+            <span id="us-closed-badge" class="hidden px-2.5 py-0.5 rounded text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-400/40"></span>
+          </div>
+          <div id="ai-points-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="panel-card rounded-xl p-5 space-y-3">
+          <h2 class="text-lg font-bold text-white">⏳ 未來 48 小時重要事件</h2>
+          <div id="upcoming-48h-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- 小綾談世界財經 重點摘錄 -->
+      <div class="panel-card rounded-xl p-5 space-y-3 border-amber-500/30">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">YT 最新節目</span>
+            <h2 class="text-lg font-bold text-white">🎙️ 「小綾談世界財經」重點摘錄</h2>
+          </div>
+          <a id="channel-video-link" href="https://www.youtube.com/channel/UC0SDKT4nH1JRYfPsAJV02yQ" target="_blank" rel="noopener noreferrer"
+             class="text-xs sm:text-sm font-semibold text-amber-400 hover:text-amber-300 underline">
+            載入最新集數標題...
+          </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+          <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-3.5 space-y-1">
+            <div class="font-bold text-amber-400">1. 盤面與族群重點</div>
+            <p id="ch-market-group" class="text-slate-200 leading-relaxed">--</p>
+          </div>
+          <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-3.5 space-y-1">
+            <div class="font-bold text-sky-400">2. 消息與籌碼重點</div>
+            <p id="ch-news-chips" class="text-slate-200 leading-relaxed">--</p>
+          </div>
+          <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-3.5 space-y-1">
+            <div class="font-bold text-emerald-400">3. 後續觀察點</div>
+            <p id="ch-watch-points" class="text-slate-200 leading-relaxed">--</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 美股四大指數與台指期夜盤（5欄並列） -->
+      <div class="panel-card rounded-xl p-5 space-y-3">
+        <h2 class="text-lg font-bold text-white">🇺🇸 美股四大指數 & 台指期夜盤（05:00 收盤）</h2>
+        <div id="us-indices-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- 科技七巨頭 / 半導體 / ADR / 宏觀 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="panel-card rounded-xl p-5 space-y-3">
+          <h2 class="text-base sm:text-lg font-bold text-white">💻 科技七巨頭 (Magnificent 7)</h2>
+          <div id="us-mag7-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+        <div class="panel-card rounded-xl p-5 space-y-3">
+          <h2 class="text-base sm:text-lg font-bold text-white">🔌 半導體指標股</h2>
+          <div id="us-semi-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+        <div class="panel-card rounded-xl p-5 space-y-3">
+          <h2 class="text-base sm:text-lg font-bold text-white">🇹🇼 台灣 ADR 表現</h2>
+          <div id="us-adr-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+        <div class="panel-card rounded-xl p-5 space-y-3">
+          <h2 class="text-base sm:text-lg font-bold text-white">🌐 總經利率、原油與匯率</h2>
+          <div id="us-macro-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 分頁 2：雙週財經行事曆 ================= -->
+    <section id="view-calendar" class="tab-panel hidden space-y-5">
+      <div id="calendar-weeks-container" class="space-y-5"></div>
+    </section>
+
+    <!-- ================= 分頁 3：台股盤後資訊 ================= -->
+    <section id="view-chips" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="panel-card rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white">🏦 三大法人買賣超（上市＋上櫃合計）</h2>
+            <span id="chips-date-badge" class="px-2.5 py-1 rounded bg-slate-800 text-xs font-bold text-amber-300">--/--</span>
+          </div>
+          <p id="chips-status-label" class="text-xs text-slate-400"></p>
+          <div id="inst-cards-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="panel-card rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-white">💰 上市與上櫃融資餘額</h2>
+            <span id="margin-status-badge" class="px-2.5 py-1 rounded bg-slate-800 text-xs font-bold text-slate-300">--</span>
+          </div>
+          <div id="margin-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 分頁 4：財報與台股供應鏈 ================= -->
+    <section id="view-chain" class="tab-panel hidden space-y-4">
+      <div class="panel-card rounded-xl p-5 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-white">🔗 美台核心科技巨頭財報焦點與台股供應鏈對照</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">追蹤 AI 算力、ASIC、光通訊、電力基礎建設、低軌衛星與記憶體受惠指標股。</p>
+        </div>
+        <div id="earnings-chain-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ================= 分頁 5：上市本益比與外資持股比例 ================= -->
+    <section id="view-valuation" class="tab-panel hidden space-y-5">
       <div class="panel-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
@@ -115,17 +225,15 @@
         </div>
       </div>
 
-      <!-- 雙指標卡片 -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- 卡片 1：上市本益比 -->
         <div class="panel-card rounded-xl p-5 space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
               <h3 class="text-base font-bold text-white">1. 上市本益比 (P/E)</h3>
               <p class="text-xs text-slate-400 mt-0.5">上市市值前 100 名市值加權每日滾動計算（非交易日不新增）</p>
             </div>
-            <span id="pe-regime-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
-              ● 偏高警戒
+            <span id="pe-regime-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              ● 合理區間
             </span>
           </div>
 
@@ -150,7 +258,6 @@
           </div>
         </div>
 
-        <!-- 卡片 2：外資持股比例 -->
         <div class="panel-card rounded-xl p-5 space-y-4">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -184,7 +291,6 @@
         </div>
       </div>
 
-      <!-- 近 60 個交易日歷史位階走勢 -->
       <div class="panel-card rounded-xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -203,7 +309,6 @@
           </div>
         </div>
 
-        <!-- 互動檢視列 -->
         <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
           <div class="font-bold text-amber-400" id="chart-hover-date">日期：--</div>
           <div class="flex flex-wrap items-center gap-4 text-slate-200">
@@ -212,12 +317,10 @@
           </div>
         </div>
 
-        <!-- SVG 折線圖容器 -->
         <div id="valuation-chart-wrap" class="w-full overflow-hidden rounded-lg bg-slate-950/60 border border-slate-800/80 p-2">
           <svg id="valuation-svg" viewBox="0 0 960 340" class="w-full h-auto select-none"></svg>
         </div>
 
-        <!-- 底部統一說明與門檻圖例 -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-800/80 text-xs">
           <div class="space-y-1">
             <div class="font-bold text-slate-200">1. 上市本益比 (P/E Ratio)</div>
@@ -245,11 +348,6 @@
         </div>
       </div>
     </section>
-
-    <!-- 其他分頁保留容器 -->
-    <section id="view-placeholder" class="hidden panel-card rounded-xl p-6 text-sm text-slate-300">
-      請使用完整版 index.html 既有分頁結構或提供現有 index.html 合併。
-    </section>
   </div>
 
   <script>
@@ -257,8 +355,196 @@
     let valuationHistory = [];
     let selectedPointIndex = -1;
 
+    function switchTab(tabName) {
+      document.querySelectorAll("#main-tabs .tab-btn").forEach((btn) => {
+        const isTarget = btn.getAttribute("data-tab") === tabName;
+        if (isTarget) {
+          btn.className = "tab-btn active px-4 py-2.5 rounded-lg text-sm sm:text-base border border-amber-400";
+        } else {
+          btn.className = "tab-btn px-4 py-2.5 rounded-lg text-sm sm:text-base border border-slate-700 bg-slate-900/90 text-slate-300 hover:border-slate-500";
+        }
+      });
+
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        if (panel.id === `view-${tabName}`) {
+          panel.classList.remove("hidden");
+        } else {
+          panel.classList.add("hidden");
+        }
+      });
+
+      if (tabName === "valuation") {
+        renderValuationChart();
+      }
+    }
+
+    document.querySelectorAll("#main-tabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchTab(btn.getAttribute("data-tab"));
+      });
+    });
+
     function clamp(v, min, max) {
       return Math.max(min, Math.min(max, v));
+    }
+
+    function pctColorClass(pct) {
+      const n = Number(pct || 0);
+      if (n > 0) return "text-rose-400";
+      if (n < 0) return "text-emerald-400";
+      return "text-slate-300";
+    }
+
+    function formatSigned(val, digits = 2, suffix = "") {
+      const n = Number(val || 0);
+      return `${n > 0 ? "+" : ""}${n.toFixed(digits)}${suffix}`;
+    }
+
+    function renderQuoteCard(item) {
+      const pct = Number(item.change_pct || 0);
+      const colorCls = pctColorClass(pct);
+      const isTx = String(item.name || "").includes("台指期");
+      const priceStr = isTx
+        ? Number(item.price || 0).toLocaleString("zh-TW", { maximumFractionDigits: 0 })
+        : Number(item.price || 0).toLocaleString("en-US", { minimumFractionDigits: item.symbol === "TWD=X" ? 3 : 2, maximumFractionDigits: item.symbol === "TWD=X" ? 3 : 2 });
+      const subStr = isTx && item.diff_pts !== undefined
+        ? `${formatSigned(item.diff_pts, 0, "點")} (${formatSigned(pct, 2, "%")})`
+        : formatSigned(pct, 2, "%");
+
+      return `
+        <div class="rounded-lg bg-slate-900/95 border border-slate-800 p-3 flex flex-col justify-between gap-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs sm:text-sm font-bold text-slate-200 truncate">${item.name || item.symbol}</span>
+            <span class="text-[11px] text-slate-400 shrink-0">${item.symbol || ""}</span>
+          </div>
+          <div class="text-lg sm:text-xl font-extrabold text-white tracking-tight">${priceStr}</div>
+          <div class="text-xs sm:text-sm font-bold ${colorCls}">${subStr}</div>
+        </div>
+      `;
+    }
+
+    function renderBriefAndMarket(data) {
+      const us = data.us_market || {};
+      const status = us.market_status || {};
+      const closedBadge = document.getElementById("us-closed-badge");
+      if (status.is_closed && status.label) {
+        closedBadge.textContent = status.label;
+        closedBadge.classList.remove("hidden");
+      } else {
+        closedBadge.classList.add("hidden");
+      }
+
+      const points = (data.ai_brief && data.ai_brief.points) || [];
+      document.getElementById("ai-points-grid").innerHTML = points.map((p, idx) => `
+        <div class="rounded-lg bg-slate-900/90 border border-slate-800 p-3.5 space-y-1.5">
+          <div class="text-xs font-bold text-amber-400">重點 ${idx + 1} · ${p.title || ""}</div>
+          <p class="text-sm text-slate-200 leading-relaxed">${p.desc || ""}</p>
+        </div>
+      `).join("");
+
+      const u48 = data.upcoming_48h || [];
+      document.getElementById("upcoming-48h-list").innerHTML = u48.length
+        ? u48.map((ev) => `
+          <div class="rounded-lg bg-slate-900/90 border ${ev.hot ? "border-amber-500/40" : "border-slate-800"} p-3 space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-amber-300">${ev.time || ""}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">${ev.tag || ""}</span>
+            </div>
+            <div class="text-sm font-medium text-slate-100 leading-snug">${ev.title || ""}</div>
+          </div>
+        `).join("")
+        : `<div class="text-sm text-slate-400">近期無重大倒數事件</div>`;
+
+      const ch = data.channel_brief || {};
+      const chLink = document.getElementById("channel-video-link");
+      chLink.href = ch.url || "https://www.youtube.com/channel/UC0SDKT4nH1JRYfPsAJV02yQ";
+      chLink.textContent = `${ch.published_md ? `[${ch.published_md}] ` : ""}${ch.title || "前往頻道查看最新解析"} ↗`;
+      document.getElementById("ch-market-group").textContent = ch.market_group || "--";
+      document.getElementById("ch-news-chips").textContent = ch.news_chips || "--";
+      document.getElementById("ch-watch-points").textContent = ch.watch_points || "--";
+
+      document.getElementById("us-indices-grid").innerHTML = (us.indices || []).map(renderQuoteCard).join("");
+      document.getElementById("us-mag7-grid").innerHTML = (us.mag7 || []).map(renderQuoteCard).join("");
+      document.getElementById("us-semi-grid").innerHTML = (us.semi || []).map(renderQuoteCard).join("");
+      document.getElementById("us-adr-grid").innerHTML = (us.adr || []).map(renderQuoteCard).join("");
+      document.getElementById("us-macro-grid").innerHTML = (us.macro || []).map(renderQuoteCard).join("");
+    }
+
+    function renderCalendar(data) {
+      const weeks = data.calendar_weeks || [];
+      document.getElementById("calendar-weeks-container").innerHTML = weeks.map((wk) => `
+        <div class="panel-card rounded-xl p-5 space-y-4">
+          <h2 class="text-lg font-bold text-white">🗓️ ${wk.week_label || ""}</h2>
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            ${(wk.days || []).map((d) => `
+              <div class="rounded-xl p-3.5 border ${d.is_today ? "border-amber-400 bg-amber-500/10" : "border-slate-800 bg-slate-900/90"} ${d.is_past ? "opacity-60" : ""} space-y-2.5 min-h-[160px]">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                  <span class="text-sm font-extrabold ${d.is_today ? "text-amber-300" : "text-slate-200"}">${d.date || ""}</span>
+                  ${d.is_today ? `<span class="px-2 py-0.5 rounded text-[11px] font-black bg-amber-400 text-slate-950">TODAY</span>` : ""}
+                </div>
+                <div class="space-y-2">
+                  ${(d.events || []).map((ev) => `
+                    <div class="rounded-lg p-2 text-xs ${ev.hot ? "bg-rose-500/15 border border-rose-500/40 text-rose-100" : "bg-slate-950/80 border border-slate-800 text-slate-200"} space-y-0.5">
+                      <div class="font-bold text-amber-300">${ev.time || ""}</div>
+                      <div class="leading-snug">${ev.title || ""}</div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderChipsAndChain(data) {
+      const chips = data.tw_chips || {};
+      const inst = chips.institutional || {};
+      const margin = chips.margin || {};
+
+      document.getElementById("chips-date-badge").textContent = `${chips.date || "--/--"} 結算`;
+      document.getElementById("chips-status-label").textContent = chips.status_label || "";
+
+      const instItems = [
+        { label: "外資及陸資", val: inst.foreign },
+        { label: "投信", val: inst.trust },
+        { label: "自營商", val: inst.dealer },
+        { label: "三大法人合計", val: inst.total }
+      ];
+      document.getElementById("inst-cards-grid").innerHTML = instItems.map((it) => `
+        <div class="rounded-lg bg-slate-900/95 border border-slate-800 p-3.5 space-y-1">
+          <div class="text-xs text-slate-400 font-semibold">${it.label}</div>
+          <div class="text-xl font-black ${pctColorClass(it.val)}">${formatSigned(it.val, 1, " 億")}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("margin-status-badge").textContent = margin.status_label || margin.date || "--";
+      document.getElementById("margin-cards-grid").innerHTML = `
+        <div class="rounded-lg bg-slate-900/95 border border-slate-800 p-4 space-y-1">
+          <div class="text-xs text-slate-400 font-semibold">上市融資餘額</div>
+          <div class="text-2xl font-black text-white">${Number(margin.twse_balance || 0).toFixed(1)} <span class="text-sm font-normal text-slate-400">億元</span></div>
+          <div class="text-xs sm:text-sm font-bold ${pctColorClass(margin.twse_diff)}">單日增減：${formatSigned(margin.twse_diff, 1, " 億元")}</div>
+        </div>
+        <div class="rounded-lg bg-slate-900/95 border border-slate-800 p-4 space-y-1">
+          <div class="text-xs text-slate-400 font-semibold">上櫃融資餘額</div>
+          <div class="text-2xl font-black text-white">${Number(margin.tpex_balance || 0).toFixed(1)} <span class="text-sm font-normal text-slate-400">億元</span></div>
+          <div class="text-xs sm:text-sm font-bold ${pctColorClass(margin.tpex_diff)}">單日增減：${formatSigned(margin.tpex_diff, 1, " 億元")}</div>
+        </div>
+      `;
+
+      const chains = data.earnings_chain || [];
+      document.getElementById("earnings-chain-list").innerHTML = chains.map((c) => `
+        <div class="rounded-xl bg-slate-900/95 border border-slate-800 p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-amber-300">${c.us_stock || ""}</h3>
+            <span class="px-2.5 py-0.5 rounded text-xs bg-slate-800 text-slate-300">${c.schedule || ""}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${c.focus || ""}</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${(c.tw_stocks || []).map((s) => `<span class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-800/90 border border-slate-700 text-slate-100">${s}</span>`).join("")}
+          </div>
+        </div>
+      `).join("");
     }
 
     function getPeRegime(pe) {
@@ -340,7 +626,6 @@
       const rawMin = Math.min(...vals);
       const rawMax = Math.max(...vals);
       const span = Math.max(rawMax - rawMin, isPe ? 1.5 : 1.0);
-      // 留出 8% 上下緩衝空間，但避免把 16.0 / 21.0 警戒線推到畫面外太遠
       const minVal = Math.min(rawMin - span * 0.08, isPe ? Math.min(rawMin - 0.3, lowThreshold - 0.5) : rawMin - 0.25);
       const maxVal = Math.max(rawMax + span * 0.08, isPe ? Math.max(rawMax + 0.3, highThreshold + 0.5) : rawMax + 0.25);
       const yRange = Math.max(maxVal - minVal, 0.01);
@@ -350,7 +635,6 @@
 
       let parts = [];
 
-      // 水平格線與左側 Y 軸刻度
       for (let g = 0; g <= 4; g++) {
         const ratio = g / 4;
         const y = padTop + ratio * plotH;
@@ -359,7 +643,6 @@
         parts.push(`<text x="${padLeft - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#94a3b8" font-size="11">${labelNum.toFixed(2)}</text>`);
       }
 
-      // 警戒線：放在圖表左側安全區顯示標籤，完全避開右側最新交易日折線與端點
       const drawThresholdLine = (val, text, color, isHigh) => {
         if (val < minVal || val > maxVal) return;
         const y = yAt(val);
@@ -379,7 +662,6 @@
         drawThresholdLine(53.0, "偏低水位 53.0%", "#34d399", false);
       }
 
-      // 折線與漸層面積
       const coords = rows.map((r, i) => {
         const v = isPe ? Number(r.pe) : Number(r.foreign_pct);
         return { x: xAt(i), y: yAt(v), idx: i, rec: r };
@@ -399,7 +681,6 @@
       parts.push(`<path d="${areaPath}" fill="url(#valAreaGrad)" />`);
       parts.push(`<path d="${linePath}" fill="none" stroke="#f59e0b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />`);
 
-      // X 軸日期刻度（均勻取約 6 個標籤，最後一個高亮最新交易日）
       const tickCount = Math.min(6, coords.length);
       for (let t = 0; t < tickCount; t++) {
         const idx = t === tickCount - 1
@@ -410,7 +691,6 @@
         parts.push(`<text x="${p.x.toFixed(1)}" y="${(height - 10).toFixed(1)}" text-anchor="middle" fill="${isLast ? "#fbbf24" : "#94a3b8"}" font-size="11" font-weight="${isLast ? "700" : "400"}">${p.rec.md || p.rec.date.slice(5)}</text>`);
       }
 
-      // 節點圓點與互動熱區
       const activeIdx = selectedPointIndex >= 0 && selectedPointIndex < coords.length ? selectedPointIndex : coords.length - 1;
       coords.forEach((p, i) => {
         const isLast = i === coords.length - 1;
@@ -434,10 +714,6 @@
 
     function renderValuationView(data) {
       const val = (data && data.market_valuation) || {};
-      document.getElementById("meta-updated-badge").textContent =
-        `更新：${data.updated_at || "--"} · ${data.version_label || "盤後籌碼更新版"}`;
-      document.getElementById("ai-one-liner").textContent =
-        (data.ai_brief && data.ai_brief.one_liner) || "盤勢資料同步中";
       document.getElementById("val-latest-badge").textContent =
         `最新結算：${val.updated_date || "--/--"} 盤後`;
 
@@ -506,12 +782,24 @@
       renderValuationChart();
     });
 
+    function initDashboard(data) {
+      document.getElementById("meta-updated-badge").textContent =
+        `更新：${data.updated_at || "--"} · ${data.version_label || "盤後籌碼更新版"}`;
+      document.getElementById("ai-one-liner").textContent =
+        (data.ai_brief && data.ai_brief.one_liner) || "盤勢資料同步中";
+
+      renderBriefAndMarket(data);
+      renderCalendar(data);
+      renderChipsAndChain(data);
+      renderValuationView(data);
+    }
+
     fetch("./data.json?t=" + Date.now())
       .then((res) => res.json())
-      .then((data) => renderValuationView(data))
+      .then((data) => initDashboard(data))
       .catch((err) => {
         console.error("Failed to load data.json:", err);
-        renderValuationView({});
+        initDashboard({});
       });
   </script>
 </body>
