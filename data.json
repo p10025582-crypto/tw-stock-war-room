@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/09 08:59",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/09 15:32",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -28,13 +28,13 @@
         "change_pct": -0.65
       },
       {
-        "symbol": "TXN · 12/08夜盤",
+        "symbol": "TXN · 12/09夜盤",
         "name": "台指期夜盤",
-        "trade_date": "12/08",
+        "trade_date": "12/09",
         "is_stale": false,
-        "price": 38942.0,
-        "change_pct": -0.26,
-        "diff_pts": -101.0
+        "price": 38711.0,
+        "change_pct": 0.23,
+        "diff_pts": 87.0
       }
     ],
     "mag7": [
@@ -149,8 +149,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 82.11,
-        "change_pct": 0.64
+        "price": 82.47,
+        "change_pct": 0.22
       },
       {
         "symbol": "^VIX",
@@ -161,14 +161,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.79,
-        "change_pct": 0.14
+        "price": 104.82,
+        "change_pct": 0.08
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.966,
-        "change_pct": 0.0
+        "price": 33.019,
+        "change_pct": 0.16
       }
     ],
     "market_status": {
@@ -178,18 +178,18 @@
     }
   },
   "tw_chips": {
-    "date": "12/08",
+    "date": "12/09",
     "is_closed": false,
-    "status_label": "顯示前日 12/08 收盤籌碼",
+    "status_label": "顯示前日 12/09 收盤籌碼",
     "institutional": {
-      "foreign": -249.5,
-      "trust": -50.8,
-      "dealer": 18.2,
-      "total": -282.1
+      "foreign": -357.3,
+      "trust": 19.9,
+      "dealer": -17.6,
+      "total": -355.0
     },
     "margin": {
       "date": "12/08",
-      "status_label": "12/08 最新結算",
+      "status_label": "12/08 數據（當日約 21:30 公布）",
       "twse_balance": 4290.9,
       "twse_diff": 14.5,
       "tpex_balance": 1322.8,
@@ -693,19 +693,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "美股溫和震盪無單邊趨勢，台股聚焦內資籌碼與重大事件避險",
+    "one_liner": "美股區間震盪無單邊趨勢，盤面轉向內資籌碼與重大事件避險。",
     "points": [
       {
-        "title": "內資主導中小型熱度",
-        "desc": "外資昨日賣超249.5億元、投信續賣50.8億元，上市融資增14.5億元、上櫃融資減2.7億元，散戶槓桿集中於特定族群。"
+        "title": "內資主導中小型股",
+        "desc": "外資昨日賣超357億，投信小買19億，上市融資增14.5億、上櫃減2.7億，顯示內資聚焦中小型股維持熱度。"
       },
       {
-        "title": "迎接超級央行與財報",
-        "desc": "明日清晨將迎來聯準會FOMC利率決議與點陣圖，同步緊盯博通盤後財報，市場在決戰前夕傾向降低持股水位。"
+        "title": "重磅事件前夕避險",
+        "desc": "未來48小時將迎來聯準會FOMC利率決議與博通財報，市場觀望氣氛濃厚，資金在決策前夕傾向調節或保守押寶。"
       },
       {
-        "title": "匯率與VIX避險節奏",
-        "desc": "美元兌台幣續處32.96區間，VIX恐慌指數回落至21.83，建議維持高現金水位，採區間低接、嚴控持股風險為主。"
+        "title": "匯率與VIX策略",
+        "desc": "台幣微貶至33.01，VIX回落至21.8，搭配夜盤小漲，建議維持高出低進的區間震盪節奏，不宜過度追價。"
       }
     ]
   },
