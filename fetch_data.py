@@ -675,19 +675,29 @@ def _is_clean_val_rec(rec):
         return False
     return (8.0 <= pe <= 45.0) or (30.0 <= fp <= 70.0)
 
-def _get_twse_price_map():
+def _get_twse_price_and_date():
     price_map = {}
+    px_date_iso = ""
+    px_date_md = ""
     try:
         res_px = safe_get_json("https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL", timeout=15)
         if isinstance(res_px, list):
             for row in res_px:
+                if not px_date_iso:
+                    raw_d = str(_extract_by_key_keywords(row, ["Date", "日期"])).strip()
+                    if len(raw_d) == 7 and raw_d.isdigit():
+                        y = int(raw_d[:3]) + 1911
+                        m = int(raw_d[3:5])
+                        d = int(raw_d[5:7])
+                        px_date_iso = f"{y:04d}-{m:02d}-{d:02d}"
+                        px_date_md = f"{m:02d}/{d:02d}"
                 c = str(_extract_by_key_keywords(row, ["Code", "證券代號"])).strip()
                 cp = clean_num(_extract_by_key_keywords(row, ["ClosingPrice", "收盤價"]))
                 if c and cp > 0:
                     price_map[c] = cp
     except Exception as e:
         print(f"TWSE STOCK_DAY_ALL error: {e}")
-    return price_map
+    return price_map, px_date_iso, px_date_md
 
 def _resolve_top100_symbols(existing_meta, price_map):
     curr_ym = NOW.strftime("%Y-%m")
@@ -746,12 +756,13 @@ def _fetch_finmind_shareholding_rows(stock_id, start_date_str, end_date_str):
         return j["data"]
     return []
 
-def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map):
+def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_date_md, saved_earnings_map=None):
     pe = 0.0
-    trade_date_iso = ""
-    trade_date_md = ""
+    trade_date_iso = px_date_iso
+    trade_date_md = px_date_md
     top100_set = set(top100_symbols)
     mkt_cap_map = {}
+    earnings_map = dict(saved_earnings_map) if isinstance(saved_earnings_map, dict) else {}
 
     try:
         res_qf = safe_get_json("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", timeout=15)
@@ -764,39 +775,53 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map):
                 issued = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
                 if c and cp > 0 and issued > 0:
                     mkt_cap_map[c] = issued * cp
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"TWSE MI_QFIIS cap error: {e}")
 
     try:
         res_bw = safe_get_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", timeout=15)
         if isinstance(res_bw, list) and len(res_bw) > 100:
-            total_valid_cap = 0.0
-            total_earnings_ntd = 0.0
             for item in res_bw:
-                if not trade_date_iso:
-                    raw_d = str(_extract_by_key_keywords(item, ["Date", "日期"])).strip()
-                    if len(raw_d) == 7 and raw_d.isdigit():
-                        y = int(raw_d[:3]) + 1911
-                        m = int(raw_d[3:5])
-                        d = int(raw_d[5:7])
-                        trade_date_iso = f"{y:04d}-{m:02d}-{d:02d}"
-                        trade_date_md = f"{m:02d}/{d:02d}"
+                raw_d = str(_extract_by_key_keywords(item, ["Date", "日期"])).strip()
+                if len(raw_d) == 7 and raw_d.isdigit():
+                    y = int(raw_d[:3]) + 1911
+                    m = int(raw_d[3:5])
+                    d = int(raw_d[5:7])
+                    bw_iso = f"{y:04d}-{m:02d}-{d:02d}"
+                    bw_md = f"{m:02d}/{d:02d}"
+                    if not trade_date_iso or bw_iso >= trade_date_iso:
+                        trade_date_iso = bw_iso
+                        trade_date_md = bw_md
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
                 if c not in top100_set:
                     continue
                 r_pe = clean_num(_extract_by_key_keywords(item, ["PEratio", "本益比"]))
                 cap = mkt_cap_map.get(c, 0.0)
                 if cap > 0 and 1.0 < r_pe < 250.0:
-                    total_valid_cap += cap
-                    total_earnings_ntd += (cap / r_pe)
-            if total_valid_cap > 0 and total_earnings_ntd > 0:
-                calc_pe = total_valid_cap / total_earnings_ntd
-                if 8.0 <= calc_pe <= 45.0:
-                    pe = round(calc_pe, 2)
+                    earnings_map[c] = cap / r_pe
     except Exception as e:
         print(f"TWSE BWIBBU_ALL error: {e}")
 
-    return trade_date_iso, trade_date_md, pe
+    total_valid_cap = 0.0
+    total_earnings_ntd = 0.0
+    for c in top100_symbols:
+        cap = mkt_cap_map.get(c, 0.0)
+        ern = clean_num(earnings_map.get(c, 0.0))
+        if cap > 0 and ern > 0:
+            total_valid_cap += cap
+            total_earnings_ntd += ern
+
+    if total_valid_cap > 0 and total_earnings_ntd > 0:
+        calc_pe = total_valid_cap / total_earnings_ntd
+        if 8.0 <= calc_pe <= 45.0:
+            pe = round(calc_pe, 2)
+
+    cleaned_earnings = {
+        k: round(float(v), 2)
+        for k, v in earnings_map.items()
+        if k in top100_set and clean_num(v) > 0
+    }
+    return trade_date_iso, trade_date_md, pe, cleaned_earnings
 
 def _compute_top100_foreign_pct_map(top100_symbols, price_map, start_date_str, end_date_str):
     by_date_agg = {}
@@ -866,8 +891,11 @@ def get_twse_market_valuation(existing_val):
     if not isinstance(history_list, list):
         history_list = []
 
-    price_map = _get_twse_price_map()
-    top100_meta = _resolve_top100_symbols(existing_val.get("top100_meta") or existing_val.get("top50_meta"), price_map)
+    price_map, px_date_iso, px_date_md = _get_twse_price_and_date()
+    top100_meta = _resolve_top100_symbols(
+        existing_val.get("top100_meta") or existing_val.get("top50_meta"),
+        price_map
+    )
     top100_syms = top100_meta.get("symbols", DEFAULT_TOP100_SYMBOLS)
 
     existing_fp_days = sum(1 for x in history_list if clean_num(x.get("foreign_pct", 0)) > 0)
@@ -879,7 +907,13 @@ def get_twse_market_valuation(existing_val):
         out["market_scope"] = "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算"
         return out
 
-    t_iso, t_md, twse_pe = _fetch_twse_top100_pe_and_cap(top100_syms, price_map)
+    t_iso, t_md, twse_pe, top100_earnings_ntd = _fetch_twse_top100_pe_and_cap(
+        top100_syms,
+        price_map,
+        px_date_iso,
+        px_date_md,
+        saved_earnings_map=existing_val.get("top100_earnings_ntd")
+    )
     prev_saved_pe = clean_num((existing_val.get("pe") or {}).get("current", 0))
     twse_ref_pe = twse_pe if twse_pe > 0 else (prev_saved_pe if prev_saved_pe > 0 else 21.63)
 
@@ -888,6 +922,12 @@ def get_twse_market_valuation(existing_val):
     for item in history_list:
         if _is_clean_val_rec(item) and item.get("date"):
             d_key = item["date"]
+            try:
+                d_obj = datetime.datetime.strptime(d_key, "%Y-%m-%d").date()
+                if d_obj.weekday() >= 5:
+                    continue
+            except Exception:
+                pass
             base = by_date.get(d_key, {
                 "date": d_key,
                 "md": item.get("md", d_key[5:].replace("-", "/")),
@@ -911,6 +951,12 @@ def get_twse_market_valuation(existing_val):
 
     fp_map = _compute_top100_foreign_pct_map(top100_syms, price_map, start_str, end_str)
     for d_str, fp_info in fp_map.items():
+        try:
+            d_obj = datetime.datetime.strptime(d_str, "%Y-%m-%d").date()
+            if d_obj.weekday() >= 5:
+                continue
+        except Exception:
+            continue
         md_str = d_str[5:].replace("-", "/")
         entry = by_date.get(d_str, {
             "date": d_str,
@@ -923,15 +969,20 @@ def get_twse_market_valuation(existing_val):
         entry["foreign_trillion"] = fp_info["foreign_trillion"]
         by_date[d_str] = entry
 
-    if t_iso and twse_pe > 0:
-        prev_day = by_date.get(t_iso, {})
-        by_date[t_iso] = {
-            "date": t_iso,
-            "md": t_md,
-            "foreign_pct": prev_day.get("foreign_pct", 0.0),
-            "foreign_trillion": prev_day.get("foreign_trillion", 0.0),
-            "pe": twse_pe
-        }
+    if t_iso:
+        try:
+            t_obj = datetime.datetime.strptime(t_iso, "%Y-%m-%d").date()
+            if t_obj.weekday() < 5 and twse_pe > 0:
+                prev_day = by_date.get(t_iso, {})
+                by_date[t_iso] = {
+                    "date": t_iso,
+                    "md": t_md or t_iso[5:].replace("-", "/"),
+                    "foreign_pct": prev_day.get("foreign_pct", 0.0),
+                    "foreign_trillion": prev_day.get("foreign_trillion", 0.0),
+                    "pe": twse_pe
+                }
+        except Exception:
+            pass
 
     sorted_dates = sorted(by_date.keys())[-60:]
     clean_history = [by_date[d] for d in sorted_dates]
@@ -943,7 +994,7 @@ def get_twse_market_valuation(existing_val):
         (x.get("date", "") for x in clean_history if is_valid_num(x.get("foreign_pct")) and float(x.get("foreign_pct", 0)) > 0),
         default=""
     )
-    print(f"[Valuation Debug] TWSE Top100 PE date={t_iso or 'none'}, pe={twse_pe or 'fallback'}; Latest Foreign date={latest_fp_date or 'none'}, history_latest={latest.get('date')}")
+    print(f"[Valuation Debug] TWSE Top100 PE date={t_iso or 'none'}, pe={twse_pe or 'fallback'}, earnings_count={len(top100_earnings_ntd)}; Latest Foreign date={latest_fp_date or 'none'}, history_latest={latest.get('date')}")
 
     def calc_stats(key):
         valid_entries = [
@@ -973,6 +1024,7 @@ def get_twse_market_valuation(existing_val):
         "updated_date": latest.get("md", "12/04"),
         "market_scope": "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算",
         "top100_meta": top100_meta,
+        "top100_earnings_ntd": top100_earnings_ntd,
         "foreign_holding": {
             **fp_stats,
             "trillion_ntd": round(latest_trl, 2)
