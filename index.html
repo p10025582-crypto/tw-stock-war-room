@@ -408,12 +408,12 @@
         : formatSigned(pct, 2, "%");
 
       return `
-        <div class="rounded-lg bg-slate-900/95 border border-slate-800 p-3 flex flex-col justify-between gap-1.5">
+        <div class="rounded-lg bg-slate-900/95 border border-slate-800 p-2.5 flex flex-col justify-between gap-1">
           <div class="flex items-center justify-between gap-1">
             <span class="text-xs sm:text-sm font-bold text-slate-200 truncate">${item.name || item.symbol}</span>
             <span class="text-[11px] text-slate-400 shrink-0">${item.symbol || ""}</span>
           </div>
-          <div class="text-lg sm:text-xl font-extrabold text-white tracking-tight">${priceStr}</div>
+          <div class="text-base sm:text-lg font-extrabold text-white tracking-tight">${priceStr}</div>
           <div class="text-xs sm:text-sm font-bold ${colorCls}">${subStr}</div>
         </div>
       `;
