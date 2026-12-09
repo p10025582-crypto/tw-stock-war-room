@@ -663,6 +663,8 @@ DEFAULT_TOP100_SYMBOLS = [
     "3037", "6505", "1590", "2912", "5871", "9910", "1326", "2890", "2327", "3443"
 ]
 
+PE_BASIS_VERSION = "top100_v2_rebased"
+
 def _extract_by_key_keywords(item_dict, keywords):
     if not isinstance(item_dict, dict):
         return ""
@@ -848,14 +850,8 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
             pe_source_tag = "bwibbu_avg"
 
     if pe <= 0 and fallback_pe > 0:
-        total_price_ratio_cap = 0.0
-        for c in top100_symbols:
-            cp = price_map.get(c, 0.0)
-            if cp > 0:
-                total_price_ratio_cap += cp
-        if total_price_ratio_cap > 0:
-            pe = round(fallback_pe, 2)
-            pe_source_tag = "prev_pe"
+        pe = round(fallback_pe, 2)
+        pe_source_tag = "prev_pe"
 
     cleaned_earnings = {
         k: round(float(v), 2)
@@ -903,7 +899,7 @@ def _compute_top100_foreign_pct_map(top100_symbols, price_map, start_date_str, e
                 }
     return result_map
 
-def _align_series_to_twse(series_list, anchor_date="2026-12-04", twse_anchor_pe=21.63):
+def _align_series_to_twse(series_list, anchor_date="2026-12-04", twse_anchor_pe=18.24):
     anchor_raw_pe = None
     for d_iso, _, p_val in series_list:
         if d_iso == anchor_date and p_val > 0:
@@ -939,12 +935,14 @@ def get_twse_market_valuation(existing_val):
     )
     top100_syms = top100_meta.get("symbols", DEFAULT_TOP100_SYMBOLS)
 
+    need_60d_rebase = (existing_val.get("pe_basis_version") != PE_BASIS_VERSION) or (len(history_list) < 55)
     existing_fp_days = sum(1 for x in history_list if clean_num(x.get("foreign_pct", 0)) > 0)
-    is_roll_window = (NOW.hour < 10) or (NOW.hour >= 15) or (existing_fp_days < 45)
+    is_roll_window = need_60d_rebase or (NOW.hour < 10) or (NOW.hour >= 15) or (existing_fp_days < 45)
 
     if not is_roll_window and history_list and existing_val.get("pe"):
         out = dict(existing_val)
         out["top100_meta"] = top100_meta
+        out["pe_basis_version"] = PE_BASIS_VERSION
         out["market_scope"] = "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算"
         return out
 
@@ -957,39 +955,45 @@ def get_twse_market_valuation(existing_val):
         saved_earnings_map=existing_val.get("top100_earnings_ntd"),
         fallback_pe=prev_saved_pe
     )
-    twse_ref_pe = twse_pe if twse_pe > 0 else (prev_saved_pe if prev_saved_pe > 0 else 21.63)
+    twse_ref_pe = twse_pe if twse_pe > 0 else (prev_saved_pe if prev_saved_pe > 0 else 18.24)
 
-    by_date = _align_series_to_twse(RAW_65D_PE_SERIES, anchor_date="2026-12-04", twse_anchor_pe=twse_ref_pe)
-
-    for item in history_list:
-        if _is_clean_val_rec(item) and item.get("date"):
-            d_key = item["date"]
-            try:
-                d_obj = datetime.datetime.strptime(d_key, "%Y-%m-%d").date()
-                if d_obj.weekday() >= 5:
+    if need_60d_rebase:
+        by_date = _align_series_to_twse(RAW_65D_PE_SERIES, anchor_date="2026-12-04", twse_anchor_pe=twse_ref_pe)
+        for item in history_list:
+            if item.get("date") and clean_num(item.get("foreign_pct", 0)) > 0:
+                d_key = item["date"]
+                try:
+                    d_obj = datetime.datetime.strptime(d_key, "%Y-%m-%d").date()
+                    if d_obj.weekday() >= 5:
+                        continue
+                except Exception:
                     continue
-            except Exception:
-                pass
-            base = by_date.get(d_key, {
-                "date": d_key,
-                "md": item.get("md", d_key[5:].replace("-", "/")),
-                "foreign_pct": 0.0,
-                "foreign_trillion": 0.0,
-                "pe": 0.0
-            })
-            item_pe = clean_num(item.get("pe", 0))
-            if item_pe > 0 and item_pe != 114.0:
-                base["pe"] = round(item_pe, 2)
-            item_fp = clean_num(item.get("foreign_pct", 0))
-            if item_fp > 0:
-                base["foreign_pct"] = round(item_fp, 2)
-            item_trl = clean_num(item.get("foreign_trillion", 0))
-            if item_trl > 0:
-                base["foreign_trillion"] = round(item_trl, 2)
-            by_date[d_key] = base
+                if d_key in by_date:
+                    by_date[d_key]["foreign_pct"] = round(clean_num(item.get("foreign_pct", 0)), 2)
+                    item_trl = clean_num(item.get("foreign_trillion", 0))
+                    if item_trl > 0:
+                        by_date[d_key]["foreign_trillion"] = round(item_trl, 2)
+    else:
+        by_date = {}
+        for item in history_list:
+            if _is_clean_val_rec(item) and item.get("date"):
+                d_key = item["date"]
+                try:
+                    d_obj = datetime.datetime.strptime(d_key, "%Y-%m-%d").date()
+                    if d_obj.weekday() >= 5:
+                        continue
+                except Exception:
+                    pass
+                by_date[d_key] = {
+                    "date": d_key,
+                    "md": item.get("md", d_key[5:].replace("-", "/")),
+                    "foreign_pct": round(clean_num(item.get("foreign_pct", 0)), 2) if clean_num(item.get("foreign_pct", 0)) > 0 else 0.0,
+                    "foreign_trillion": round(clean_num(item.get("foreign_trillion", 0)), 2) if clean_num(item.get("foreign_trillion", 0)) > 0 else 0.0,
+                    "pe": round(clean_num(item.get("pe", 0)), 2) if clean_num(item.get("pe", 0)) > 0 else 0.0
+                }
 
     end_str = NOW.strftime("%Y-%m-%d")
-    start_str = (NOW - datetime.timedelta(days=100 if existing_fp_days < 45 else 10)).strftime("%Y-%m-%d")
+    start_str = (NOW - datetime.timedelta(days=100 if need_60d_rebase else 10)).strftime("%Y-%m-%d")
 
     fp_map = _compute_top100_foreign_pct_map(top100_syms, price_map, start_str, end_str)
     for d_str, fp_info in fp_map.items():
@@ -1036,7 +1040,7 @@ def get_twse_market_valuation(existing_val):
         (x.get("date", "") for x in clean_history if is_valid_num(x.get("foreign_pct")) and float(x.get("foreign_pct", 0)) > 0),
         default=""
     )
-    print(f"[Valuation Debug] TWSE Top100 PE date={t_iso or 'none'}, pe={twse_pe} ({pe_source_tag}), earnings_count={len(top100_earnings_ntd)}; Latest Foreign date={latest_fp_date or 'none'}, history_latest={latest.get('date')}")
+    print(f"[Valuation Debug] mode={'rebase60d' if need_60d_rebase else 'incremental'}; TWSE Top100 PE date={t_iso or 'none'}, pe={twse_pe} ({pe_source_tag}), earnings_count={len(top100_earnings_ntd)}; Latest Foreign date={latest_fp_date or 'none'}, history_latest={latest.get('date')}")
 
     def calc_stats(key):
         valid_entries = [
@@ -1064,6 +1068,7 @@ def get_twse_market_valuation(existing_val):
 
     return {
         "updated_date": latest.get("md", "12/04"),
+        "pe_basis_version": PE_BASIS_VERSION,
         "market_scope": "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算",
         "top100_meta": top100_meta,
         "top100_earnings_ntd": top100_earnings_ntd,
