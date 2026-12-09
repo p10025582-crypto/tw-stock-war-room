@@ -279,10 +279,10 @@
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-bold">TWSE 上市集中市場</span>
+            <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-bold">TWSE 上市總市值前 100 名</span>
             <h2 class="text-lg sm:text-xl font-black text-white">上市本益比與外資持股比例</h2>
           </div>
-          <p class="text-sm text-slate-300 mt-1">每日盤後滾動更新近 60 個交易日走勢。</p>
+          <p class="text-sm text-slate-300 mt-1">以「上市市值前 100 名」為計算口徑（每月更新名單），僅於交易日盤後滾動更新近 60 個交易日走勢（六日與休市日不新增）。</p>
         </div>
         <span id="val-updated-badge" class="text-xs sm:text-sm px-3 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 font-mono-num shrink-0">
           最新結算：--/--
@@ -323,12 +323,12 @@
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">1. 上市本益比 (P/E Ratio)</div>
             <div class="text-slate-300">🟢 <18.0倍 偏低甜美 ｜ 🟡 18.0~21.0倍 合理區間 ｜ 🔴 >21.0倍 偏高警戒</div>
-            <div class="text-xs text-slate-300 leading-relaxed">本益比燈號屬於「估值溫度計」，不是短線買賣訊號；搭配高低點位置、外資持股比例與法人/融資籌碼交叉判斷。</div>
+            <div class="text-xs text-slate-300 leading-relaxed">計算邏輯：選取整體上市總市值前 100 名公司進行市值加權每日滾動計算（每月更新名單，六日與休市日不新增）。本益比燈號屬於「估值溫度計」，非短線買賣訊號；搭配高低點位置、外資持股比例與法人/融資籌碼交叉判斷。</div>
           </div>
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">2. 外資持股比例</div>
             <div class="text-slate-300">🟢 <53.0% 偏低水位 ｜ 🟡 53.0~56.0% 合理水位 ｜ 🔴 >56.0% 偏高水位</div>
-            <div class="text-xs text-slate-300 leading-relaxed">計算邏輯：選取整體上市總市值前 50 名權值股進行市值加權計算（每月更新名單）。外資持股水位為「籌碼溫度計」（非短線訊號）：偏低具回補空間、偏高防獲利了結，搭配外資買賣超、匯率與本益比交叉判斷。</div>
+            <div class="text-xs text-slate-300 leading-relaxed">計算邏輯：選取整體上市總市值前 100 名權值股進行市值加權計算（每月更新名單，六日與休市日不新增）。外資持股水位為「籌碼溫度計」（非短線訊號）：偏低具回補空間、偏高防獲利了結，搭配外資買賣超、匯率與本益比交叉判斷。</div>
           </div>
         </div>
       </div>
@@ -657,7 +657,7 @@
         {
           key: "pe",
           title: "1. 上市本益比 (P/E)",
-          sub: "估值溫度計（非短線訊號）· 搭配高低點、外資與法人/融資籌碼交叉判斷",
+          sub: "上市市值前 100 名市值加權每日滾動計算（非交易日不新增）",
           valText: `${safeNum(pe.current).toFixed(2)} 倍`,
           diff: safeNum(pe.diff),
           diffUnit: "倍",
@@ -668,7 +668,7 @@
         {
           key: "foreign_pct",
           title: "2. 外資持股比例",
-          sub: fh.trillion_ntd > 0 ? `外資持有市值約 ${fh.trillion_ntd} 兆元（前 50 名市值加權）` : "前 50 名權值股外資持股市值 ÷ 總市值",
+          sub: fh.trillion_ntd > 0 ? `外資持有市值約 ${fh.trillion_ntd} 兆元（上市前 100 名市值加權）` : "上市前 100 名權值股外資持股市值 ÷ 總市值",
           valText: `${safeNum(fh.current).toFixed(2)}%`,
           diff: safeNum(fh.diff),
           diffUnit: "%",
