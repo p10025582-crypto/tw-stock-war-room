@@ -651,7 +651,7 @@ def get_tw_chips(existing_chips):
     }
     return chips
 
-DEFAULT_TOP50_SYMBOLS = [
+DEFAULT_TOP100_SYMBOLS = [
     "2330", "2454", "2317", "2308", "2881", "2882", "2382", "3711", "2891", "2886",
     "1216", "2002", "2412", "3008", "2884", "2885", "3231", "2303", "1301", "1303",
     "2603", "2892", "2379", "2880", "3034", "2345", "2383", "3661", "3017", "6669",
@@ -689,13 +689,13 @@ def _get_twse_price_map():
         print(f"TWSE STOCK_DAY_ALL error: {e}")
     return price_map
 
-def _resolve_top50_symbols(existing_meta, price_map):
+def _resolve_top100_symbols(existing_meta, price_map):
     curr_ym = NOW.strftime("%Y-%m")
     saved_ym = (existing_meta or {}).get("month", "")
     saved_syms = [str(s).strip() for s in (existing_meta or {}).get("symbols", []) if str(s).strip()]
 
     is_after_close = (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 30))
-    need_refresh = (len(saved_syms) < 20) or (saved_ym != curr_ym and is_after_close and NOW.weekday() < 5)
+    need_refresh = (len(saved_syms) < 50) or (saved_ym != curr_ym and is_after_close and NOW.weekday() < 5)
 
     if not need_refresh and saved_syms:
         return existing_meta
@@ -710,28 +710,28 @@ def _resolve_top50_symbols(existing_meta, price_map):
                 issued = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
                 if len(c) == 4 and c.isdigit() and cp > 0 and issued > 0:
                     cap_ranked.append((issued * cp, c))
-        if len(cap_ranked) >= 50:
+        if len(cap_ranked) >= 100:
             cap_ranked.sort(key=lambda x: x[0], reverse=True)
-            top50 = [c for _, c in cap_ranked[:50]]
+            top100 = [c for _, c in cap_ranked[:100]]
             return {
                 "month": curr_ym,
                 "updated_date": NOW.strftime("%Y-%m-%d"),
-                "symbols": top50
+                "symbols": top100
             }
     except Exception as e:
-        print(f"Top50 ranking fetch error: {e}")
+        print(f"Top100 ranking fetch error: {e}")
 
     if saved_syms:
         return {
             "month": saved_ym or curr_ym,
             "updated_date": (existing_meta or {}).get("updated_date", NOW.strftime("%Y-%m-%d")),
-            "symbols": saved_syms[:50]
+            "symbols": saved_syms[:100]
         }
 
     return {
         "month": curr_ym,
         "updated_date": "seed",
-        "symbols": DEFAULT_TOP50_SYMBOLS
+        "symbols": DEFAULT_TOP100_SYMBOLS
     }
 
 def _fetch_finmind_shareholding_rows(stock_id, start_date_str, end_date_str):
@@ -746,10 +746,11 @@ def _fetch_finmind_shareholding_rows(stock_id, start_date_str, end_date_str):
         return j["data"]
     return []
 
-def _fetch_twse_latest_pe_and_cap(price_map):
+def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map):
     pe = 0.0
     trade_date_iso = ""
     trade_date_md = ""
+    top100_set = set(top100_symbols)
     mkt_cap_map = {}
 
     try:
@@ -757,6 +758,8 @@ def _fetch_twse_latest_pe_and_cap(price_map):
         if isinstance(res_qf, list):
             for item in res_qf:
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
+                if c not in top100_set:
+                    continue
                 cp = price_map.get(c, 0.0)
                 issued = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
                 if c and cp > 0 and issued > 0:
@@ -779,6 +782,8 @@ def _fetch_twse_latest_pe_and_cap(price_map):
                         trade_date_iso = f"{y:04d}-{m:02d}-{d:02d}"
                         trade_date_md = f"{m:02d}/{d:02d}"
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
+                if c not in top100_set:
+                    continue
                 r_pe = clean_num(_extract_by_key_keywords(item, ["PEratio", "本益比"]))
                 cap = mkt_cap_map.get(c, 0.0)
                 if cap > 0 and 1.0 < r_pe < 250.0:
@@ -793,9 +798,9 @@ def _fetch_twse_latest_pe_and_cap(price_map):
 
     return trade_date_iso, trade_date_md, pe
 
-def _compute_top50_foreign_pct_map(top50_symbols, price_map, start_date_str, end_date_str):
+def _compute_top100_foreign_pct_map(top100_symbols, price_map, start_date_str, end_date_str):
     by_date_agg = {}
-    for sym in top50_symbols:
+    for sym in top100_symbols:
         cp = price_map.get(sym, 0.0)
         if cp <= 0:
             continue
@@ -862,18 +867,19 @@ def get_twse_market_valuation(existing_val):
         history_list = []
 
     price_map = _get_twse_price_map()
-    top50_meta = _resolve_top50_symbols(existing_val.get("top50_meta"), price_map)
-    top50_syms = top50_meta.get("symbols", DEFAULT_TOP50_SYMBOLS)
+    top100_meta = _resolve_top100_symbols(existing_val.get("top100_meta") or existing_val.get("top50_meta"), price_map)
+    top100_syms = top100_meta.get("symbols", DEFAULT_TOP100_SYMBOLS)
 
     existing_fp_days = sum(1 for x in history_list if clean_num(x.get("foreign_pct", 0)) > 0)
     is_roll_window = (NOW.hour < 10) or (NOW.hour >= 15) or (existing_fp_days < 45)
 
     if not is_roll_window and history_list and existing_val.get("pe"):
         out = dict(existing_val)
-        out["top50_meta"] = top50_meta
+        out["top100_meta"] = top100_meta
+        out["market_scope"] = "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算"
         return out
 
-    t_iso, t_md, twse_pe = _fetch_twse_latest_pe_and_cap(price_map)
+    t_iso, t_md, twse_pe = _fetch_twse_top100_pe_and_cap(top100_syms, price_map)
     prev_saved_pe = clean_num((existing_val.get("pe") or {}).get("current", 0))
     twse_ref_pe = twse_pe if twse_pe > 0 else (prev_saved_pe if prev_saved_pe > 0 else 21.63)
 
@@ -903,7 +909,7 @@ def get_twse_market_valuation(existing_val):
     end_str = NOW.strftime("%Y-%m-%d")
     start_str = (NOW - datetime.timedelta(days=100 if existing_fp_days < 45 else 10)).strftime("%Y-%m-%d")
 
-    fp_map = _compute_top50_foreign_pct_map(top50_syms, price_map, start_str, end_str)
+    fp_map = _compute_top100_foreign_pct_map(top100_syms, price_map, start_str, end_str)
     for d_str, fp_info in fp_map.items():
         md_str = d_str[5:].replace("-", "/")
         entry = by_date.get(d_str, {
@@ -937,7 +943,7 @@ def get_twse_market_valuation(existing_val):
         (x.get("date", "") for x in clean_history if is_valid_num(x.get("foreign_pct")) and float(x.get("foreign_pct", 0)) > 0),
         default=""
     )
-    print(f"[Valuation Debug] TWSE PE date={t_iso or 'none'}, pe={twse_pe or 'fallback'}; Latest Foreign date={latest_fp_date or 'none'}, history_latest={latest.get('date')}")
+    print(f"[Valuation Debug] TWSE Top100 PE date={t_iso or 'none'}, pe={twse_pe or 'fallback'}; Latest Foreign date={latest_fp_date or 'none'}, history_latest={latest.get('date')}")
 
     def calc_stats(key):
         valid_entries = [
@@ -965,8 +971,8 @@ def get_twse_market_valuation(existing_val):
 
     return {
         "updated_date": latest.get("md", "12/04"),
-        "market_scope": "臺灣證券交易所 (TWSE) 上市總市值前 50 名市值加權",
-        "top50_meta": top50_meta,
+        "market_scope": "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算",
+        "top100_meta": top100_meta,
         "foreign_holding": {
             **fp_stats,
             "trillion_ntd": round(latest_trl, 2)
