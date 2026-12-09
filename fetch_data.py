@@ -181,7 +181,11 @@ def is_valid_num(val):
 
 def clean_num(val_str):
     try:
-        s = str(val_str).replace(",", "").replace("%", "").strip()
+        s = str(val_str).replace(",", "").replace("%", "").replace("-", "").strip()
+        if not s or s == ".":
+            return 0.0
+        if str(val_str).strip().startswith("-"):
+            s = "-" + s
         f = float(s)
         return f if is_valid_num(f) else 0.0
     except:
@@ -660,11 +664,31 @@ DEFAULT_TOP100_SYMBOLS = [
 ]
 
 def _extract_by_key_keywords(item_dict, keywords):
+    if not isinstance(item_dict, dict):
+        return ""
     for k, v in item_dict.items():
-        ks = str(k)
-        if any(kw in ks for kw in keywords):
+        ks = str(k).lower()
+        if any(str(kw).lower() in ks for kw in keywords):
             return v
     return ""
+
+def _parse_roc_or_iso_date(raw_d):
+    s = str(raw_d).strip()
+    if len(s) == 7 and s.isdigit():
+        y = int(s[:3]) + 1911
+        m = int(s[3:5])
+        d = int(s[5:7])
+        return f"{y:04d}-{m:02d}-{d:02d}", f"{m:02d}/{d:02d}"
+    if len(s) == 8 and s.isdigit():
+        y = int(s[:4])
+        m = int(s[4:6])
+        d = int(s[6:8])
+        return f"{y:04d}-{m:02d}-{d:02d}", f"{m:02d}/{d:02d}"
+    m_obj = re.search(r'(\d{4})[/-](\d{1,2})[/-](\d{1,2})', s)
+    if m_obj:
+        y, m, d = int(m_obj.group(1)), int(m_obj.group(2)), int(m_obj.group(3))
+        return f"{y:04d}-{m:02d}-{d:02d}", f"{m:02d}/{d:02d}"
+    return "", ""
 
 def _is_clean_val_rec(rec):
     if not isinstance(rec, dict):
@@ -684,13 +708,10 @@ def _get_twse_price_and_date():
         if isinstance(res_px, list):
             for row in res_px:
                 if not px_date_iso:
-                    raw_d = str(_extract_by_key_keywords(row, ["Date", "日期"])).strip()
-                    if len(raw_d) == 7 and raw_d.isdigit():
-                        y = int(raw_d[:3]) + 1911
-                        m = int(raw_d[3:5])
-                        d = int(raw_d[5:7])
-                        px_date_iso = f"{y:04d}-{m:02d}-{d:02d}"
-                        px_date_md = f"{m:02d}/{d:02d}"
+                    raw_d = _extract_by_key_keywords(row, ["Date", "日期"])
+                    d_iso, d_md = _parse_roc_or_iso_date(raw_d)
+                    if d_iso:
+                        px_date_iso, px_date_md = d_iso, d_md
                 c = str(_extract_by_key_keywords(row, ["Code", "證券代號"])).strip()
                 cp = clean_num(_extract_by_key_keywords(row, ["ClosingPrice", "收盤價"]))
                 if c and cp > 0:
@@ -756,8 +777,9 @@ def _fetch_finmind_shareholding_rows(stock_id, start_date_str, end_date_str):
         return j["data"]
     return []
 
-def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_date_md, saved_earnings_map=None):
+def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_date_md, saved_earnings_map=None, fallback_pe=0.0):
     pe = 0.0
+    pe_source_tag = "fallback"
     trade_date_iso = px_date_iso
     trade_date_md = px_date_md
     top100_set = set(top100_symbols)
@@ -768,6 +790,11 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
         res_qf = safe_get_json("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", timeout=15)
         if isinstance(res_qf, list):
             for item in res_qf:
+                if not trade_date_iso:
+                    raw_d = _extract_by_key_keywords(item, ["Date", "日期"])
+                    d_iso, d_md = _parse_roc_or_iso_date(raw_d)
+                    if d_iso:
+                        trade_date_iso, trade_date_md = d_iso, d_md
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
                 if c not in top100_set:
                     continue
@@ -778,27 +805,24 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
     except Exception as e:
         print(f"TWSE MI_QFIIS cap error: {e}")
 
+    bw_pe_map = {}
     try:
         res_bw = safe_get_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", timeout=15)
-        if isinstance(res_bw, list) and len(res_bw) > 100:
+        if isinstance(res_bw, list) and len(res_bw) > 50:
             for item in res_bw:
-                raw_d = str(_extract_by_key_keywords(item, ["Date", "日期"])).strip()
-                if len(raw_d) == 7 and raw_d.isdigit():
-                    y = int(raw_d[:3]) + 1911
-                    m = int(raw_d[3:5])
-                    d = int(raw_d[5:7])
-                    bw_iso = f"{y:04d}-{m:02d}-{d:02d}"
-                    bw_md = f"{m:02d}/{d:02d}"
-                    if not trade_date_iso or bw_iso >= trade_date_iso:
-                        trade_date_iso = bw_iso
-                        trade_date_md = bw_md
+                raw_d = _extract_by_key_keywords(item, ["Date", "日期"])
+                bw_iso, bw_md = _parse_roc_or_iso_date(raw_d)
+                if bw_iso and (not trade_date_iso or bw_iso >= trade_date_iso):
+                    trade_date_iso, trade_date_md = bw_iso, bw_md
                 c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
                 if c not in top100_set:
                     continue
-                r_pe = clean_num(_extract_by_key_keywords(item, ["PEratio", "本益比"]))
-                cap = mkt_cap_map.get(c, 0.0)
-                if cap > 0 and 1.0 < r_pe < 250.0:
-                    earnings_map[c] = cap / r_pe
+                r_pe = clean_num(_extract_by_key_keywords(item, ["PEratio", "本益比", "P/E"]))
+                if 0.5 < r_pe < 300.0:
+                    bw_pe_map[c] = r_pe
+                    cap = mkt_cap_map.get(c, 0.0)
+                    if cap > 0:
+                        earnings_map[c] = cap / r_pe
     except Exception as e:
         print(f"TWSE BWIBBU_ALL error: {e}")
 
@@ -815,13 +839,30 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
         calc_pe = total_valid_cap / total_earnings_ntd
         if 8.0 <= calc_pe <= 45.0:
             pe = round(calc_pe, 2)
+            pe_source_tag = "cap_weighted_earnings"
+
+    if pe <= 0 and bw_pe_map:
+        valid_bw = [v for v in bw_pe_map.values() if 8.0 <= v <= 45.0]
+        if valid_bw:
+            pe = round(sum(valid_bw) / len(valid_bw), 2)
+            pe_source_tag = "bwibbu_avg"
+
+    if pe <= 0 and fallback_pe > 0:
+        total_price_ratio_cap = 0.0
+        for c in top100_symbols:
+            cp = price_map.get(c, 0.0)
+            if cp > 0:
+                total_price_ratio_cap += cp
+        if total_price_ratio_cap > 0:
+            pe = round(fallback_pe, 2)
+            pe_source_tag = "prev_pe"
 
     cleaned_earnings = {
         k: round(float(v), 2)
         for k, v in earnings_map.items()
         if k in top100_set and clean_num(v) > 0
     }
-    return trade_date_iso, trade_date_md, pe, cleaned_earnings
+    return trade_date_iso, trade_date_md, pe, cleaned_earnings, pe_source_tag
 
 def _compute_top100_foreign_pct_map(top100_symbols, price_map, start_date_str, end_date_str):
     by_date_agg = {}
@@ -907,14 +948,15 @@ def get_twse_market_valuation(existing_val):
         out["market_scope"] = "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算"
         return out
 
-    t_iso, t_md, twse_pe, top100_earnings_ntd = _fetch_twse_top100_pe_and_cap(
+    prev_saved_pe = clean_num((existing_val.get("pe") or {}).get("current", 0))
+    t_iso, t_md, twse_pe, top100_earnings_ntd, pe_source_tag = _fetch_twse_top100_pe_and_cap(
         top100_syms,
         price_map,
         px_date_iso,
         px_date_md,
-        saved_earnings_map=existing_val.get("top100_earnings_ntd")
+        saved_earnings_map=existing_val.get("top100_earnings_ntd"),
+        fallback_pe=prev_saved_pe
     )
-    prev_saved_pe = clean_num((existing_val.get("pe") or {}).get("current", 0))
     twse_ref_pe = twse_pe if twse_pe > 0 else (prev_saved_pe if prev_saved_pe > 0 else 21.63)
 
     by_date = _align_series_to_twse(RAW_65D_PE_SERIES, anchor_date="2026-12-04", twse_anchor_pe=twse_ref_pe)
@@ -994,7 +1036,7 @@ def get_twse_market_valuation(existing_val):
         (x.get("date", "") for x in clean_history if is_valid_num(x.get("foreign_pct")) and float(x.get("foreign_pct", 0)) > 0),
         default=""
     )
-    print(f"[Valuation Debug] TWSE Top100 PE date={t_iso or 'none'}, pe={twse_pe or 'fallback'}, earnings_count={len(top100_earnings_ntd)}; Latest Foreign date={latest_fp_date or 'none'}, history_latest={latest.get('date')}")
+    print(f"[Valuation Debug] TWSE Top100 PE date={t_iso or 'none'}, pe={twse_pe} ({pe_source_tag}), earnings_count={len(top100_earnings_ntd)}; Latest Foreign date={latest_fp_date or 'none'}, history_latest={latest.get('date')}")
 
     def calc_stats(key):
         valid_entries = [
