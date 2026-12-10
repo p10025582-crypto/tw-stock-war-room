@@ -273,7 +273,7 @@
             <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-bold">TWSE 上市總市值前 100 名</span>
             <h2 class="text-xl sm:text-2xl font-black text-white">上市本益比與外資持股比例</h2>
           </div>
-          <p class="text-[15px] sm:text-base text-slate-300 mt-1">以「上市市值前 100 名」為計算範圍（每月更新名單）。</p>
+          <p class="text-[15px] sm:text-base text-slate-300 mt-1">以「上市市值前 100 名」為計算範圍。</p>
         </div>
         <span id="val-updated-badge" class="text-xs sm:text-sm px-3 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 font-mono-num shrink-0">
           最新結算：--/--
@@ -290,10 +290,10 @@
           </div>
           <div class="flex items-center gap-2.5 flex-wrap">
             <button onclick="switchValChart('pe', this)" id="val-btn-pe" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">
-              1. 上市本益比 (P/E)
+1. 上市本益比 (P/E)
             </button>
             <button onclick="switchValChart('foreign_pct', this)" id="val-btn-foreign_pct" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
-              2. 外資持股比例 (%)
+2. 外資持股比例 (%)
             </button>
           </div>
         </div>
@@ -314,12 +314,12 @@
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">1. 上市本益比 (P/E Ratio)</div>
             <div class="text-slate-300">🟢 <16.0倍 偏低甜美 ｜ 🟡 16.0~21.0倍 合理區間 ｜ 🔴 >21.0倍 偏高警戒</div>
-            <div class="text-xs text-slate-300 leading-relaxed">本益比燈號屬於「估值溫度計」，非短線買賣訊號；搭配高低點位置、外資持股比例與法人/融資籌碼交叉判斷。</div>
+            <div class="text-xs text-slate-300 leading-relaxed">本益比燈號屬於「估值溫度計」；搭配高低點位置、外資持股比例與法人/融資籌碼交叉判斷。</div>
           </div>
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">2. 外資持股比例</div>
             <div class="text-slate-300">🟢 <53.0% 偏低水位 ｜ 🟡 53.0~56.0% 合理水位 ｜ 🔴 >56.0% 偏高水位</div>
-            <div class="text-xs text-slate-300 leading-relaxed">外資持股水位為「籌碼溫度計」（非短線訊號）：偏低具回補空間、偏高防獲利了結，搭配外資買賣超、匯率與本益比交叉判斷。</div>
+            <div class="text-xs text-slate-300 leading-relaxed">外資持股水位為「籌碼溫度計」：偏低具回補空間、偏高防獲利了結，搭配外資買賣超、匯率與本益比交叉判斷。</div>
           </div>
         </div>
       </div>
@@ -829,7 +829,7 @@
       }).join("");
 
       const topNoteSvg = outOfRangeNotes.length > 0
-        ? `<text x="${W - padR - 4}" y="${padT - 6}" fill="#94a3b8" font-size="11" text-anchor="end">參考門檻：${outOfRangeNotes.join(" / ")}（已放大資料區間）</text>`
+        ? `<text x="${W - padR - 4}" y="${padT - 6}" fill="#94a3b8" font-size="11" text-anchor="end">參考門檻：${outOfRangeNotes.join(" / ")}</text>`
         : "";
 
       container.innerHTML = `
