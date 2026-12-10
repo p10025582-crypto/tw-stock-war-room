@@ -365,23 +365,23 @@
     }
 
     const FALLBACK_DATA = {
-      updated_at: "2026/12/08 07:00",
-      version_label: "盤前早報版",
+      updated_at: "2026/12/10 15:32",
+      version_label: "盤後籌碼更新版",
       ai_brief: {
-        one_liner: "美股高檔震盪，盤面聚焦內資籌碼與雙週重磅事件節奏",
+        one_liner: "費半狂飆3.29%帶動夜盤走高，台股半導體供應鏈蓄勢待發",
         points: [
-          { title: "內資籌碼與融資風向", desc: "觀察投信與外資現貨動向，留意上市與上櫃融資餘額增減。" },
-          { title: "台指期夜盤穩盤力道", desc: "觀察夜盤收盤點數與現貨價差，掌握開盤權值股表現。" },
-          { title: "重磅央行決議前節奏", desc: "緊盯未來 48 小時總經與美台財報時程，事件前避免過度追高。" }
+          { title: "美光狂飆受惠族群", desc: "美光暴漲11.11%、AMD大漲4.51%，今日台股記憶體與半導體供應鏈將成多頭攻擊核心。" },
+          { title: "夜盤大漲強勢開盤", desc: "台指期夜盤大漲1071點 (+2.77%) 收在39695點，今日現貨開盤將呈現跳空大漲格局。" },
+          { title: "外資動向與追價意願", desc: "前日外資現貨賣超357億元，面對夜盤急漲，需觀察外資今日是否順勢回補追價電子權值。" }
         ]
       },
       channel_brief: {
-        title: "台股暴跌2077點！AI供應鏈為何跌最重？輝達出貨風波＋星期二關鍵觀察｜小綾談世界財經",
-        published_md: "12/07",
+        title: "外資連 4 天賣超 1,126 億、成交量縮到 5,395 億｜明天 Fed、博通、...",
+        published_md: "12/09",
         url: "http://www.youtube.com/watch?v=vDE7GYbajTw",
-        market_group: "大盤重挫、AI 伺服器材料與電源散熱承壓較重，客製化晶片跌幅相對較小，電信與部分資安股相對抗跌。",
-        news_chips: "輝達出貨與合規審查消息引發短線恐慌與停損，法人賣超金額雖未極端放大，仍需留意融資槓桿是否出清。",
-        watch_points: "留意跌停鎖死個股能否打開止跌、美股 AI 股走勢，以及本週財報、利率決策與總經數據公布時程。"
+        market_group: "台股加權指數下跌 343 點收在 38,633 點，成交量縮至近兩個月少見的 5,395 億元；電子權值股遭逢賣壓，資金轉向網通、資安及 11 月營收亮眼個股。",
+        news_chips: "外資連續 4 天累計賣超 1,126 億元且賣幅擴大，台指期淨空單逼近 10 萬口；市場一度傳出 AI 伺服器出貨可能因美方審查延遲，隨後遭經濟部澄清。",
+        watch_points: "明（10）日將迎來 Fed 利率決策、博通財報、輝達 10-Q 季報及台積電除息等超級星期四關鍵事件，消息公布前宜保守不追高。"
       },
       us_market: {
         market_status: { is_closed: false, last_trade_date: "", label: "" },
@@ -389,21 +389,21 @@
           { symbol: "^DJI", name: "道瓊指數", price: 50774.94, change_pct: 0.22 },
           { symbol: "^GSPC", name: "S&P 500", price: 7297.49, change_pct: 0.19 },
           { symbol: "^IXIC", name: "那斯達克", price: 24129.50, change_pct: 0.31 },
-          { symbol: "^SOX", name: "費城半導體", price: 9186.71, change_pct: 0.45 },
-          { symbol: "TXN · 夜盤", name: "台指期夜盤", price: 40698, change_pct: 0.04, diff_pts: 16 }
+          { symbol: "^SOX", name: "費城半導體", price: 9186.71, change_pct: 3.29 },
+          { symbol: "TXN · 夜盤", name: "台指期夜盤", price: 39695, change_pct: 2.77, diff_pts: 1071 }
         ],
         mag7: [], semi: [], adr: [], macro: []
       },
       tw_chips: {
-        date: "12/07", is_closed: false, status_label: "",
-        institutional: { foreign: -152.3, trust: 28.4, dealer: -83.4, total: -207.3 },
-        margin: { date: "12/04", status_label: "12/04 最新結算", twse_balance: 4369.8, twse_diff: -9.1, tpex_balance: 1338.5, tpex_diff: 26.0 }
+        date: "12/10", is_closed: false, status_label: "12/10 盤後結算",
+        institutional: { foreign: -83.0, trust: 12.6, dealer: -4.6, total: -75.0 },
+        margin: { date: "12/09", status_label: "12/09 數據 (當日約 21:30 公布)", twse_balance: 4292, twse_diff: 1.1, tpex_balance: 1335.7, tpex_diff: 12.9 }
       },
       market_valuation: {
-        updated_date: "12/08",
+        updated_date: "12/09",
         foreign_holding: { current: 54.11, diff: -0.04, min60: 54.11, max60: 55.98, trillion_ntd: 54.17 },
-        pe: { current: 18.24, diff: 0.0, min60: 16.02, max60: 22.04 },
-        history: [{ date: "2026-12-08", md: "12/08", foreign_pct: 54.11, foreign_trillion: 54.17, pe: 18.24 }]
+        pe: { current: 18.75, diff: 0.51, min60: 16.02, max60: 22.04 },
+        history: [{ date: "2026-12-09", md: "12/09", foreign_pct: 54.11, foreign_trillion: 54.17, pe: 18.75 }]
       },
       upcoming_48h: [], calendar_weeks: [], earnings_chain: []
     };
@@ -532,8 +532,11 @@
       document.getElementById("chips-date").textContent = `${chips.date || ''} · 億元`;
 
       const twBanner = document.getElementById("tw-status-banner");
-      if (chips.status_label) {
-        twBanner.textContent = chips.status_label;
+      const chipsBannerText = chips.date
+        ? `${chips.date} 盤後結算`
+        : (chips.status_label || "").replace(/^顯示前日\s*/, "").replace(/收盤籌碼$/, "盤後結算");
+      if (chipsBannerText) {
+        twBanner.textContent = chipsBannerText;
         twBanner.classList.remove("hidden");
       } else {
         twBanner.classList.add("hidden");
