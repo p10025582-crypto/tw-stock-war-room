@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/10 13:55",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/10 15:32",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -28,13 +28,13 @@
         "change_pct": 3.29
       },
       {
-        "symbol": "TXN · 12/09夜盤",
+        "symbol": "TXN · 12/10夜盤",
         "name": "台指期夜盤",
-        "trade_date": "12/09",
+        "trade_date": "12/10",
         "is_stale": false,
-        "price": 39695.0,
-        "change_pct": 2.77,
-        "diff_pts": 1071.0
+        "price": 39041.0,
+        "change_pct": 0.19,
+        "diff_pts": 73.0
       }
     ],
     "mag7": [
@@ -149,8 +149,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 82.01,
-        "change_pct": 0.0
+        "price": 81.95,
+        "change_pct": -0.07
       },
       {
         "symbol": "^VIX",
@@ -161,14 +161,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.65,
-        "change_pct": 0.0
+        "price": 104.72,
+        "change_pct": 0.07
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.04,
-        "change_pct": 0.24
+        "price": 33.031,
+        "change_pct": 0.21
       }
     ],
     "market_status": {
@@ -178,18 +178,18 @@
     }
   },
   "tw_chips": {
-    "date": "12/09",
+    "date": "12/10",
     "is_closed": false,
-    "status_label": "顯示前日 12/09 收盤籌碼",
+    "status_label": "顯示前日 12/10 收盤籌碼",
     "institutional": {
-      "foreign": -357.3,
-      "trust": 21.5,
-      "dealer": -17.6,
-      "total": -353.4
+      "foreign": -83.0,
+      "trust": 12.6,
+      "dealer": -4.6,
+      "total": -75.0
     },
     "margin": {
       "date": "12/09",
-      "status_label": "12/09 最新結算",
+      "status_label": "12/09 數據（當日約 21:30 公布）",
       "twse_balance": 4292.0,
       "twse_diff": 1.1,
       "tpex_balance": 1335.7,
@@ -694,19 +694,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "費半飆漲逾3%，台指期夜盤強勢大漲逾千點",
+    "one_liner": "費半狂飆3.29%帶動夜盤走高，台股半導體供應鏈蓄勢待發",
     "points": [
       {
-        "title": "美光狂飆受惠族群",
-        "desc": "美光大漲11.11%、AMD漲4.51%，今日台股記憶體與AI供應鏈將成反彈領頭羊。"
+        "title": "美光強勢飆漲",
+        "desc": "美光大漲11.11%、AMD飆升4.51%，今日台股記憶體與AI半導體供應鏈將成多頭攻擊主力。"
       },
       {
-        "title": "夜盤大漲支撐強勁",
-        "desc": "台指期夜盤大漲1,071點（+2.77%）收在39,695點，今日開盤跳空大漲，短線下檔支撐力道強。"
+        "title": "夜盤穩健收紅",
+        "desc": "台指期夜盤收在39041點，小漲73點（+0.19%），開盤呈現開高格局，守穩月線支撐防守區。"
       },
       {
-        "title": "外資動向攸關續航",
-        "desc": "外資前日現貨賣超357億元，今日面對急漲行情能否順勢回補電子權值股將是續航關鍵。"
+        "title": "外資動向觀察",
+        "desc": "前日外資現貨賣超83億元，今日需觀察半導體強勢表態下，外資是否轉賣為買、回補電子權值股。"
       }
     ]
   },
