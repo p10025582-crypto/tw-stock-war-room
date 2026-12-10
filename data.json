@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/10 15:51",
+  "updated_at": "2026/12/10 21:58",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -32,9 +32,9 @@
         "name": "台指期夜盤",
         "trade_date": "12/10",
         "is_stale": false,
-        "price": 38994.0,
-        "change_pct": 0.07,
-        "diff_pts": 26.0
+        "price": 38851.0,
+        "change_pct": -0.3,
+        "diff_pts": -117.0
       }
     ],
     "mag7": [
@@ -143,32 +143,32 @@
       {
         "symbol": "^TNX",
         "name": "美債10年期",
-        "price": 4.94,
-        "change_pct": -1.34
+        "price": 4.95,
+        "change_pct": 0.28
       },
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 81.89,
-        "change_pct": -0.15
+        "price": 82.59,
+        "change_pct": 0.71
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 20.73,
-        "change_pct": -5.04
+        "price": 21.77,
+        "change_pct": 5.02
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.71,
-        "change_pct": 0.06
+        "price": 104.97,
+        "change_pct": 0.31
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.044,
-        "change_pct": 0.25
+        "price": 33.045,
+        "change_pct": 0.26
       }
     ],
     "market_status": {
@@ -183,21 +183,21 @@
     "status_label": "顯示前日 12/10 收盤籌碼",
     "institutional": {
       "foreign": -83.0,
-      "trust": 12.6,
+      "trust": 18.4,
       "dealer": -4.6,
-      "total": -75.0
+      "total": -69.2
     },
     "margin": {
-      "date": "12/09",
-      "status_label": "12/09 數據（當日約 21:30 公布）",
-      "twse_balance": 4292.0,
-      "twse_diff": 1.1,
-      "tpex_balance": 1335.7,
-      "tpex_diff": 12.9
+      "date": "12/10",
+      "status_label": "12/10 最新結算",
+      "twse_balance": 4334.0,
+      "twse_diff": 42.0,
+      "tpex_balance": 1342.8,
+      "tpex_diff": 7.1
     }
   },
   "market_valuation": {
-    "updated_date": "12/09",
+    "updated_date": "12/10",
     "pe_basis_version": "top100_v2_rebased",
     "market_scope": "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算",
     "top100_meta": {
@@ -258,26 +258,19 @@
     },
     "top100_earnings_ntd": {},
     "foreign_holding": {
-      "current": 54.11,
+      "current": 54.09,
       "diff": -0.02,
-      "min60": 54.11,
+      "min60": 54.09,
       "max60": 55.97,
-      "trillion_ntd": 53.7
+      "trillion_ntd": 53.68
     },
     "pe": {
       "current": 18.75,
-      "diff": 0.51,
+      "diff": 0.0,
       "min60": 16.02,
       "max60": 22.04
     },
     "history": [
-      {
-        "date": "2026-09-10",
-        "md": "09/10",
-        "foreign_pct": 55.97,
-        "foreign_trillion": 55.66,
-        "pe": 21.08
-      },
       {
         "date": "2026-09-11",
         "md": "09/11",
@@ -690,34 +683,41 @@
         "foreign_pct": 54.11,
         "foreign_trillion": 53.7,
         "pe": 18.75
+      },
+      {
+        "date": "2026-12-10",
+        "md": "12/10",
+        "foreign_pct": 54.09,
+        "foreign_trillion": 53.68,
+        "pe": 18.75
       }
     ]
   },
   "ai_brief": {
-    "one_liner": "費半狂飆3.29%美光大漲11.11%，台指夜盤震盪收紅",
+    "one_liner": "費半大漲3.29%帶動晶片股，台指期夜盤逆勢小跌百點",
     "points": [
       {
-        "title": "美光狂飆帶動半導體",
-        "desc": "美光暴漲11.11%、AMD大漲4.51%，今日台股記憶體與半導體供應鏈將成多頭攻擊主力。"
+        "title": "美光狂飆受惠族群",
+        "desc": "美光暴漲11.11%、AMD大漲4.51%，今日台股記憶體與AI半導體供應鏈將成多頭攻擊主力。"
       },
       {
-        "title": "夜盤撐守百點空間",
-        "desc": "台指期夜盤收在38994點（小漲26點），顯示強勢美股帶動下，今日開盤具備良好跳空支撐。"
+        "title": "夜盤拉回尋求支撐",
+        "desc": "台指期夜盤收跌117點（-0.3%），報38851點，開盤恐面臨高檔震盪與技術性修正壓力。"
       },
       {
-        "title": "外資動向成追價關鍵",
-        "desc": "前海外資賣超75億元，今日須觀察外資能否順勢回補電子權值股，推升指數擴大漲幅。"
+        "title": "外資動向攸關追價",
+        "desc": "前海外資賣超83億元，面對美股晶片強勢，今日需觀察外資是否轉賣為買以支撐電子權值股。"
       }
     ]
   },
   "channel_brief": {
-    "video_id": "rxCSr6J8jBk",
-    "title": "外資連 4 天賣超 1,126 億、成交量縮到 5,395 億｜明天 Fed、博通、輝達一起揭曉｜12/9 台股盤後",
-    "published_md": "12/09",
-    "url": "https://www.youtube.com/watch?v=rxCSr6J8jBk",
-    "market_group": "台股加權指數下跌 343 點收在 38,633 點，成交量縮至近兩個月少見的 5,395 億元；電子權值股遭逢賣壓，資金轉向網通、資安及 11 月營收亮眼個股。",
-    "news_chips": "外資連續 4 天累計賣超 1,126 億元且賣幅擴大，台指期淨空單逼近 10 萬口；市場一度傳出 AI 伺服器出貨可能因美方審查延遲，隨後遭經濟部澄清。",
-    "watch_points": "明（10）日將迎來 Fed 利率決策、博通財報、輝達 10-Q 季報及台積電除息等超級星期四關鍵事件，消息公布前宜保守不追高。"
+    "video_id": "QZCG1GtrS7U",
+    "title": "早盤大漲近千點、收盤只剩 247 點！台積電填息卻收最低，外資期貨空單破 10 萬口",
+    "published_md": "12/10",
+    "url": "https://www.youtube.com/watch?v=QZCG1GtrS7U",
+    "market_group": "台股加權指數早盤大漲近千點後收斂至漲 247 點，櫃買指數大漲近 3%，上漲家數近下跌家數六倍。伺服器族群未跟上反彈，且 PCB 產業出現上游玻纖布漲停、下游板廠下跌的分化現象。",
+    "news_chips": "台積電除息雖秒填息但收在全天最低，輝達季報提及台灣出貨審查狀況。同時，外資今日現貨賣超縮小，但期貨空單卻一口氣突破 10 萬口。",
+    "watch_points": "須留意今晚美國公布的 CPI 數據以及黃仁勳的相關作證發言，並觀察期貨高達 10 萬口空單對週五台股盤勢的後續影響。"
   },
   "upcoming_48h": [
     {
@@ -727,16 +727,16 @@
       "hot": true
     },
     {
-      "time": "今日 05:00",
-      "tag": "央行/決戰",
-      "title": "🔥 Broadcom 博通 (AVGO) 盤後財報公布（台灣時間清晨）",
-      "hot": true
-    },
-    {
       "time": "今日 17:00",
       "tag": "美台財報",
       "title": "🇹🇼 台股上月合併營收公布截止日（追蹤台積電/鴻海/聯發科/台達電/台光電）",
       "hot": false
+    },
+    {
+      "time": "今日 21:30",
+      "tag": "央行/決戰",
+      "title": "🔥 美國 11 月 CPI 消費者物價指數 & 核心 CPI",
+      "hot": true
     }
   ],
   "calendar_weeks": [
@@ -781,12 +781,6 @@
               "time": "03:00",
               "type": "MACRO",
               "title": "🔥 美國聯準會 FOMC 利率決議 & 經濟預測點陣圖（03:30 記者會）",
-              "hot": true
-            },
-            {
-              "time": "05:00",
-              "type": "EARNINGS",
-              "title": "🔥 Broadcom 博通 (AVGO) 盤後財報公布（台灣時間清晨）",
               "hot": true
             },
             {
