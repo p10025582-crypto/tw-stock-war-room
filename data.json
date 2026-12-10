@@ -1,179 +1,179 @@
 {
-  "updated_at": "2026/12/10 21:58",
-  "version_label": "盤後籌碼更新版",
+  "updated_at": "2026/12/11 07:00",
+  "version_label": "盤前早報版",
   "us_market": {
     "indices": [
       {
         "symbol": "^DJI",
         "name": "道瓊指數",
-        "price": 50735.17,
-        "change_pct": -0.01
+        "price": 49148.59,
+        "change_pct": -3.13
       },
       {
         "symbol": "^GSPC",
         "name": "S&P 500",
-        "price": 7258.07,
-        "change_pct": 0.01
+        "price": 7046.57,
+        "change_pct": -2.91
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "price": 24063.38,
-        "change_pct": 0.16
+        "price": 23334.34,
+        "change_pct": -3.03
       },
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "price": 9228.14,
-        "change_pct": 3.29
+        "price": 8794.95,
+        "change_pct": -4.69
       },
       {
         "symbol": "TXN · 12/10夜盤",
         "name": "台指期夜盤",
         "trade_date": "12/10",
         "is_stale": false,
-        "price": 38851.0,
-        "change_pct": -0.3,
-        "diff_pts": -117.0
+        "price": 37695.0,
+        "change_pct": -3.27,
+        "diff_pts": -1273.0
       }
     ],
     "mag7": [
       {
         "symbol": "AAPL",
         "name": "Apple",
-        "price": 352.27,
-        "change_pct": -0.5
+        "price": 341.43,
+        "change_pct": -3.08
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
-        "price": 457.89,
-        "change_pct": -3.98
+        "price": 441.6,
+        "change_pct": -3.56
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
-        "price": 132.82,
-        "change_pct": 2.28
+        "price": 125.57,
+        "change_pct": -5.46
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
-        "price": 282.54,
-        "change_pct": -0.71
+        "price": 271.98,
+        "change_pct": -3.74
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
-        "price": 257.55,
-        "change_pct": -0.72
+        "price": 249.89,
+        "change_pct": -2.97
       },
       {
         "symbol": "META",
         "name": "Meta",
-        "price": 651.17,
-        "change_pct": -1.43
+        "price": 649.34,
+        "change_pct": -0.28
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
-        "price": 349.02,
-        "change_pct": -4.3
+        "price": 347.87,
+        "change_pct": -0.33
       }
     ],
     "semi": [
       {
         "symbol": "AMD",
         "name": "AMD",
-        "price": 437.85,
-        "change_pct": 4.51
+        "price": 407.45,
+        "change_pct": -6.94
       },
       {
         "symbol": "MU",
         "name": "美光",
-        "price": 739.08,
-        "change_pct": 11.11
+        "price": 709.77,
+        "change_pct": -3.97
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
-        "price": 57.55,
-        "change_pct": 3.97
+        "price": 53.28,
+        "change_pct": -7.42
       },
       {
         "symbol": "AVGO",
         "name": "博通",
-        "price": 316.37,
-        "change_pct": 1.39
+        "price": 322.66,
+        "change_pct": 1.99
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
-        "price": 153.88,
-        "change_pct": 4.83
+        "price": 145.17,
+        "change_pct": -5.66
       }
     ],
     "adr": [
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 341.43,
-        "change_pct": 1.12
+        "price": 324.26,
+        "change_pct": -5.03
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
-        "price": 32.98,
-        "change_pct": 2.84
+        "price": 31.22,
+        "change_pct": -5.34
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 13.63,
-        "change_pct": 2.17
+        "price": 13.06,
+        "change_pct": -4.18
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 51.01,
-        "change_pct": 0.85
+        "price": 51.49,
+        "change_pct": 0.94
       }
     ],
     "macro": [
       {
         "symbol": "^TNX",
         "name": "美債10年期",
-        "price": 4.95,
-        "change_pct": 0.28
+        "price": 4.93,
+        "change_pct": -0.16
       },
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 82.59,
-        "change_pct": 0.71
+        "price": 81.37,
+        "change_pct": -0.78
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 21.77,
-        "change_pct": 5.02
+        "price": 26.23,
+        "change_pct": 26.53
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 104.97,
-        "change_pct": 0.31
+        "price": 105.67,
+        "change_pct": 0.97
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.045,
-        "change_pct": 0.26
+        "price": 33.035,
+        "change_pct": 0.23
       }
     ],
     "market_status": {
       "is_closed": false,
-      "last_trade_date": "12/09",
+      "last_trade_date": "12/10",
       "label": ""
     }
   },
@@ -258,15 +258,15 @@
     },
     "top100_earnings_ntd": {},
     "foreign_holding": {
-      "current": 54.09,
+      "current": 53.98,
       "diff": -0.02,
-      "min60": 54.09,
+      "min60": 53.98,
       "max60": 55.97,
-      "trillion_ntd": 53.68
+      "trillion_ntd": 53.78
     },
     "pe": {
-      "current": 18.75,
-      "diff": 0.0,
+      "current": 18.28,
+      "diff": -0.47,
       "min60": 16.02,
       "max60": 22.04
     },
@@ -638,75 +638,75 @@
       {
         "date": "2026-12-01",
         "md": "12/01",
-        "foreign_pct": 54.17,
-        "foreign_trillion": 53.76,
+        "foreign_pct": 54.06,
+        "foreign_trillion": 53.86,
         "pe": 18.49
       },
       {
         "date": "2026-12-02",
         "md": "12/02",
-        "foreign_pct": 54.18,
-        "foreign_trillion": 53.78,
+        "foreign_pct": 54.07,
+        "foreign_trillion": 53.87,
         "pe": 18.36
       },
       {
         "date": "2026-12-03",
         "md": "12/03",
-        "foreign_pct": 54.19,
-        "foreign_trillion": 53.78,
+        "foreign_pct": 54.08,
+        "foreign_trillion": 53.88,
         "pe": 18.71
       },
       {
         "date": "2026-12-04",
         "md": "12/04",
-        "foreign_pct": 54.16,
-        "foreign_trillion": 53.76,
+        "foreign_pct": 54.05,
+        "foreign_trillion": 53.85,
         "pe": 18.24
       },
       {
         "date": "2026-12-07",
         "md": "12/07",
-        "foreign_pct": 54.17,
-        "foreign_trillion": 53.76,
+        "foreign_pct": 54.05,
+        "foreign_trillion": 53.85,
         "pe": 18.24
       },
       {
         "date": "2026-12-08",
         "md": "12/08",
-        "foreign_pct": 54.13,
-        "foreign_trillion": 53.73,
+        "foreign_pct": 54.02,
+        "foreign_trillion": 53.82,
         "pe": 18.24
       },
       {
         "date": "2026-12-09",
         "md": "12/09",
-        "foreign_pct": 54.11,
-        "foreign_trillion": 53.7,
+        "foreign_pct": 54.0,
+        "foreign_trillion": 53.79,
         "pe": 18.75
       },
       {
         "date": "2026-12-10",
         "md": "12/10",
-        "foreign_pct": 54.09,
-        "foreign_trillion": 53.68,
-        "pe": 18.75
+        "foreign_pct": 53.98,
+        "foreign_trillion": 53.78,
+        "pe": 18.28
       }
     ]
   },
   "ai_brief": {
-    "one_liner": "費半大漲3.29%帶動晶片股，台指期夜盤逆勢小跌百點",
+    "one_liner": "那指重挫費半大跌，台積電ADR深跌拖累夜盤重挫",
     "points": [
       {
-        "title": "美光狂飆受惠族群",
-        "desc": "美光暴漲11.11%、AMD大漲4.51%，今日台股記憶體與AI半導體供應鏈將成多頭攻擊主力。"
+        "title": "美股重挫與受壓族群",
+        "desc": "英特爾大跌7.42%與輝達挫跌5.46%，今日台股半導體與AI供應鏈將面臨龐大賣壓。"
       },
       {
-        "title": "夜盤拉回尋求支撐",
-        "desc": "台指期夜盤收跌117點（-0.3%），報38851點，開盤恐面臨高檔震盪與技術性修正壓力。"
+        "title": "夜盤急跌支撐壓力",
+        "desc": "台指期夜盤重挫1273點收在37695點，跌幅3.27%，今日開盤將面臨強烈跳空下殺壓力。"
       },
       {
-        "title": "外資動向攸關追價",
-        "desc": "前海外資賣超83億元，面對美股晶片強勢，今日需觀察外資是否轉賣為買以支撐電子權值股。"
+        "title": "外資籌碼調節動向",
+        "desc": "外資前日現貨賣超83億元，面對美股急跌，今日恐順勢擴大調節電子權值股。"
       }
     ]
   },
@@ -721,21 +721,21 @@
   },
   "upcoming_48h": [
     {
-      "time": "今日 03:00",
-      "tag": "央行/決戰",
-      "title": "🔥 美國聯準會 FOMC 利率決議 & 經濟預測點陣圖（03:30 記者會）",
-      "hot": true
-    },
-    {
-      "time": "今日 17:00",
-      "tag": "美台財報",
-      "title": "🇹🇼 台股上月合併營收公布截止日（追蹤台積電/鴻海/聯發科/台達電/台光電）",
+      "time": "今日 21:30",
+      "tag": "總經/結算",
+      "title": "美國 11 月 PPI 生產者物價指數",
       "hot": false
     },
     {
-      "time": "今日 21:30",
+      "time": "週二 (12/15) 05:00",
+      "tag": "美台財報",
+      "title": "Oracle 甲骨文 (ORCL) 盤後財報公布（台灣時間清晨）",
+      "hot": false
+    },
+    {
+      "time": "週三 (12/16) 13:30",
       "tag": "央行/決戰",
-      "title": "🔥 美國 11 月 CPI 消費者物價指數 & 核心 CPI",
+      "title": "🔥 台指期與月選擇權結算日（留意尾盤波動）",
       "hot": true
     }
   ],
@@ -774,8 +774,8 @@
         {
           "date": "週四 12/10",
           "md": "12/10",
-          "is_today": true,
-          "is_past": false,
+          "is_today": false,
+          "is_past": true,
           "events": [
             {
               "time": "03:00",
@@ -806,7 +806,7 @@
         {
           "date": "週五 12/11",
           "md": "12/11",
-          "is_today": false,
+          "is_today": true,
           "is_past": false,
           "events": [
             {
