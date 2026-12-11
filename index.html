@@ -667,9 +667,11 @@
           max60: `${safeNum(pe.max60).toFixed(2)} 倍`,
           rangeText: `近60日：低 ${safeNum(pe.min60).toFixed(2)} ～ 高 ${safeNum(pe.max60).toFixed(2)} 倍`,
           barPct: Math.min(100, Math.max(0, ((safeNum(pe.current) - 14) / (26 - 14)) * 100)),
-          warnPct: ((21.0 - 14.0) / (26.0 - 14.0)) * 100,
+          lowPct: ((16.0 - 14.0) / (26.0 - 14.0)) * 100,
+          highPct: ((21.0 - 14.0) / (26.0 - 14.0)) * 100,
           minScale: "14 倍",
-          warnScale: "警戒 21倍",
+          lowScale: "甜美 16倍",
+          highScale: "警戒 21倍",
           maxScale: "26 倍"
         },
         {
@@ -683,9 +685,11 @@
           max60: `${safeNum(fh.max60).toFixed(2)}%`,
           rangeText: `近60日：低 ${safeNum(fh.min60).toFixed(2)}% ～ 高 ${safeNum(fh.max60).toFixed(2)}%`,
           barPct: Math.min(100, Math.max(0, ((safeNum(fh.current) - 50) / (58 - 50)) * 100)),
-          warnPct: ((56.0 - 50.0) / (58.0 - 50.0)) * 100,
+          lowPct: ((53.0 - 50.0) / (58.0 - 50.0)) * 100,
+          highPct: ((56.0 - 50.0) / (58.0 - 50.0)) * 100,
           minScale: "50%",
-          warnScale: "警戒 56%",
+          lowScale: "偏低 53%",
+          highScale: "警戒 56%",
           maxScale: "58%"
         }
       ];
@@ -713,11 +717,13 @@
                 <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
                   <div class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 rounded-full" style="width: ${c.barPct}%"></div>
                 </div>
-                <span class="w-0.5 h-3.5 bg-slate-200/90 rounded-full -translate-x-1/2 pointer-events-none" style="position:absolute;top:0;left:${c.warnPct}%"></span>
+                <span class="w-0.5 h-3.5 bg-slate-200/90 rounded-full -translate-x-1/2 pointer-events-none" style="position:absolute;top:0;left:${c.lowPct}%"></span>
+                <span class="w-0.5 h-3.5 bg-slate-200/90 rounded-full -translate-x-1/2 pointer-events-none" style="position:absolute;top:0;left:${c.highPct}%"></span>
               </div>
-              <div class="relative w-full h-4 text-xs text-slate-400 font-mono-num mt-1">
+              <div class="relative w-full h-4 text-[11px] sm:text-xs text-slate-400 font-mono-num mt-1">
                 <span style="position:absolute;left:0">${c.minScale}</span>
-                <span class="-translate-x-1/2 text-slate-300 font-medium" style="position:absolute;left:${c.warnPct}%">${c.warnScale}</span>
+                <span class="-translate-x-1/2 text-slate-300 font-medium whitespace-nowrap" style="position:absolute;left:${c.lowPct}%">${c.lowScale}</span>
+                <span class="-translate-x-1/2 text-slate-300 font-medium whitespace-nowrap" style="position:absolute;left:${c.highPct}%">${c.highScale}</span>
                 <span style="position:absolute;right:0">${c.maxScale}</span>
               </div>
             </div>
