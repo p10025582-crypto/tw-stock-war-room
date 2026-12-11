@@ -313,12 +313,12 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-2 border-t border-slate-800/80 text-xs sm:text-sm">
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">1. 上市本益比 (P/E Ratio)</div>
-            <div class="text-slate-300">🟢 <16.0倍 偏低甜美 ｜ 🟡 16.0~21.0倍 合理區間 ｜ 🔴 >21.0倍 偏高警戒</div>
+            <div class="text-slate-300">🟢 less than 16.0倍 偏低甜美 ｜ 🟡 16.0~21.0倍 合理區間 ｜ 🔴 greater than 21.0倍 偏高警戒</div>
             <div class="text-xs text-slate-300 leading-relaxed">本益比燈號屬於「估值溫度計」：搭配高低點位置、外資持股比例與法人/融資籌碼交叉判斷。</div>
           </div>
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">2. 外資持股比例</div>
-            <div class="text-slate-300">🟢 <53.0% 偏低水位 ｜ 🟡 53.0~56.0% 合理水位 ｜ 🔴 >56.0% 偏高水位</div>
+            <div class="text-slate-300">🟢 less than 53.0% 偏低水位 ｜ 🟡 53.0~56.0% 合理水位 ｜ 🔴 greater than 56.0% 偏高水位</div>
             <div class="text-xs text-slate-300 leading-relaxed">外資持股水位為「籌碼溫度計」：偏低具回補空間、偏高防獲利了結，搭配外資買賣超、匯率與本益比交叉判斷。</div>
           </div>
         </div>
@@ -634,15 +634,15 @@
     function getValSignal(metricKey, val) {
       const v = safeNum(val, 0);
       if (metricKey === 'foreign_pct') {
-        if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >56%" };
-        if (v < 53.0) return { label: "🟢 偏低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "偏低 <53%" };
-        if (v <= 56.0) return { label: "🟡 合理水位", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >56%" };
-        return { label: "🔴 偏高水位", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >56%" };
+        if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 greater than 56%" };
+        if (v < 53.0) return { label: "🟢 偏低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "偏低 less than 53%" };
+        if (v <= 56.0) return { label: "🟡 合理水位", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 greater than 56%" };
+        return { label: "🔴 偏高水位", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 greater than 56%" };
       }
-      if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >21倍" };
-      if (v < 16.0) return { label: "🟢 偏低甜美", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "甜美 <16倍" };
-      if (v <= 21.0) return { label: "🟡 合理區間", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >21倍" };
-      return { label: "🔴 偏高警戒", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >21倍" };
+      if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 greater than 21倍" };
+      if (v < 16.0) return { label: "🟢 偏低甜美", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "甜美 less than 16倍" };
+      if (v <= 21.0) return { label: "🟡 合理區間", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 greater than 21倍" };
+      return { label: "🔴 偏高警戒", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 greater than 21倍" };
     }
 
     function renderValuationTab(valData) {
@@ -665,7 +665,12 @@
           diffUnit: "倍",
           min60: `${safeNum(pe.min60).toFixed(2)} 倍`,
           max60: `${safeNum(pe.max60).toFixed(2)} 倍`,
-          barPct: Math.min(100, Math.max(5, ((safeNum(pe.current) - 14) / (26 - 14)) * 100))
+          rangeText: `近60日：低 ${safeNum(pe.min60).toFixed(2)} ～ 高 ${safeNum(pe.max60).toFixed(2)} 倍`,
+          barPct: Math.min(100, Math.max(0, ((safeNum(pe.current) - 14) / (26 - 14)) * 100)),
+          warnPct: ((21.0 - 14.0) / (26.0 - 14.0)) * 100,
+          minScale: "14 倍",
+          warnScale: "警戒 21倍",
+          maxScale: "26 倍"
         },
         {
           key: "foreign_pct",
@@ -676,7 +681,12 @@
           diffUnit: "%",
           min60: `${safeNum(fh.min60).toFixed(2)}%`,
           max60: `${safeNum(fh.max60).toFixed(2)}%`,
-          barPct: Math.min(100, Math.max(5, ((safeNum(fh.current) - 50) / (58 - 50)) * 100))
+          rangeText: `近60日：低 ${safeNum(fh.min60).toFixed(2)}% ～ 高 ${safeNum(fh.max60).toFixed(2)}%`,
+          barPct: Math.min(100, Math.max(0, ((safeNum(fh.current) - 50) / (58 - 50)) * 100)),
+          warnPct: ((56.0 - 50.0) / (58.0 - 50.0)) * 100,
+          minScale: "50%",
+          warnScale: "警戒 56%",
+          maxScale: "58%"
         }
       ];
 
@@ -693,18 +703,22 @@
               </div>
               <div class="text-xs sm:text-sm text-slate-400 mb-3">${c.sub}</div>
               <div class="text-3xl sm:text-4xl font-black font-mono-num text-white my-1.5">${c.valText}</div>
-              <div class="flex items-center justify-between text-xs sm:text-sm font-mono-num mt-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap text-xs sm:text-sm font-mono-num mt-2">
                 <span class="${diffCls} font-bold">較前日 ${diffSign}${c.diffUnit}</span>
-                <span class="text-slate-400">${sig.warn}</span>
+                <span class="text-slate-300">${c.rangeText}</span>
               </div>
             </div>
             <div class="mt-4 pt-3 border-t border-slate-800/80">
-              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-1.5">
-                <div class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 rounded-full" style="width: ${c.barPct}%"></div>
+              <div class="relative w-full pt-2.5 pb-1">
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 rounded-full" style="width: ${c.barPct}%"></div>
+                </div>
+                <span class="w-0.5 h-3.5 bg-slate-200/90 rounded-full -translate-x-1/2 pointer-events-none" style="position:absolute;top:0;left:${c.warnPct}%"></span>
               </div>
-              <div class="flex justify-between text-xs text-slate-400 font-mono-num">
-                <span>區間低點: ${c.min60}</span>
-                <span>區間高點: ${c.max60}</span>
+              <div class="relative w-full h-4 text-xs text-slate-400 font-mono-num mt-1">
+                <span style="position:absolute;left:0">${c.minScale}</span>
+                <span class="-translate-x-1/2 text-slate-300 font-medium" style="position:absolute;left:${c.warnPct}%">${c.warnScale}</span>
+                <span style="position:absolute;right:0">${c.maxScale}</span>
               </div>
             </div>
           </div>
