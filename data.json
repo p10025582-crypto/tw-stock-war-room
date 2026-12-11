@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/11 08:27",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/11 15:32",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -28,13 +28,13 @@
         "change_pct": -4.69
       },
       {
-        "symbol": "TXN · 12/10夜盤",
+        "symbol": "TXN · 12/11夜盤",
         "name": "台指期夜盤",
-        "trade_date": "12/10",
+        "trade_date": "12/11",
         "is_stale": false,
-        "price": 37695.0,
-        "change_pct": -3.27,
-        "diff_pts": -1273.0
+        "price": 36406.0,
+        "change_pct": -0.32,
+        "diff_pts": -116.0
       }
     ],
     "mag7": [
@@ -118,7 +118,7 @@
         "symbol": "TSM",
         "name": "台積電 ADR",
         "price": 324.26,
-        "change_pct": -5.03
+        "change_pct": -4.73
       },
       {
         "symbol": "ASX",
@@ -149,8 +149,8 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 81.06,
-        "change_pct": -1.16
+        "price": 78.72,
+        "change_pct": -3.89
       },
       {
         "symbol": "^VIX",
@@ -161,14 +161,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 105.7,
-        "change_pct": 1.0
+        "price": 105.47,
+        "change_pct": -0.19
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.035,
-        "change_pct": 0.11
+        "price": 33.053,
+        "change_pct": 0.16
       }
     ],
     "market_status": {
@@ -178,18 +178,18 @@
     }
   },
   "tw_chips": {
-    "date": "12/10",
+    "date": "12/11",
     "is_closed": false,
-    "status_label": "顯示前日 12/10 收盤籌碼",
+    "status_label": "顯示前日 12/11 收盤籌碼",
     "institutional": {
-      "foreign": -83.0,
-      "trust": 18.4,
-      "dealer": -4.6,
-      "total": -69.2
+      "foreign": -501.9,
+      "trust": -97.5,
+      "dealer": -108.5,
+      "total": -707.9
     },
     "margin": {
       "date": "12/10",
-      "status_label": "12/10 最新結算",
+      "status_label": "12/10 數據（當日約 21:30 公布）",
       "twse_balance": 4334.0,
       "twse_diff": 42.0,
       "tpex_balance": 1342.8,
@@ -694,19 +694,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "費半與台積電ADR重挫，夜盤大跌千點拖累。",
+    "one_liner": "費半重挫拖累夜盤，台積電ADR大跌衝擊台股",
     "points": [
       {
-        "title": "美股重挫與受壓族群",
-        "desc": "英特爾大跌7.42%與輝達挫低5.46%，今日台股半導體與AI供應鏈全面承受沈重賣壓。"
+        "title": "科技股重挫壓盤",
+        "desc": "NVIDIA大跌5.46%與英特爾重挫7.42%，將使今日台股AI與半導體供應鏈面臨沉重賣壓與修正壓力。"
       },
       {
-        "title": "夜盤重挫跳空壓力",
-        "desc": "台指期夜盤重挫1273點收在37695點，今日開盤面臨強烈向下跳空與尋求底部支撐的壓力。"
+        "title": "夜盤守住部分失土",
+        "desc": "台指期夜盤收在36406點、下跌116點，跌幅相對美股輕微，顯示開盤雖有跳空壓力但低接買盤力道仍在。"
       },
       {
-        "title": "外資現貨調節風險",
-        "desc": "外資前日已現賣超，面對美股科技股大跌，今日恐順勢擴大調節電子權值股。"
+        "title": "外資恐順勢調節",
+        "desc": "外資前日現貨大幅賣超501.9億元，在美股科技股重挫下，今日恐持續提款電子權值股與台積電。"
       }
     ]
   },
