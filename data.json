@@ -1,179 +1,179 @@
 {
-  "updated_at": "2026/12/11 21:21",
+  "updated_at": "2026/12/11 22:33",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
         "symbol": "^DJI",
         "name": "道瓊指數",
-        "price": 49148.59,
-        "change_pct": -3.13
+        "price": 49197.17,
+        "change_pct": 0.1
       },
       {
         "symbol": "^GSPC",
         "name": "S&P 500",
-        "price": 7046.57,
-        "change_pct": -2.91
+        "price": 7065.02,
+        "change_pct": 0.26
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "price": 23334.34,
-        "change_pct": -3.03
+        "price": 23461.04,
+        "change_pct": 0.54
       },
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "price": 8794.95,
-        "change_pct": -4.69
+        "price": 8944.59,
+        "change_pct": 1.7
       },
       {
         "symbol": "TXN · 12/11夜盤",
         "name": "台指期夜盤",
         "trade_date": "12/11",
         "is_stale": false,
-        "price": 36837.0,
-        "change_pct": 0.86,
-        "diff_pts": 315.0
+        "price": 36914.0,
+        "change_pct": 1.07,
+        "diff_pts": 392.0
       }
     ],
     "mag7": [
       {
         "symbol": "AAPL",
         "name": "Apple",
-        "price": 341.43,
-        "change_pct": -3.08
+        "price": 341.77,
+        "change_pct": 0.1
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
-        "price": 441.6,
-        "change_pct": -3.56
+        "price": 439.95,
+        "change_pct": -0.37
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
-        "price": 125.57,
-        "change_pct": -5.46
+        "price": 126.22,
+        "change_pct": 0.52
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
-        "price": 271.98,
-        "change_pct": -3.74
+        "price": 269.02,
+        "change_pct": -1.09
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
-        "price": 249.89,
-        "change_pct": -2.97
+        "price": 253.65,
+        "change_pct": 1.51
       },
       {
         "symbol": "META",
         "name": "Meta",
-        "price": 649.34,
-        "change_pct": -0.28
+        "price": 673.97,
+        "change_pct": 3.79
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
-        "price": 347.87,
-        "change_pct": -0.33
+        "price": 351.23,
+        "change_pct": 0.96
       }
     ],
     "semi": [
       {
         "symbol": "AMD",
         "name": "AMD",
-        "price": 407.45,
-        "change_pct": -6.94
+        "price": 409.49,
+        "change_pct": 0.5
       },
       {
         "symbol": "MU",
         "name": "美光",
-        "price": 709.77,
-        "change_pct": -3.97
+        "price": 742.9,
+        "change_pct": 4.67
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
-        "price": 53.28,
-        "change_pct": -7.42
+        "price": 53.67,
+        "change_pct": 0.74
       },
       {
         "symbol": "AVGO",
         "name": "博通",
-        "price": 322.66,
-        "change_pct": 1.99
+        "price": 336.84,
+        "change_pct": 4.39
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
         "price": 145.17,
-        "change_pct": -5.66
+        "change_pct": 0.0
       }
     ],
     "adr": [
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 324.26,
-        "change_pct": -4.73
+        "price": 324.65,
+        "change_pct": 0.12
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
-        "price": 31.22,
-        "change_pct": -5.34
+        "price": 30.34,
+        "change_pct": -2.82
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 13.06,
-        "change_pct": -4.18
+        "price": 12.93,
+        "change_pct": -1.0
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 51.49,
-        "change_pct": 0.94
+        "price": 51.07,
+        "change_pct": -0.82
       }
     ],
     "macro": [
       {
         "symbol": "^TNX",
         "name": "美債10年期",
-        "price": 4.93,
-        "change_pct": -0.16
+        "price": 4.88,
+        "change_pct": -1.01
       },
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 78.04,
-        "change_pct": -4.72
+        "price": 77.1,
+        "change_pct": -5.87
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 26.2,
-        "change_pct": -0.11
+        "price": 26.03,
+        "change_pct": -0.76
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 105.2,
-        "change_pct": -0.44
+        "price": 105.28,
+        "change_pct": -0.37
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.056,
-        "change_pct": 0.17
+        "price": 33.069,
+        "change_pct": 0.21
       }
     ],
     "market_status": {
       "is_closed": false,
-      "last_trade_date": "12/10",
+      "last_trade_date": "12/11",
       "label": ""
     }
   },
@@ -188,10 +188,10 @@
       "total": -707.6
     },
     "margin": {
-      "date": "12/10",
-      "status_label": "12/10 數據（當日約 21:30 公布）",
-      "twse_balance": 4334.0,
-      "twse_diff": 42.0,
+      "date": "12/11",
+      "status_label": "12/11 最新結算",
+      "twse_balance": 4238.2,
+      "twse_diff": -95.8,
       "tpex_balance": 1342.8,
       "tpex_diff": 7.1
     }
@@ -694,19 +694,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "費半重挫拖累台股，夜盤逆勢彈升點數。",
+    "one_liner": "美股區間震盪無單邊趨勢，盤面聚焦內資籌碼與重大事件避險節奏。",
     "points": [
       {
-        "title": "美股重挫與族群連動",
-        "desc": "輝達暴跌5.46%與英特爾大跌7.42%，今日台股 AI 概念股與半導體供應鏈將承受沉重調節壓力。"
+        "title": "內資籌碼與融資動向",
+        "desc": "外資大幅賣超501.9億，上市融資大減95.8億顯示散戶退場，投信同步調節，中小型股承壓需防範短線殺融資賣壓。"
       },
       {
-        "title": "台指期夜盤逆勢表現",
-        "desc": "台指期夜盤收在36837點，逆勢大漲315點（+0.86%），提供開盤強力的低接支撐與抗跌契機。"
+        "title": "重大財經事件來襲",
+        "desc": "今晚將公布美國11月PPI，週二清晨迎來甲骨文財報，市場在關鍵數據與重量級財報前夕採觀望避險，資金押寶保守。"
       },
       {
-        "title": "外資前日籌碼與追價",
-        "desc": "外資前日現貨大幅賣超501.9億元，今日是否順勢追價調節電子權值股將是盤勢關鍵。"
+        "title": "匯率與操作節奏建議",
+        "desc": "台幣貶值至33.069，美債殖利率微降但VIX仍處26偏高水準，建議降低槓桿採取區間震盪操作，嚴控持股水位。"
       }
     ]
   },
