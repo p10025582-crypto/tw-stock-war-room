@@ -79,20 +79,23 @@
       </div>
 
       <div id="tab-bar" class="flex items-center gap-2 mt-4 overflow-x-auto pb-1">
-        <button onclick="switchTab('brief', this)" id="btn-brief" class="tab-active px-3.5 sm:px-4 py-2.5 rounded-xl text-base sm:text-[17px] transition whitespace-nowrap">
+        <button onclick="switchTab('brief', this)" id="btn-brief" class="tab-active px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
           📊 每日盤前早報
         </button>
-        <button onclick="switchTab('calendar', this)" id="btn-calendar" class="tab-inactive px-3.5 sm:px-4 py-2.5 rounded-xl text-base sm:text-[17px] transition whitespace-nowrap">
+        <button onclick="switchTab('calendar', this)" id="btn-calendar" class="tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
           📅 雙週財經行事曆
         </button>
-        <button onclick="switchTab('afterhours', this)" id="btn-afterhours" class="tab-inactive px-3.5 sm:px-4 py-2.5 rounded-xl text-base sm:text-[17px] transition whitespace-nowrap">
+        <button onclick="switchTab('afterhours', this)" id="btn-afterhours" class="tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
           🖼️ 台股盤後資訊
         </button>
-        <button onclick="switchTab('valuation', this)" id="btn-valuation" class="tab-inactive px-3.5 sm:px-4 py-2.5 rounded-xl text-base sm:text-[17px] transition whitespace-nowrap">
+        <button onclick="switchTab('valuation', this)" id="btn-valuation" class="tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
           📈 上市本益比與外資持股比例
         </button>
-        <button onclick="switchTab('earnings', this)" id="btn-earnings" class="tab-inactive px-3.5 sm:px-4 py-2.5 rounded-xl text-base sm:text-[17px] transition whitespace-nowrap">
+        <button onclick="switchTab('earnings', this)" id="btn-earnings" class="tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
           🔗 財報與台股供應鏈
+        </button>
+        <button onclick="switchTab('guide', this)" id="btn-guide" class="tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
+          ℹ️ 儀表板功能簡介
         </button>
       </div>
     </div>
@@ -313,12 +316,12 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-2 border-t border-slate-800/80 text-xs sm:text-sm">
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">1. 上市本益比 (P/E Ratio)</div>
-            <div class="text-slate-300">🟢 less than 16.0倍 偏低甜美 ｜ 🟡 16.0~21.0倍 合理區間 ｜ 🔴 greater than 21.0倍 偏高警戒</div>
+            <div class="text-slate-300">🟢 <16.0倍 偏低甜美 ｜ 🟡 16.0~21.0倍 合理區間 ｜ 🔴 >21.0倍 偏高警戒</div>
             <div class="text-xs text-slate-300 leading-relaxed">本益比燈號屬於「估值溫度計」：搭配高低點位置、外資持股比例與法人/融資籌碼交叉判斷。</div>
           </div>
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">2. 外資持股比例</div>
-            <div class="text-slate-300">🟢 less than 53.0% 偏低水位 ｜ 🟡 53.0~56.0% 合理水位 ｜ 🔴 greater than 56.0% 偏高水位</div>
+            <div class="text-slate-300">🟢 <53.0% 偏低水位 ｜ 🟡 53.0~56.0% 合理水位 ｜ 🔴 >56.0% 偏高水位</div>
             <div class="text-xs text-slate-300 leading-relaxed">外資持股水位為「籌碼溫度計」：偏低具回補空間、偏高防獲利了結，搭配外資買賣超、匯率與本益比交叉判斷。</div>
           </div>
         </div>
@@ -331,6 +334,98 @@
         <p class="text-[15px] sm:text-base text-slate-300 mt-1">點擊卡片可展開或收合受惠族群與台股代表性標的。</p>
       </div>
       <div id="earnings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <section id="tab-guide" class="hidden space-y-5">
+      <div class="card-bg rounded-2xl p-4 sm:p-5">
+        <h2 class="text-xl sm:text-2xl font-black text-white">台股戰情室 · 各分頁更新時間與功能簡介</h2>
+        <p class="text-[15px] sm:text-base text-slate-300 mt-1">以下時間皆以台灣時間（CST）為準，實際上線視抓取與部署進度略晚幾分鐘。</p>
+      </div>
+
+      <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-3">
+        <h3 class="text-lg sm:text-[19px] font-black text-amber-400">各分頁次與更新時間一覽表</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm sm:text-[15px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-amber-300">
+                <th class="py-2.5 pr-4 whitespace-nowrap">分頁次</th>
+                <th class="py-2.5 pr-4 whitespace-nowrap">分頁名稱</th>
+                <th class="py-2.5">更新時間／週期</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-200">
+              <tr>
+                <td class="py-3 pr-4 font-mono-num font-bold text-white whitespace-nowrap">第 1 分頁</td>
+                <td class="py-3 pr-4 font-bold text-white whitespace-nowrap">📊 每日盤前早報</td>
+                <td class="py-3">每日兩波更新（約 <strong>07:00 盤前早報版</strong> 與 <strong>15:30 盤後籌碼更新版</strong>）</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-mono-num font-bold text-white whitespace-nowrap">第 2 分頁</td>
+                <td class="py-3 pr-4 font-bold text-white whitespace-nowrap">📅 雙週財經行事曆</td>
+                <td class="py-3">每日隨日期推進狀態，<strong>每週日 20:00</strong> 跨週滾動更新</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-mono-num font-bold text-white whitespace-nowrap">第 3 分頁</td>
+                <td class="py-3 pr-4 font-bold text-white whitespace-nowrap">🖼️ 台股盤後資訊</td>
+                <td class="py-3">盤後機器人於 <strong>每日 17:40</strong> 產出並同步最新圖卡</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-mono-num font-bold text-white whitespace-nowrap">第 4 分頁</td>
+                <td class="py-3 pr-4 font-bold text-white whitespace-nowrap">📈 上市本益比與外資持股比例</td>
+                <td class="py-3">與早報 <strong>07:00</strong> 同步更新，六日與休市日不新增</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-mono-num font-bold text-white whitespace-nowrap">第 5 分頁</td>
+                <td class="py-3 pr-4 font-bold text-white whitespace-nowrap">🔗 財報與台股供應鏈</td>
+                <td class="py-3"><strong>靜態對照參考</strong>，不會每日自動變動，視需要手動維護更新</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
+          <div class="text-base sm:text-[17px] font-black text-amber-400">第 1 分頁｜📊 每日盤前早報</div>
+          <p class="text-sm text-slate-300 font-mono-num">更新：每日約 07:00 盤前早報版、15:30 盤後籌碼更新版</p>
+          <ul class="text-[15px] text-slate-200 space-y-1.5 leading-relaxed pt-1">
+            <li>1. 07:00 早報時段：彙整隔夜美股、台指期夜盤、宏觀風向、未來 48 小時重要事件倒數、AI 盤勢定調與看盤重點，並附上「小綾談世界財經」重點摘錄。</li>
+            <li>2. 15:30 盤後時段更新：台股三大法人買賣超與上市櫃融資餘額。</li>
+          </ul>
+        </div>
+
+        <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
+          <div class="text-base sm:text-[17px] font-black text-amber-400">第 2 分頁｜📅 雙週財經行事曆</div>
+          <p class="text-sm text-slate-300 font-mono-num">更新：每日推進狀態，每週日 20:00 跨週滾動</p>
+          <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
+            呈現當週（W1）與下週（W2）財經時程，自動標示 TODAY 並淡化已過日期，支援全部、決戰日與財報／營收篩選。
+          </p>
+        </div>
+
+        <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
+          <div class="text-base sm:text-[17px] font-black text-amber-400">第 3 分頁｜🖼️ 台股盤後資訊</div>
+          <p class="text-sm text-slate-300 font-mono-num">更新：每日 17:40 盤後圖卡同步</p>
+          <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
+            顯示台股盤後籌碼與盤面總覽圖卡，切換分頁或點擊「立即重新整理圖卡」即可同步最新畫面。
+          </p>
+        </div>
+
+        <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
+          <div class="text-base sm:text-[17px] font-black text-amber-400">第 4 分頁｜📈 上市本益比與外資持股比例</div>
+          <p class="text-sm text-slate-300 font-mono-num">更新：與早報 07:00 同步更新，六日與休市日不新增</p>
+          <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
+            以「上市市值前 100 名」為計算口徑，呈現本益比與外資持股比例現值、近 60 日高低區間、刻度門檻與近 60 個交易日走勢圖。
+          </p>
+        </div>
+
+        <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2 md:col-span-2">
+          <div class="text-base sm:text-[17px] font-black text-amber-400">第 5 分頁｜🔗 財報與台股供應鏈</div>
+          <p class="text-sm text-slate-300 font-mono-num">更新：靜態對照參考，不會每日自動變動，視需要手動維護更新</p>
+          <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
+            整理美股關鍵財報與指標公司對應的台股受惠族群，點擊卡片可展開或收合連動標的。
+          </p>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -634,15 +729,15 @@
     function getValSignal(metricKey, val) {
       const v = safeNum(val, 0);
       if (metricKey === 'foreign_pct') {
-        if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 greater than 56%" };
-        if (v < 53.0) return { label: "🟢 偏低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "偏低 less than 53%" };
-        if (v <= 56.0) return { label: "🟡 合理水位", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 greater than 56%" };
-        return { label: "🔴 偏高水位", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 greater than 56%" };
+        if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >56%" };
+        if (v < 53.0) return { label: "🟢 偏低水位", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "偏低 <53%" };
+        if (v <= 56.0) return { label: "🟡 合理水位", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >56%" };
+        return { label: "🔴 偏高水位", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >56%" };
       }
-      if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 greater than 21倍" };
-      if (v < 16.0) return { label: "🟢 偏低甜美", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "甜美 less than 16倍" };
-      if (v <= 21.0) return { label: "🟡 合理區間", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 greater than 21倍" };
-      return { label: "🔴 偏高警戒", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 greater than 21倍" };
+      if (v <= 0) return { label: "⏳ 結算中", cls: "bg-slate-800 text-slate-300 border-slate-700", warn: "警戒 >21倍" };
+      if (v < 16.0) return { label: "🟢 偏低甜美", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/40", warn: "甜美 <16倍" };
+      if (v <= 21.0) return { label: "🟡 合理區間", cls: "bg-amber-500/20 text-amber-300 border-amber-500/40", warn: "警戒 >21倍" };
+      return { label: "🔴 偏高警戒", cls: "bg-rose-500/20 text-rose-300 border-rose-500/40", warn: "警戒 >21倍" };
     }
 
     function renderValuationTab(valData) {
@@ -932,16 +1027,16 @@
     }
 
     function switchTab(tab, btnEl) {
-      ['brief', 'calendar', 'afterhours', 'valuation', 'earnings'].forEach(t => {
+      ['brief', 'calendar', 'afterhours', 'valuation', 'earnings', 'guide'].forEach(t => {
         const panel = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`btn-${t}`);
         if (panel) panel.classList.add('hidden');
-        if (btn) btn.className = "tab-inactive px-3.5 sm:px-4 py-2.5 rounded-xl text-base sm:text-[17px] transition whitespace-nowrap";
+        if (btn) btn.className = "tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap";
       });
       const activePanel = document.getElementById(`tab-${tab}`);
       if (activePanel) activePanel.classList.remove('hidden');
       if (btnEl) {
-        btnEl.className = "tab-active px-3.5 sm:px-4 py-2.5 rounded-xl text-base sm:text-[17px] transition whitespace-nowrap";
+        btnEl.className = "tab-active px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap";
       }
       if (tab === 'afterhours') {
         refreshAfterHoursChart();
