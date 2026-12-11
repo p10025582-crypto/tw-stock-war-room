@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/11 20:55",
+  "updated_at": "2026/12/11 21:21",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -32,9 +32,9 @@
         "name": "台指期夜盤",
         "trade_date": "12/11",
         "is_stale": false,
-        "price": 36824.0,
-        "change_pct": 0.83,
-        "diff_pts": 302.0
+        "price": 36837.0,
+        "change_pct": 0.86,
+        "diff_pts": 315.0
       }
     ],
     "mag7": [
@@ -149,26 +149,26 @@
       {
         "symbol": "CL=F",
         "name": "WTI原油",
-        "price": 77.98,
-        "change_pct": -4.8
+        "price": 78.04,
+        "change_pct": -4.72
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 25.48,
-        "change_pct": -2.86
+        "price": 26.2,
+        "change_pct": -0.11
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 105.16,
-        "change_pct": -0.48
+        "price": 105.2,
+        "change_pct": -0.44
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.057,
-        "change_pct": 0.18
+        "price": 33.056,
+        "change_pct": 0.17
       }
     ],
     "market_status": {
@@ -258,11 +258,11 @@
     },
     "top100_earnings_ntd": {},
     "foreign_holding": {
-      "current": 35.95,
-      "diff": -18.03,
-      "min60": 35.95,
+      "current": 53.94,
+      "diff": -0.04,
+      "min60": 53.94,
       "max60": 55.97,
-      "trillion_ntd": 12.04
+      "trillion_ntd": 53.74
     },
     "pe": {
       "current": 18.28,
@@ -687,26 +687,26 @@
       {
         "date": "2026-12-11",
         "md": "12/11",
-        "foreign_pct": 35.95,
-        "foreign_trillion": 12.04,
+        "foreign_pct": 53.94,
+        "foreign_trillion": 53.74,
         "pe": 18.28
       }
     ]
   },
   "ai_brief": {
-    "one_liner": "那斯達克 (-3.03%)、費城半導體 (-4.69%)明顯回檔，開盤留意電子權值與跳空缺口防守",
+    "one_liner": "費半重挫拖累台股，夜盤逆勢彈升點數。",
     "points": [
       {
-        "title": "英特爾領軍族群風向",
-        "desc": "英特爾 (INTC) 單日波動 -7.42%，直接牽動聯電、日月光投控等成熟製程與封測族群表現。"
+        "title": "美股重挫與族群連動",
+        "desc": "輝達暴跌5.46%與英特爾大跌7.42%，今日台股 AI 概念股與半導體供應鏈將承受沉重調節壓力。"
       },
       {
-        "title": "夜盤抗跌與開盤力道",
-        "desc": "12/11夜盤收 36,824 點（+302 點 / +0.83%），觀察開盤後缺口支撐強弱。"
+        "title": "台指期夜盤逆勢表現",
+        "desc": "台指期夜盤收在36837點，逆勢大漲315點（+0.86%），提供開盤強力的低接支撐與抗跌契機。"
       },
       {
-        "title": "外資現貨順勢追價觀察",
-        "desc": "前日外資 -501.9 億、投信 -97.2 億，觀察外資今日現貨是否順勢擴大買賣超。"
+        "title": "外資前日籌碼與追價",
+        "desc": "外資前日現貨大幅賣超501.9億元，今日是否順勢追價調節電子權值股將是盤勢關鍵。"
       }
     ]
   },
