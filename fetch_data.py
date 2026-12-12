@@ -665,7 +665,7 @@ DEFAULT_TOP100_SYMBOLS = [
     "3037", "6505", "1590", "2912", "5871", "9910", "1326", "2890", "2327", "3443"
 ]
 
-PE_BASIS_VERSION = "top100_v2_rebased"
+PE_BASIS_VERSION = "top100_v3_60d_backfill"
 
 def _extract_by_key_keywords(item_dict, keywords):
     if not isinstance(item_dict, dict):
@@ -769,9 +769,9 @@ def _resolve_top100_symbols(existing_meta, price_map):
         "symbols": DEFAULT_TOP100_SYMBOLS
     }
 
-def _fetch_finmind_shareholding_rows(stock_id, start_date_str, end_date_str):
+def _fetch_finmind_dataset_rows(dataset_name, stock_id, start_date_str, end_date_str):
     params = {
-        "dataset": "TaiwanStockShareholding",
+        "dataset": dataset_name,
         "data_id": stock_id,
         "start_date": start_date_str,
         "end_date": end_date_str
@@ -780,6 +780,50 @@ def _fetch_finmind_shareholding_rows(stock_id, start_date_str, end_date_str):
     if isinstance(j, dict) and j.get("msg") == "success" and isinstance(j.get("data"), list):
         return j["data"]
     return []
+
+def _fetch_finmind_shareholding_rows(stock_id, start_date_str, end_date_str):
+    return _fetch_finmind_dataset_rows("TaiwanStockShareholding", stock_id, start_date_str, end_date_str)
+
+def _compute_top100_daily_pe_map(top100_symbols, price_map, start_date_str, end_date_str):
+    """一次性回補近 60 日市值前 100 名每日真實本益比（僅在 rebase 時執行）"""
+    issued_map = {}
+    try:
+        res_qf = safe_get_json("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", timeout=15)
+        if isinstance(res_qf, list):
+            top_set = set(top100_symbols)
+            for item in res_qf:
+                c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
+                if c in top_set:
+                    issued = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
+                    if issued > 0:
+                        issued_map[c] = issued
+    except Exception as e:
+        print(f"MI_QFIIS issued shares error during PE backfill: {e}")
+
+    by_date_agg = {}
+    for sym in top100_symbols:
+        cp = price_map.get(sym, 0.0)
+        if cp <= 0:
+            continue
+        issued = issued_map.get(sym, 1e9)
+        est_cap = issued * cp
+        rows = _fetch_finmind_dataset_rows("TaiwanStockPER", sym, start_date_str, end_date_str)
+        for r in rows:
+            d_str = str(r.get("date", "")).strip()
+            r_pe = clean_num(r.get("PER", 0))
+            if not d_str or not (0.5 < r_pe < 300.0):
+                continue
+            bucket = by_date_agg.setdefault(d_str, {"cap": 0.0, "earnings": 0.0})
+            bucket["cap"] += est_cap
+            bucket["earnings"] += (est_cap / r_pe)
+
+    pe_map = {}
+    for d_str, agg in by_date_agg.items():
+        if agg["cap"] > 0 and agg["earnings"] > 0:
+            val = agg["cap"] / agg["earnings"]
+            if 8.0 <= val <= 45.0:
+                pe_map[d_str] = round(val, 2)
+    return pe_map
 
 def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_date_md, saved_earnings_map=None, fallback_pe=0.0):
     pe = 0.0
@@ -961,6 +1005,9 @@ def get_twse_market_valuation(existing_val):
     )
     twse_ref_pe = twse_pe if twse_pe > 0 else (prev_saved_pe if prev_saved_pe > 0 else 18.24)
 
+    end_str = NOW.strftime("%Y-%m-%d")
+    start_str = (NOW - datetime.timedelta(days=100 if need_60d_rebase else 5)).strftime("%Y-%m-%d")
+
     existing_pe_by_date = {}
     for item in history_list:
         d_key = str(item.get("date", "")).strip()
@@ -984,7 +1031,29 @@ def get_twse_market_valuation(existing_val):
                     item_trl = clean_num(item.get("foreign_trillion", 0))
                     if item_trl > 0:
                         by_date[d_key]["foreign_trillion"] = round(item_trl, 2)
+
+        # 一次性回補近 60 日（含 12/04~12/11）真實市值加權 PE，徹底消除平線
+        hist_pe_map = _compute_top100_daily_pe_map(top100_syms, price_map, start_str, end_str)
+        for d_str, real_pe in hist_pe_map.items():
+            try:
+                d_obj = datetime.datetime.strptime(d_str, "%Y-%m-%d").date()
+                if d_obj.weekday() >= 5:
+                    continue
+            except Exception:
+                continue
+            md_str = d_str[5:].replace("-", "/")
+            entry = by_date.get(d_str, {
+                "date": d_str,
+                "md": md_str,
+                "foreign_pct": 0.0,
+                "foreign_trillion": 0.0,
+                "pe": real_pe
+            })
+            entry["pe"] = real_pe
+            by_date[d_str] = entry
+            existing_pe_by_date[d_str] = real_pe
     else:
+        # 增量模式：完整保留既有歷史曲線，每日僅更新最新交易日
         by_date = {}
         for item in history_list:
             if _is_clean_val_rec(item) and item.get("date"):
@@ -1002,9 +1071,6 @@ def get_twse_market_valuation(existing_val):
                     "foreign_trillion": round(clean_num(item.get("foreign_trillion", 0)), 2) if clean_num(item.get("foreign_trillion", 0)) > 0 else 0.0,
                     "pe": round(clean_num(item.get("pe", 0)), 2) if clean_num(item.get("pe", 0)) > 0 else 0.0
                 }
-
-    end_str = NOW.strftime("%Y-%m-%d")
-    start_str = (NOW - datetime.timedelta(days=100 if need_60d_rebase else 10)).strftime("%Y-%m-%d")
 
     fp_map = _compute_top100_foreign_pct_map(top100_syms, price_map, start_str, end_str)
     for d_str, fp_info in fp_map.items():
@@ -1034,6 +1100,7 @@ def get_twse_market_valuation(existing_val):
             "pe": round(day_pe, 2)
         }
 
+    # 僅寫入最新一個交易日（當日）的本益比，不改動過去歷史日期
     if t_iso:
         try:
             t_obj = datetime.datetime.strptime(t_iso, "%Y-%m-%d").date()
