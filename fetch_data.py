@@ -810,6 +810,7 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
         print(f"TWSE MI_QFIIS cap error: {e}")
 
     bw_pe_map = {}
+    has_fresh_bw = False
     try:
         res_bw = safe_get_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", timeout=15)
         if isinstance(res_bw, list) and len(res_bw) > 50:
@@ -824,6 +825,7 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
                 r_pe = clean_num(_extract_by_key_keywords(item, ["PEratio", "本益比", "P/E"]))
                 if 0.5 < r_pe < 300.0:
                     bw_pe_map[c] = r_pe
+                    has_fresh_bw = True
                     cap = mkt_cap_map.get(c, 0.0)
                     if cap > 0:
                         earnings_map[c] = cap / r_pe
@@ -843,7 +845,7 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
         calc_pe = total_valid_cap / total_earnings_ntd
         if 8.0 <= calc_pe <= 45.0:
             pe = round(calc_pe, 2)
-            pe_source_tag = "cap_weighted_earnings"
+            pe_source_tag = "cap_weighted_earnings" if has_fresh_bw else "cap_earnings_fallback"
 
     if pe <= 0 and bw_pe_map:
         valid_bw = [v for v in bw_pe_map.values() if 8.0 <= v <= 45.0]
@@ -959,6 +961,13 @@ def get_twse_market_valuation(existing_val):
     )
     twse_ref_pe = twse_pe if twse_pe > 0 else (prev_saved_pe if prev_saved_pe > 0 else 18.24)
 
+    existing_pe_by_date = {}
+    for item in history_list:
+        d_key = str(item.get("date", "")).strip()
+        p_val = clean_num(item.get("pe", 0))
+        if d_key and 8.0 <= p_val <= 45.0:
+            existing_pe_by_date[d_key] = round(p_val, 2)
+
     if need_60d_rebase:
         by_date = _align_series_to_twse(RAW_65D_PE_SERIES, anchor_date="2026-12-04", twse_anchor_pe=twse_ref_pe)
         for item in history_list:
@@ -1006,16 +1015,24 @@ def get_twse_market_valuation(existing_val):
         except Exception:
             continue
         md_str = d_str[5:].replace("-", "/")
-        entry = by_date.get(d_str, {
+        prev_entry = by_date.get(d_str, {})
+        day_pe = clean_num(prev_entry.get("pe", 0))
+        if day_pe <= 0:
+            day_pe = existing_pe_by_date.get(d_str, 0.0)
+        if day_pe <= 0:
+            prior_dates = [k for k in sorted(existing_pe_by_date.keys()) if k <= d_str]
+            if prior_dates:
+                day_pe = existing_pe_by_date[prior_dates[-1]]
+        if day_pe <= 0:
+            day_pe = twse_ref_pe
+
+        by_date[d_str] = {
             "date": d_str,
             "md": md_str,
-            "foreign_pct": 0.0,
-            "foreign_trillion": 0.0,
-            "pe": twse_ref_pe
-        })
-        entry["foreign_pct"] = fp_info["foreign_pct"]
-        entry["foreign_trillion"] = fp_info["foreign_trillion"]
-        by_date[d_str] = entry
+            "foreign_pct": fp_info["foreign_pct"],
+            "foreign_trillion": fp_info["foreign_trillion"],
+            "pe": round(day_pe, 2)
+        }
 
     if t_iso:
         try:
@@ -1027,7 +1044,7 @@ def get_twse_market_valuation(existing_val):
                     "md": t_md or t_iso[5:].replace("-", "/"),
                     "foreign_pct": prev_day.get("foreign_pct", 0.0),
                     "foreign_trillion": prev_day.get("foreign_trillion", 0.0),
-                    "pe": twse_pe
+                    "pe": round(twse_pe, 2)
                 }
         except Exception:
             pass
