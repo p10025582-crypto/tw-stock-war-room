@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/12 08:41",
+  "updated_at": "2026/12/12 09:10",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -41,102 +41,102 @@
       {
         "symbol": "AAPL",
         "name": "Apple",
-        "price": 338.65,
-        "change_pct": -0.81
+        "price": 341.43,
+        "change_pct": -3.08
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
-        "price": 439.91,
-        "change_pct": -0.38
+        "price": 441.6,
+        "change_pct": -3.56
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
-        "price": 127.53,
-        "change_pct": 1.56
+        "price": 125.57,
+        "change_pct": -5.46
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
-        "price": 268.85,
-        "change_pct": -1.15
+        "price": 271.98,
+        "change_pct": -3.74
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
-        "price": 252.39,
-        "change_pct": 1.0
+        "price": 249.89,
+        "change_pct": -2.97
       },
       {
         "symbol": "META",
         "name": "Meta",
-        "price": 687.34,
-        "change_pct": 5.85
+        "price": 649.34,
+        "change_pct": -0.28
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
-        "price": 349.17,
-        "change_pct": 0.37
+        "price": 347.87,
+        "change_pct": -0.33
       }
     ],
     "semi": [
       {
         "symbol": "AMD",
         "name": "AMD",
-        "price": 420.28,
-        "change_pct": 3.15
+        "price": 407.45,
+        "change_pct": -6.94
       },
       {
         "symbol": "MU",
         "name": "美光",
-        "price": 756.75,
-        "change_pct": 6.62
+        "price": 709.77,
+        "change_pct": -3.97
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
-        "price": 54.65,
-        "change_pct": 2.57
+        "price": 53.28,
+        "change_pct": -7.42
       },
       {
         "symbol": "AVGO",
         "name": "博通",
-        "price": 350.8,
-        "change_pct": 8.72
+        "price": 322.66,
+        "change_pct": 1.99
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
-        "price": 148.86,
-        "change_pct": 2.54
+        "price": 145.17,
+        "change_pct": -5.66
       }
     ],
     "adr": [
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 330.97,
-        "change_pct": 2.07
+        "price": 324.26,
+        "change_pct": -4.73
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
-        "price": 31.2,
-        "change_pct": -0.06
+        "price": 31.22,
+        "change_pct": -5.34
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 13.14,
-        "change_pct": 0.61
+        "price": 13.06,
+        "change_pct": -4.18
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 51.52,
-        "change_pct": 0.06
+        "price": 51.49,
+        "change_pct": 0.94
       }
     ],
     "macro": [
@@ -694,19 +694,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "費半狂飆4.24%領軍，台指夜盤大漲779點強勢攻高",
+    "one_liner": "費半大漲台積電ADR逆勢跌，夜盤強彈逾七百點",
     "points": [
       {
-        "title": "美股強勢點名",
-        "desc": "博通飆漲8.72%、美光大漲6.62%，帶動今日台股半導體與AI供應鏈全面引爆狂潮。"
+        "title": "美股指標與台股連動",
+        "desc": "英特爾重挫7.42%、輝達跌5.46%，拖累台積電ADR走弱，今日電子權值股恐面臨調節賣壓。"
       },
       {
-        "title": "夜盤跳空支撐",
-        "desc": "台指期夜盤勁揚779點收在37301點，跳空缺口展現強勁支撐，多方氣勢完全主導盤面。"
+        "title": "台指夜盤強勢表態",
+        "desc": "台指期夜盤大漲779點收在37301點，漲幅2.13%，提供今日開盤強勁的跳空支撐力道。"
       },
       {
-        "title": "外資動向觀察",
-        "desc": "外資前日現貨雖賣超，但面對美股科技狂飆，今日能否順勢回補追價電子權值成關鍵。"
+        "title": "外資籌碼與追價力道",
+        "desc": "外資前日現貨大舉賣超501.9億元，今日須觀察其是否順勢在權值股進行調節或回補。"
       }
     ]
   },
