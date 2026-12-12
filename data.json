@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/12 16:58",
+  "updated_at": "2026/12/12 17:12",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -26,6 +26,15 @@
         "name": "費城半導體",
         "price": 9167.84,
         "change_pct": 4.24
+      },
+      {
+        "symbol": "TXN · 12/11夜盤",
+        "name": "台指期夜盤",
+        "trade_date": "12/11",
+        "is_stale": false,
+        "price": 37301.0,
+        "change_pct": 2.13,
+        "diff_pts": 779.0
       }
     ],
     "mag7": [
@@ -158,13 +167,20 @@
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.04,
+        "price": 33.037,
         "change_pct": 0.11
       }
-    ]
+    ],
+    "market_status": {
+      "is_closed": false,
+      "last_trade_date": "12/11",
+      "label": ""
+    }
   },
   "tw_chips": {
-    "date": "12/12",
+    "date": "12/11",
+    "is_closed": false,
+    "status_label": "",
     "institutional": {
       "foreign": -501.9,
       "trust": -97.2,
@@ -172,15 +188,821 @@
       "total": -707.6
     },
     "margin": {
+      "date": "12/11",
+      "status_label": "12/11 最新結算",
       "twse_balance": 4238.2,
       "twse_diff": -95.8,
-      "tpex_balance": 0.0,
-      "tpex_diff": 0.0
+      "tpex_balance": 1316.6,
+      "tpex_diff": -26.2
     }
   },
-  "ai_brief": {
-    "one_liner": "美股收盤數據已更新，留意台積電 ADR 與權值股開盤表現",
-    "points": []
+  "market_valuation": {
+    "updated_date": "12/11",
+    "pe_basis_version": "top100_v2_rebased",
+    "market_scope": "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算",
+    "top100_meta": {
+      "month": "2026-12",
+      "updated_date": "seed",
+      "symbols": [
+        "2330",
+        "2454",
+        "2317",
+        "2308",
+        "2881",
+        "2882",
+        "2382",
+        "3711",
+        "2891",
+        "2886",
+        "1216",
+        "2002",
+        "2412",
+        "3008",
+        "2884",
+        "2885",
+        "3231",
+        "2303",
+        "1301",
+        "1303",
+        "2603",
+        "2892",
+        "2379",
+        "2880",
+        "3034",
+        "2345",
+        "2383",
+        "3661",
+        "3017",
+        "6669",
+        "2207",
+        "1101",
+        "5880",
+        "2883",
+        "2887",
+        "2609",
+        "2615",
+        "2357",
+        "4938",
+        "2408",
+        "3037",
+        "6505",
+        "1590",
+        "2912",
+        "5871",
+        "9910",
+        "1326",
+        "2890",
+        "2327",
+        "3443"
+      ]
+    },
+    "top100_earnings_ntd": {},
+    "foreign_holding": {
+      "current": 53.91,
+      "diff": -0.04,
+      "min60": 53.91,
+      "max60": 55.82,
+      "trillion_ntd": 50.87
+    },
+    "pe": {
+      "current": 17.87,
+      "diff": 0.0,
+      "min60": 15.69,
+      "max60": 21.6
+    },
+    "history": [
+      {
+        "date": "2026-09-14",
+        "md": "09/14",
+        "foreign_pct": 55.73,
+        "foreign_trillion": 52.27,
+        "pe": 20.13
+      },
+      {
+        "date": "2026-09-15",
+        "md": "09/15",
+        "foreign_pct": 55.71,
+        "foreign_trillion": 52.25,
+        "pe": 19.95
+      },
+      {
+        "date": "2026-09-16",
+        "md": "09/16",
+        "foreign_pct": 55.73,
+        "foreign_trillion": 52.27,
+        "pe": 20.07
+      },
+      {
+        "date": "2026-09-17",
+        "md": "09/17",
+        "foreign_pct": 55.75,
+        "foreign_trillion": 52.29,
+        "pe": 20.23
+      },
+      {
+        "date": "2026-09-18",
+        "md": "09/18",
+        "foreign_pct": 55.8,
+        "foreign_trillion": 52.33,
+        "pe": 20.6
+      },
+      {
+        "date": "2026-09-21",
+        "md": "09/21",
+        "foreign_pct": 55.81,
+        "foreign_trillion": 52.35,
+        "pe": 20.81
+      },
+      {
+        "date": "2026-09-22",
+        "md": "09/22",
+        "foreign_pct": 55.8,
+        "foreign_trillion": 52.33,
+        "pe": 20.82
+      },
+      {
+        "date": "2026-09-23",
+        "md": "09/23",
+        "foreign_pct": 55.82,
+        "foreign_trillion": 52.36,
+        "pe": 20.95
+      },
+      {
+        "date": "2026-09-24",
+        "md": "09/24",
+        "foreign_pct": 55.8,
+        "foreign_trillion": 52.34,
+        "pe": 20.87
+      },
+      {
+        "date": "2026-09-29",
+        "md": "09/29",
+        "foreign_pct": 55.77,
+        "foreign_trillion": 52.31,
+        "pe": 20.67
+      },
+      {
+        "date": "2026-09-30",
+        "md": "09/30",
+        "foreign_pct": 55.77,
+        "foreign_trillion": 52.31,
+        "pe": 20.78
+      },
+      {
+        "date": "2026-10-01",
+        "md": "10/01",
+        "foreign_pct": 55.78,
+        "foreign_trillion": 52.32,
+        "pe": 20.96
+      },
+      {
+        "date": "2026-10-02",
+        "md": "10/02",
+        "foreign_pct": 55.76,
+        "foreign_trillion": 52.3,
+        "pe": 21.01
+      },
+      {
+        "date": "2026-10-05",
+        "md": "10/05",
+        "foreign_pct": 55.64,
+        "foreign_trillion": 52.48,
+        "pe": 21.55
+      },
+      {
+        "date": "2026-10-06",
+        "md": "10/06",
+        "foreign_pct": 55.63,
+        "foreign_trillion": 52.47,
+        "pe": 21.6
+      },
+      {
+        "date": "2026-10-07",
+        "md": "10/07",
+        "foreign_pct": 55.61,
+        "foreign_trillion": 52.45,
+        "pe": 21.6
+      },
+      {
+        "date": "2026-10-08",
+        "md": "10/08",
+        "foreign_pct": 55.57,
+        "foreign_trillion": 52.41,
+        "pe": 21.39
+      },
+      {
+        "date": "2026-10-12",
+        "md": "10/12",
+        "foreign_pct": 55.54,
+        "foreign_trillion": 52.38,
+        "pe": 21.38
+      },
+      {
+        "date": "2026-10-13",
+        "md": "10/13",
+        "foreign_pct": 55.44,
+        "foreign_trillion": 52.3,
+        "pe": 20.97
+      },
+      {
+        "date": "2026-10-14",
+        "md": "10/14",
+        "foreign_pct": 55.42,
+        "foreign_trillion": 52.27,
+        "pe": 21.09
+      },
+      {
+        "date": "2026-10-15",
+        "md": "10/15",
+        "foreign_pct": 55.25,
+        "foreign_trillion": 52.11,
+        "pe": 20.38
+      },
+      {
+        "date": "2026-10-16",
+        "md": "10/16",
+        "foreign_pct": 55.19,
+        "foreign_trillion": 52.06,
+        "pe": 20.44
+      },
+      {
+        "date": "2026-10-19",
+        "md": "10/19",
+        "foreign_pct": 55.16,
+        "foreign_trillion": 52.02,
+        "pe": 20.32
+      },
+      {
+        "date": "2026-10-20",
+        "md": "10/20",
+        "foreign_pct": 55.11,
+        "foreign_trillion": 51.98,
+        "pe": 20.09
+      },
+      {
+        "date": "2026-10-21",
+        "md": "10/21",
+        "foreign_pct": 55.11,
+        "foreign_trillion": 51.98,
+        "pe": 20.35
+      },
+      {
+        "date": "2026-10-22",
+        "md": "10/22",
+        "foreign_pct": 55.07,
+        "foreign_trillion": 51.94,
+        "pe": 19.99
+      },
+      {
+        "date": "2026-10-27",
+        "md": "10/27",
+        "foreign_pct": 55.05,
+        "foreign_trillion": 51.93,
+        "pe": 20.02
+      },
+      {
+        "date": "2026-10-28",
+        "md": "10/28",
+        "foreign_pct": 55.05,
+        "foreign_trillion": 51.93,
+        "pe": 20.42
+      },
+      {
+        "date": "2026-10-29",
+        "md": "10/29",
+        "foreign_pct": 55.03,
+        "foreign_trillion": 51.91,
+        "pe": 20.14
+      },
+      {
+        "date": "2026-10-30",
+        "md": "10/30",
+        "foreign_pct": 54.97,
+        "foreign_trillion": 51.85,
+        "pe": 19.64
+      },
+      {
+        "date": "2026-11-02",
+        "md": "11/02",
+        "foreign_pct": 54.91,
+        "foreign_trillion": 51.79,
+        "pe": 19.52
+      },
+      {
+        "date": "2026-11-03",
+        "md": "11/03",
+        "foreign_pct": 54.83,
+        "foreign_trillion": 51.73,
+        "pe": 18.82
+      },
+      {
+        "date": "2026-11-04",
+        "md": "11/04",
+        "foreign_pct": 54.73,
+        "foreign_trillion": 51.63,
+        "pe": 18.66
+      },
+      {
+        "date": "2026-11-05",
+        "md": "11/05",
+        "foreign_pct": 54.66,
+        "foreign_trillion": 51.56,
+        "pe": 18.07
+      },
+      {
+        "date": "2026-11-06",
+        "md": "11/06",
+        "foreign_pct": 54.57,
+        "foreign_trillion": 51.47,
+        "pe": 17.26
+      },
+      {
+        "date": "2026-11-09",
+        "md": "11/09",
+        "foreign_pct": 54.5,
+        "foreign_trillion": 51.4,
+        "pe": 18.11
+      },
+      {
+        "date": "2026-11-10",
+        "md": "11/10",
+        "foreign_pct": 54.48,
+        "foreign_trillion": 51.39,
+        "pe": 18.57
+      },
+      {
+        "date": "2026-11-11",
+        "md": "11/11",
+        "foreign_pct": 54.48,
+        "foreign_trillion": 51.38,
+        "pe": 19.24
+      },
+      {
+        "date": "2026-11-12",
+        "md": "11/12",
+        "foreign_pct": 54.47,
+        "foreign_trillion": 51.38,
+        "pe": 18.74
+      },
+      {
+        "date": "2026-11-13",
+        "md": "11/13",
+        "foreign_pct": 54.48,
+        "foreign_trillion": 51.39,
+        "pe": 19.0
+      },
+      {
+        "date": "2026-11-16",
+        "md": "11/16",
+        "foreign_pct": 54.44,
+        "foreign_trillion": 51.37,
+        "pe": 17.86
+      },
+      {
+        "date": "2026-11-17",
+        "md": "11/17",
+        "foreign_pct": 54.4,
+        "foreign_trillion": 51.32,
+        "pe": 17.45
+      },
+      {
+        "date": "2026-11-18",
+        "md": "11/18",
+        "foreign_pct": 54.33,
+        "foreign_trillion": 51.26,
+        "pe": 17.49
+      },
+      {
+        "date": "2026-11-19",
+        "md": "11/19",
+        "foreign_pct": 54.3,
+        "foreign_trillion": 51.24,
+        "pe": 16.73
+      },
+      {
+        "date": "2026-11-20",
+        "md": "11/20",
+        "foreign_pct": 54.28,
+        "foreign_trillion": 51.21,
+        "pe": 15.69
+      },
+      {
+        "date": "2026-11-23",
+        "md": "11/23",
+        "foreign_pct": 54.23,
+        "foreign_trillion": 51.16,
+        "pe": 16.04
+      },
+      {
+        "date": "2026-11-24",
+        "md": "11/24",
+        "foreign_pct": 54.2,
+        "foreign_trillion": 51.14,
+        "pe": 17.48
+      },
+      {
+        "date": "2026-11-25",
+        "md": "11/25",
+        "foreign_pct": 54.09,
+        "foreign_trillion": 51.04,
+        "pe": 16.64
+      },
+      {
+        "date": "2026-11-26",
+        "md": "11/26",
+        "foreign_pct": 54.04,
+        "foreign_trillion": 50.98,
+        "pe": 17.06
+      },
+      {
+        "date": "2026-11-27",
+        "md": "11/27",
+        "foreign_pct": 54.01,
+        "foreign_trillion": 50.96,
+        "pe": 17.13
+      },
+      {
+        "date": "2026-11-30",
+        "md": "11/30",
+        "foreign_pct": 54.02,
+        "foreign_trillion": 50.97,
+        "pe": 17.92
+      },
+      {
+        "date": "2026-12-01",
+        "md": "12/01",
+        "foreign_pct": 54.02,
+        "foreign_trillion": 50.98,
+        "pe": 18.11
+      },
+      {
+        "date": "2026-12-02",
+        "md": "12/02",
+        "foreign_pct": 54.04,
+        "foreign_trillion": 51.0,
+        "pe": 17.99
+      },
+      {
+        "date": "2026-12-03",
+        "md": "12/03",
+        "foreign_pct": 54.04,
+        "foreign_trillion": 51.0,
+        "pe": 18.33
+      },
+      {
+        "date": "2026-12-04",
+        "md": "12/04",
+        "foreign_pct": 54.02,
+        "foreign_trillion": 50.98,
+        "pe": 17.87
+      },
+      {
+        "date": "2026-12-07",
+        "md": "12/07",
+        "foreign_pct": 54.02,
+        "foreign_trillion": 50.98,
+        "pe": 17.87
+      },
+      {
+        "date": "2026-12-08",
+        "md": "12/08",
+        "foreign_pct": 53.99,
+        "foreign_trillion": 50.95,
+        "pe": 17.87
+      },
+      {
+        "date": "2026-12-09",
+        "md": "12/09",
+        "foreign_pct": 53.96,
+        "foreign_trillion": 50.92,
+        "pe": 17.87
+      },
+      {
+        "date": "2026-12-10",
+        "md": "12/10",
+        "foreign_pct": 53.95,
+        "foreign_trillion": 50.91,
+        "pe": 17.87
+      },
+      {
+        "date": "2026-12-11",
+        "md": "12/11",
+        "foreign_pct": 53.91,
+        "foreign_trillion": 50.87,
+        "pe": 17.87
+      }
+    ]
   },
-  "calendar": []
+  "ai_brief": {
+    "one_liner": "費半狂飆4.24%帶動夜盤大漲779點，台股強勢攻高。",
+    "points": [
+      {
+        "title": "美股飆漲點名受惠",
+        "desc": "博通大漲8.72%、美光漲6.62%，費半強彈引領台股AI供應鏈與半導體族群全面衝高。"
+      },
+      {
+        "title": "夜盤大漲跳空支撐",
+        "desc": "台指期夜盤大漲779點（+2.13%）收在37301點，今日開盤跳空走高，強勁買盤確立短線支撐。"
+      },
+      {
+        "title": "外資動向與權值表現",
+        "desc": "前日外資現貨賣超501.9億元，今日在費半強勢與夜盤大漲下，須觀察外資是否順勢回補電子權值。"
+      }
+    ]
+  },
+  "channel_brief": {
+    "video_id": "q7UzR4MgxuI",
+    "title": "台股史上第 6 大跌點！不是 CPI，是 AI 機房借不到錢｜台積電守住 2000 元",
+    "published_md": "12/11",
+    "url": "https://www.youtube.com/watch?v=q7UzR4MgxuI",
+    "market_group": "台股重挫2,065點至36,814點，創下史上收盤第6大跌點，電源、散熱、PCB與ASIC等AI相關族群全面跌停，台積電則成功守住2,000元關卡。",
+    "news_chips": "主因並非美國CPI爆表，而是AI新興雲業者Nscale融資未到位而放慢資料中心工程，引發市場疑慮；籌碼面顯示外資連6賣、投信賣超，期貨空單減少但新台幣貶破33.1元。",
+    "watch_points": "下週應持續關注大盤關鍵支撐位置，並留意甲骨文財報、美國PPI以及零售銷售數據等重要時程與經濟指標。"
+  },
+  "upcoming_48h": [
+    {
+      "time": "週二 (12/15) 05:00",
+      "tag": "美台財報",
+      "title": "Oracle 甲骨文 (ORCL) 盤後財報公布（台灣時間清晨）",
+      "hot": false
+    },
+    {
+      "time": "週三 (12/16) 13:30",
+      "tag": "央行/決戰",
+      "title": "🔥 台指期與月選擇權結算日（留意尾盤波動）",
+      "hot": true
+    },
+    {
+      "time": "週四 (12/17) 16:30",
+      "tag": "央行/決戰",
+      "title": "🇹🇼 台灣央行第四季理監事會利率決議 & 記者會",
+      "hot": true
+    }
+  ],
+  "calendar_weeks": [
+    {
+      "week_label": "本週重點時程 (W1) (12/07 - 12/11)",
+      "days": [
+        {
+          "date": "週一 12/07",
+          "md": "12/07",
+          "is_today": false,
+          "is_past": true,
+          "events": [
+            {
+              "time": "14:00",
+              "type": "EARNINGS",
+              "title": "🇹🇼 台股月營收密集公布期（留意台積電/鴻海/聯發科/台達電/台光電）",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週二 12/08",
+          "md": "12/08",
+          "is_today": false,
+          "is_past": true,
+          "events": []
+        },
+        {
+          "date": "週三 12/09",
+          "md": "12/09",
+          "is_today": false,
+          "is_past": true,
+          "events": []
+        },
+        {
+          "date": "週四 12/10",
+          "md": "12/10",
+          "is_today": false,
+          "is_past": true,
+          "events": [
+            {
+              "time": "03:00",
+              "type": "MACRO",
+              "title": "🔥 美國聯準會 FOMC 利率決議 & 經濟預測點陣圖（03:30 記者會）",
+              "hot": true
+            },
+            {
+              "time": "17:00",
+              "type": "EARNINGS",
+              "title": "🇹🇼 台股上月合併營收公布截止日（追蹤台積電/鴻海/聯發科/台達電/台光電）",
+              "hot": false
+            },
+            {
+              "time": "21:30",
+              "type": "MACRO",
+              "title": "🔥 美國 11 月 CPI 消費者物價指數 & 核心 CPI",
+              "hot": true
+            },
+            {
+              "time": "21:30",
+              "type": "MACRO",
+              "title": "美國當週初領失業金人數",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週五 12/11",
+          "md": "12/11",
+          "is_today": false,
+          "is_past": true,
+          "events": [
+            {
+              "time": "21:30",
+              "type": "MACRO",
+              "title": "美國 11 月 PPI 生產者物價指數",
+              "hot": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week_label": "下週提前預警 (W2) (12/14 - 12/18)",
+      "days": [
+        {
+          "date": "週一 12/14",
+          "md": "12/14",
+          "is_today": false,
+          "is_past": false,
+          "events": []
+        },
+        {
+          "date": "週二 12/15",
+          "md": "12/15",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "05:00",
+              "type": "EARNINGS",
+              "title": "Oracle 甲骨文 (ORCL) 盤後財報公布（台灣時間清晨）",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週三 12/16",
+          "md": "12/16",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "13:30",
+              "type": "MACRO",
+              "title": "🔥 台指期與月選擇權結算日（留意尾盤波動）",
+              "hot": true
+            }
+          ]
+        },
+        {
+          "date": "週四 12/17",
+          "md": "12/17",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "16:30",
+              "type": "MACRO",
+              "title": "🇹🇼 台灣央行第四季理監事會利率決議 & 記者會",
+              "hot": true
+            },
+            {
+              "time": "21:30",
+              "type": "MACRO",
+              "title": "美國當週初領失業金人數",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週五 12/18",
+          "md": "12/18",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "05:00",
+              "type": "EARNINGS",
+              "title": "🔥 Micron 美光 (MU) 盤後財報公布（台灣時間清晨）",
+              "hot": true
+            },
+            {
+              "time": "11:00",
+              "type": "MACRO",
+              "title": "🇯🇵 日本央行 (BOJ) 利率決策會議結果（14:30 總裁記者會）",
+              "hot": true
+            },
+            {
+              "time": "21:30",
+              "type": "MACRO",
+              "title": "🔥 美國 11 月 PCE 核心個人消費支出物價指數",
+              "hot": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "earnings_chain": [
+    {
+      "us_stock": "NVIDIA (NVDA) & ASML (ASML)",
+      "schedule": "先進製程設備與 AI 算力總指標",
+      "focus": "EUV 設備出貨展望、Blackwell / Rubin 機櫃放量進度與資料中心毛利率",
+      "tw_stocks": [
+        "台積電 (2330)",
+        "家登 (3680)",
+        "帆宣 (6196)",
+        "弘塑 (3131)",
+        "辛耘 (3583)"
+      ]
+    },
+    {
+      "us_stock": "Anthropic（未上市追蹤）& Amazon (AMZN) / Google (GOOGL)",
+      "schedule": "前沿大模型算力與 CSP 自研 ASIC 晶片",
+      "focus": "Claude 模型算力擴張帶動 AWS Trainium 與 Google TPU 伺服器、客製化晶片拉貨",
+      "tw_stocks": [
+        "世芯-KY (3661)",
+        "創意 (3443)",
+        "廣達 (2382)",
+        "緯穎 (6669)",
+        "台積電 (2330)"
+      ]
+    },
+    {
+      "us_stock": "Dell (DELL) & HP (HPQ)",
+      "schedule": "AI 伺服器組裝與 AI PC 換機潮",
+      "focus": "企業級 AI 伺服器積壓訂單 (Backlog)、液冷機櫃滲透率與商用 PC 出貨回溫",
+      "tw_stocks": [
+        "鴻海 (2317)",
+        "廣達 (2382)",
+        "緯創 (3231)",
+        "緯穎 (6669)",
+        "仁寶 (2324)",
+        "英業達 (2356)"
+      ]
+    },
+    {
+      "us_stock": "Broadcom (AVGO) & Marvell (MRVL)",
+      "schedule": "客製化 AI 晶片 (ASIC) 與高速網路晶片",
+      "focus": "CSP 雲端巨頭自研 ASIC 訂單能見度、800G/1.6T 交換器晶片需求",
+      "tw_stocks": [
+        "聯發科 (2454)",
+        "世芯-KY (3661)",
+        "創意 (3443)",
+        "智邦 (2345)",
+        "台光電 (2383)"
+      ]
+    },
+    {
+      "us_stock": "Lumentum (LITE) & Coherent (COHR)",
+      "schedule": "CPO 矽光子與高速光收發模組",
+      "focus": "800G / 1.6T 光收發模組拉貨動能、雷射二極體產能與資料中心光互連升級",
+      "tw_stocks": [
+        "台光電 (2383)",
+        "聯亞 (3081)",
+        "上詮 (3363)",
+        "波若威 (3163)",
+        "華星光 (4979)"
+      ]
+    },
+    {
+      "us_stock": "Bloom Energy (BE)",
+      "schedule": "AI 資料中心氫能燃料電池與電力基礎建設",
+      "focus": "AI 算力中心電力缺口帶動燃料電池與微電網訂單、資料中心電源架構升級",
+      "tw_stocks": [
+        "台達電 (2308)",
+        "光寶科 (2301)",
+        "康舒 (6282)",
+        "高力 (8996)",
+        "中興電 (1513)"
+      ]
+    },
+    {
+      "us_stock": "Tesla (TSLA) & SpaceX（未上市追蹤）",
+      "schedule": "自駕機器人、儲能與低軌衛星通訊鏈",
+      "focus": "FSD 與 Cybercab 進度、儲能業務成長；SpaceX 星鏈 (Starlink) 衛星發射與地面接收站拉貨",
+      "tw_stocks": [
+        "台達電 (2308)",
+        "貿聯-KY (3665)",
+        "昇達科 (3491)",
+        "華通 (2313)",
+        "啟碁 (6285)"
+      ]
+    },
+    {
+      "us_stock": "Micron (MU) & Apple (AAPL)",
+      "schedule": "HBM 高頻寬記憶體與 Edge AI 終端裝置",
+      "focus": "HBM3E 產能與 DRAM 報價趨勢、Apple Intelligence 帶動 iPhone 換機週期",
+      "tw_stocks": [
+        "台積電 (2330)",
+        "大立光 (3008)",
+        "南亞科 (2408)",
+        "群聯 (8299)",
+        "欣興 (3037)"
+      ]
+    }
+  ]
 }
