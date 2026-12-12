@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/12 18:05",
-  "version_label": "盤後籌碼更新版",
+  "updated_at": "2026/12/12 07:01",
+  "version_label": "盤前早報版",
   "us_market": {
     "indices": [
       {
@@ -147,10 +147,10 @@
         "change_pct": -0.93
       },
       {
-        "symbol": "BZ=F",
-        "name": "布蘭特原油",
-        "price": 84.77,
-        "change_pct": -6.0
+        "symbol": "CL=F",
+        "name": "WTI原油",
+        "price": 76.95,
+        "change_pct": -6.06
       },
       {
         "symbol": "^VIX",
@@ -161,14 +161,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 105.51,
-        "change_pct": -0.15
+        "price": 105.49,
+        "change_pct": -0.17
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.037,
-        "change_pct": 0.11
+        "price": 33.043,
+        "change_pct": 0.13
       }
     ],
     "market_status": {
@@ -261,428 +261,428 @@
       "current": 53.91,
       "diff": -0.04,
       "min60": 53.91,
-      "max60": 55.82,
+      "max60": 55.97,
       "trillion_ntd": 50.87
     },
     "pe": {
       "current": 17.87,
-      "diff": 0.0,
-      "min60": 15.69,
-      "max60": 21.6
+      "diff": -0.41,
+      "min60": 16.02,
+      "max60": 22.04
     },
     "history": [
       {
         "date": "2026-09-14",
         "md": "09/14",
-        "foreign_pct": 55.73,
-        "foreign_trillion": 52.27,
-        "pe": 20.13
+        "foreign_pct": 55.88,
+        "foreign_trillion": 55.59,
+        "pe": 20.54
       },
       {
         "date": "2026-09-15",
         "md": "09/15",
-        "foreign_pct": 55.71,
-        "foreign_trillion": 52.25,
-        "pe": 19.95
+        "foreign_pct": 55.85,
+        "foreign_trillion": 55.57,
+        "pe": 20.36
       },
       {
         "date": "2026-09-16",
         "md": "09/16",
-        "foreign_pct": 55.73,
-        "foreign_trillion": 52.27,
-        "pe": 20.07
+        "foreign_pct": 55.87,
+        "foreign_trillion": 55.59,
+        "pe": 20.49
       },
       {
         "date": "2026-09-17",
         "md": "09/17",
-        "foreign_pct": 55.75,
-        "foreign_trillion": 52.29,
-        "pe": 20.23
+        "foreign_pct": 55.9,
+        "foreign_trillion": 55.61,
+        "pe": 20.65
       },
       {
         "date": "2026-09-18",
         "md": "09/18",
-        "foreign_pct": 55.8,
-        "foreign_trillion": 52.33,
-        "pe": 20.6
+        "foreign_pct": 55.94,
+        "foreign_trillion": 55.65,
+        "pe": 21.03
       },
       {
         "date": "2026-09-21",
         "md": "09/21",
-        "foreign_pct": 55.81,
-        "foreign_trillion": 52.35,
-        "pe": 20.81
+        "foreign_pct": 55.96,
+        "foreign_trillion": 55.67,
+        "pe": 21.24
       },
       {
         "date": "2026-09-22",
         "md": "09/22",
-        "foreign_pct": 55.8,
-        "foreign_trillion": 52.33,
-        "pe": 20.82
+        "foreign_pct": 55.95,
+        "foreign_trillion": 55.66,
+        "pe": 21.25
       },
       {
         "date": "2026-09-23",
         "md": "09/23",
-        "foreign_pct": 55.82,
-        "foreign_trillion": 52.36,
-        "pe": 20.95
+        "foreign_pct": 55.97,
+        "foreign_trillion": 55.68,
+        "pe": 21.38
       },
       {
         "date": "2026-09-24",
         "md": "09/24",
-        "foreign_pct": 55.8,
-        "foreign_trillion": 52.34,
-        "pe": 20.87
+        "foreign_pct": 55.95,
+        "foreign_trillion": 55.66,
+        "pe": 21.3
       },
       {
         "date": "2026-09-29",
         "md": "09/29",
-        "foreign_pct": 55.77,
-        "foreign_trillion": 52.31,
-        "pe": 20.67
+        "foreign_pct": 55.92,
+        "foreign_trillion": 55.63,
+        "pe": 21.1
       },
       {
         "date": "2026-09-30",
         "md": "09/30",
-        "foreign_pct": 55.77,
-        "foreign_trillion": 52.31,
-        "pe": 20.78
+        "foreign_pct": 55.92,
+        "foreign_trillion": 55.63,
+        "pe": 21.21
       },
       {
         "date": "2026-10-01",
         "md": "10/01",
-        "foreign_pct": 55.78,
-        "foreign_trillion": 52.32,
-        "pe": 20.96
+        "foreign_pct": 55.93,
+        "foreign_trillion": 55.64,
+        "pe": 21.39
       },
       {
         "date": "2026-10-02",
         "md": "10/02",
-        "foreign_pct": 55.76,
-        "foreign_trillion": 52.3,
-        "pe": 21.01
+        "foreign_pct": 55.91,
+        "foreign_trillion": 55.62,
+        "pe": 21.45
       },
       {
         "date": "2026-10-05",
         "md": "10/05",
-        "foreign_pct": 55.64,
-        "foreign_trillion": 52.48,
-        "pe": 21.55
+        "foreign_pct": 55.79,
+        "foreign_trillion": 55.81,
+        "pe": 22.0
       },
       {
         "date": "2026-10-06",
         "md": "10/06",
-        "foreign_pct": 55.63,
-        "foreign_trillion": 52.47,
-        "pe": 21.6
+        "foreign_pct": 55.78,
+        "foreign_trillion": 55.81,
+        "pe": 22.04
       },
       {
         "date": "2026-10-07",
         "md": "10/07",
-        "foreign_pct": 55.61,
-        "foreign_trillion": 52.45,
-        "pe": 21.6
+        "foreign_pct": 55.76,
+        "foreign_trillion": 55.79,
+        "pe": 22.04
       },
       {
         "date": "2026-10-08",
         "md": "10/08",
-        "foreign_pct": 55.57,
-        "foreign_trillion": 52.41,
-        "pe": 21.39
+        "foreign_pct": 55.71,
+        "foreign_trillion": 55.74,
+        "pe": 21.83
       },
       {
         "date": "2026-10-12",
         "md": "10/12",
-        "foreign_pct": 55.54,
-        "foreign_trillion": 52.38,
-        "pe": 21.38
+        "foreign_pct": 55.69,
+        "foreign_trillion": 55.71,
+        "pe": 21.82
       },
       {
         "date": "2026-10-13",
         "md": "10/13",
-        "foreign_pct": 55.44,
-        "foreign_trillion": 52.3,
-        "pe": 20.97
+        "foreign_pct": 55.59,
+        "foreign_trillion": 55.62,
+        "pe": 21.4
       },
       {
         "date": "2026-10-14",
         "md": "10/14",
-        "foreign_pct": 55.42,
-        "foreign_trillion": 52.27,
-        "pe": 21.09
+        "foreign_pct": 55.56,
+        "foreign_trillion": 55.59,
+        "pe": 21.53
       },
       {
         "date": "2026-10-15",
         "md": "10/15",
-        "foreign_pct": 55.25,
-        "foreign_trillion": 52.11,
-        "pe": 20.38
+        "foreign_pct": 55.39,
+        "foreign_trillion": 55.42,
+        "pe": 20.8
       },
       {
         "date": "2026-10-16",
         "md": "10/16",
-        "foreign_pct": 55.19,
-        "foreign_trillion": 52.06,
-        "pe": 20.44
+        "foreign_pct": 55.33,
+        "foreign_trillion": 55.36,
+        "pe": 20.87
       },
       {
         "date": "2026-10-19",
         "md": "10/19",
-        "foreign_pct": 55.16,
-        "foreign_trillion": 52.02,
-        "pe": 20.32
+        "foreign_pct": 55.29,
+        "foreign_trillion": 55.32,
+        "pe": 20.75
       },
       {
         "date": "2026-10-20",
         "md": "10/20",
-        "foreign_pct": 55.11,
-        "foreign_trillion": 51.98,
-        "pe": 20.09
+        "foreign_pct": 55.25,
+        "foreign_trillion": 55.28,
+        "pe": 20.51
       },
       {
         "date": "2026-10-21",
         "md": "10/21",
-        "foreign_pct": 55.11,
-        "foreign_trillion": 51.98,
-        "pe": 20.35
+        "foreign_pct": 55.25,
+        "foreign_trillion": 55.28,
+        "pe": 20.77
       },
       {
         "date": "2026-10-22",
         "md": "10/22",
-        "foreign_pct": 55.07,
-        "foreign_trillion": 51.94,
-        "pe": 19.99
+        "foreign_pct": 55.21,
+        "foreign_trillion": 55.24,
+        "pe": 20.4
       },
       {
         "date": "2026-10-27",
         "md": "10/27",
-        "foreign_pct": 55.05,
-        "foreign_trillion": 51.93,
-        "pe": 20.02
+        "foreign_pct": 55.19,
+        "foreign_trillion": 55.22,
+        "pe": 20.43
       },
       {
         "date": "2026-10-28",
         "md": "10/28",
-        "foreign_pct": 55.05,
-        "foreign_trillion": 51.93,
-        "pe": 20.42
+        "foreign_pct": 55.19,
+        "foreign_trillion": 55.22,
+        "pe": 20.85
       },
       {
         "date": "2026-10-29",
         "md": "10/29",
-        "foreign_pct": 55.03,
-        "foreign_trillion": 51.91,
-        "pe": 20.14
+        "foreign_pct": 55.17,
+        "foreign_trillion": 55.2,
+        "pe": 20.56
       },
       {
         "date": "2026-10-30",
         "md": "10/30",
-        "foreign_pct": 54.97,
-        "foreign_trillion": 51.85,
-        "pe": 19.64
+        "foreign_pct": 55.1,
+        "foreign_trillion": 55.14,
+        "pe": 20.05
       },
       {
         "date": "2026-11-02",
         "md": "11/02",
-        "foreign_pct": 54.91,
-        "foreign_trillion": 51.79,
-        "pe": 19.52
+        "foreign_pct": 55.04,
+        "foreign_trillion": 55.08,
+        "pe": 19.93
       },
       {
         "date": "2026-11-03",
         "md": "11/03",
-        "foreign_pct": 54.83,
-        "foreign_trillion": 51.73,
-        "pe": 18.82
+        "foreign_pct": 54.97,
+        "foreign_trillion": 55.0,
+        "pe": 19.21
       },
       {
         "date": "2026-11-04",
         "md": "11/04",
-        "foreign_pct": 54.73,
-        "foreign_trillion": 51.63,
-        "pe": 18.66
+        "foreign_pct": 54.86,
+        "foreign_trillion": 54.9,
+        "pe": 19.05
       },
       {
         "date": "2026-11-05",
         "md": "11/05",
-        "foreign_pct": 54.66,
-        "foreign_trillion": 51.56,
-        "pe": 18.07
+        "foreign_pct": 54.8,
+        "foreign_trillion": 54.83,
+        "pe": 18.44
       },
       {
         "date": "2026-11-06",
         "md": "11/06",
-        "foreign_pct": 54.57,
-        "foreign_trillion": 51.47,
-        "pe": 17.26
+        "foreign_pct": 54.7,
+        "foreign_trillion": 54.73,
+        "pe": 17.61
       },
       {
         "date": "2026-11-09",
         "md": "11/09",
-        "foreign_pct": 54.5,
-        "foreign_trillion": 51.4,
-        "pe": 18.11
+        "foreign_pct": 54.63,
+        "foreign_trillion": 54.66,
+        "pe": 18.49
       },
       {
         "date": "2026-11-10",
         "md": "11/10",
-        "foreign_pct": 54.48,
-        "foreign_trillion": 51.39,
-        "pe": 18.57
+        "foreign_pct": 54.61,
+        "foreign_trillion": 54.64,
+        "pe": 18.96
       },
       {
         "date": "2026-11-11",
         "md": "11/11",
-        "foreign_pct": 54.48,
-        "foreign_trillion": 51.38,
-        "pe": 19.24
+        "foreign_pct": 54.6,
+        "foreign_trillion": 54.64,
+        "pe": 19.64
       },
       {
         "date": "2026-11-12",
         "md": "11/12",
-        "foreign_pct": 54.47,
-        "foreign_trillion": 51.38,
-        "pe": 18.74
+        "foreign_pct": 54.6,
+        "foreign_trillion": 54.63,
+        "pe": 19.12
       },
       {
         "date": "2026-11-13",
         "md": "11/13",
-        "foreign_pct": 54.48,
-        "foreign_trillion": 51.39,
-        "pe": 19.0
+        "foreign_pct": 54.61,
+        "foreign_trillion": 54.65,
+        "pe": 19.39
       },
       {
         "date": "2026-11-16",
         "md": "11/16",
-        "foreign_pct": 54.44,
-        "foreign_trillion": 51.37,
-        "pe": 17.86
+        "foreign_pct": 54.57,
+        "foreign_trillion": 54.62,
+        "pe": 18.23
       },
       {
         "date": "2026-11-17",
         "md": "11/17",
-        "foreign_pct": 54.4,
-        "foreign_trillion": 51.32,
-        "pe": 17.45
+        "foreign_pct": 54.52,
+        "foreign_trillion": 54.57,
+        "pe": 17.81
       },
       {
         "date": "2026-11-18",
         "md": "11/18",
-        "foreign_pct": 54.33,
-        "foreign_trillion": 51.26,
-        "pe": 17.49
+        "foreign_pct": 54.46,
+        "foreign_trillion": 54.5,
+        "pe": 17.85
       },
       {
         "date": "2026-11-19",
         "md": "11/19",
-        "foreign_pct": 54.3,
-        "foreign_trillion": 51.24,
-        "pe": 16.73
+        "foreign_pct": 54.43,
+        "foreign_trillion": 54.48,
+        "pe": 17.08
       },
       {
         "date": "2026-11-20",
         "md": "11/20",
-        "foreign_pct": 54.28,
-        "foreign_trillion": 51.21,
-        "pe": 15.69
+        "foreign_pct": 54.41,
+        "foreign_trillion": 54.45,
+        "pe": 16.02
       },
       {
         "date": "2026-11-23",
         "md": "11/23",
-        "foreign_pct": 54.23,
-        "foreign_trillion": 51.16,
-        "pe": 16.04
+        "foreign_pct": 54.36,
+        "foreign_trillion": 54.4,
+        "pe": 16.37
       },
       {
         "date": "2026-11-24",
         "md": "11/24",
-        "foreign_pct": 54.2,
-        "foreign_trillion": 51.14,
-        "pe": 17.48
+        "foreign_pct": 54.33,
+        "foreign_trillion": 54.37,
+        "pe": 17.84
       },
       {
         "date": "2026-11-25",
         "md": "11/25",
-        "foreign_pct": 54.09,
-        "foreign_trillion": 51.04,
-        "pe": 16.64
+        "foreign_pct": 54.22,
+        "foreign_trillion": 54.26,
+        "pe": 16.99
       },
       {
         "date": "2026-11-26",
         "md": "11/26",
-        "foreign_pct": 54.04,
-        "foreign_trillion": 50.98,
-        "pe": 17.06
+        "foreign_pct": 54.16,
+        "foreign_trillion": 54.21,
+        "pe": 17.41
       },
       {
         "date": "2026-11-27",
         "md": "11/27",
-        "foreign_pct": 54.01,
-        "foreign_trillion": 50.96,
-        "pe": 17.13
+        "foreign_pct": 54.14,
+        "foreign_trillion": 54.18,
+        "pe": 17.48
       },
       {
         "date": "2026-11-30",
         "md": "11/30",
-        "foreign_pct": 54.02,
-        "foreign_trillion": 50.97,
-        "pe": 17.92
+        "foreign_pct": 54.16,
+        "foreign_trillion": 53.75,
+        "pe": 18.3
       },
       {
         "date": "2026-12-01",
         "md": "12/01",
-        "foreign_pct": 54.02,
-        "foreign_trillion": 50.98,
-        "pe": 18.11
+        "foreign_pct": 54.06,
+        "foreign_trillion": 53.86,
+        "pe": 18.49
       },
       {
         "date": "2026-12-02",
         "md": "12/02",
         "foreign_pct": 54.04,
         "foreign_trillion": 51.0,
-        "pe": 17.99
+        "pe": 18.36
       },
       {
         "date": "2026-12-03",
         "md": "12/03",
         "foreign_pct": 54.04,
         "foreign_trillion": 51.0,
-        "pe": 18.33
+        "pe": 18.71
       },
       {
         "date": "2026-12-04",
         "md": "12/04",
         "foreign_pct": 54.02,
         "foreign_trillion": 50.98,
-        "pe": 17.87
+        "pe": 18.24
       },
       {
         "date": "2026-12-07",
         "md": "12/07",
         "foreign_pct": 54.02,
         "foreign_trillion": 50.98,
-        "pe": 17.87
+        "pe": 18.24
       },
       {
         "date": "2026-12-08",
         "md": "12/08",
         "foreign_pct": 53.99,
         "foreign_trillion": 50.95,
-        "pe": 17.87
+        "pe": 18.24
       },
       {
         "date": "2026-12-09",
         "md": "12/09",
         "foreign_pct": 53.96,
         "foreign_trillion": 50.92,
-        "pe": 17.87
+        "pe": 18.75
       },
       {
         "date": "2026-12-10",
         "md": "12/10",
         "foreign_pct": 53.95,
         "foreign_trillion": 50.91,
-        "pe": 17.87
+        "pe": 18.28
       },
       {
         "date": "2026-12-11",
@@ -694,19 +694,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "費半狂飆4.24%帶動夜盤大漲779點，今日台股蓄勢開高攻堅。",
+    "one_liner": "費半狂飆4.24%引領科技股，夜盤大漲779點強勢攻高",
     "points": [
       {
-        "title": "博通美光大漲，強勢點火供應鏈",
-        "desc": "博通暴漲8.72%、美光大漲6.62%，強力激勵今日台股半導體與記憶體族群全面走強。"
+        "title": "美股強勢點火",
+        "desc": "博通大漲8.72%與美光漲6.62%表現最為劇烈，帶動今日台股半導體與AI供應鏈全面受惠走揚。"
       },
       {
-        "title": "夜盤勁揚779點，跳空強勢支撐",
-        "desc": "台指期夜盤大漲2.13%收在37301點，展現強勁多方氣勢，開盤預期將呈現跳空大漲格局。"
+        "title": "夜盤強勁跳空",
+        "desc": "台指期夜盤大漲779點（+2.13%）收在37301點，開盤展現強烈的跳空企圖心，短線支撐大幅上移。"
       },
       {
-        "title": "外資動向觀察，權值追價意願",
-        "desc": "外資前日雖呈賣超，但在美股科技狂飆與夜盤大漲激勵下，今日是否回頭追價電子權值將是關鍵。"
+        "title": "外資動向觀察",
+        "desc": "前日外資現貨調節707億元，今日在費半大漲激勵下，須觀察外資是否順勢回補電子權值股追價。"
       }
     ]
   },
@@ -715,9 +715,9 @@
     "title": "台股史上第 6 大跌點！不是 CPI，是 AI 機房借不到錢｜台積電守住 2000 元",
     "published_md": "12/11",
     "url": "https://www.youtube.com/watch?v=q7UzR4MgxuI",
-    "market_group": "台股重挫2,065點至36,814點，創下史上收盤第6大跌點，電源、散熱、PCB與ASIC等AI相關族群全面跌停，台積電則成功守住2,000元關卡。",
-    "news_chips": "主因並非美國CPI爆表，而是AI新興雲業者Nscale融資未到位而放慢資料中心工程，引發市場疑慮；籌碼面顯示外資連6賣、投信賣超，期貨空單減少但新台幣貶破33.1元。",
-    "watch_points": "下週應持續關注大盤關鍵支撐位置，並留意甲骨文財報、美國PPI以及零售銷售數據等重要時程與經濟指標。"
+    "market_group": "台股重挫 2,065 點創史上第 6 大跌點，電源、散熱、PCB 與 ASIC 等 AI 供應鏈族群全面跌停，但台積電成功守住 2,000 元關卡。",
+    "news_chips": "下跌主因並非美國 CPI，而是美國 AI 業者 Nscale 因融資未到位暫停資料中心工程引發疑慮；籌碼面顯示外資連 6 賣、投信也賣超，但期貨空單減少、融資則微幅增加。",
+    "watch_points": "下週需持續觀察大盤支撐位置，並留意甲骨文財報、美國 PPI 與零售銷售數據等重要時程與指標。"
   },
   "upcoming_48h": [
     {
