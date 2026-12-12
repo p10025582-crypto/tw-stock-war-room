@@ -108,7 +108,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3.5">
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-0.5 rounded bg-amber-500 text-slate-950 font-black text-xs sm:text-sm">即將發生</span>
-            <h2 class="text-lg sm:text-[19px] font-black text-amber-300">未來 48 小時重要事件倒數</h2>
+            <h2 class="text-lg sm:text-[19px] font-black text-amber-300">未來 72小時重要事件倒數</h2>
           </div>
           <button onclick="switchTab('calendar', document.getElementById('btn-calendar'))" class="text-[15px] sm:text-base text-amber-400 hover:text-amber-300 underline text-left sm:text-right font-medium">
             查看完整雙週行事曆 →
@@ -207,7 +207,6 @@
         </div>
         <div id="ai-points" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
-        <!-- 橫式獨立卡片：頻道重點摘錄（與上方觀點字卡採相同視覺設計） -->
         <div class="insight-card rounded-xl p-4 space-y-2.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-amber-500/20 pb-2.5">
             <div class="flex items-center gap-2 flex-wrap">
@@ -339,7 +338,7 @@
     <section id="tab-guide" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5">
         <h2 class="text-xl sm:text-2xl font-black text-white">台股戰情室 · 各分頁更新時間與功能簡介</h2>
-        <p class="text-[15px] sm:text-base text-slate-300 mt-1">以下時間皆以台灣時間（CST）為準，實際上線視抓取與部署進度略晚幾分鐘。</p>
+        <p class="text-[15px] sm:text-base text-slate-300 mt-1">實際視抓取與部署進度略晚幾分鐘。</p>
       </div>
 
       <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-3">
@@ -358,7 +357,7 @@
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 1 分頁</div>
                   <div class="font-bold text-white mt-0.5">📊 每日盤前早報</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日兩波更新（約 <strong>07:00 盤前早報版</strong> 與 <strong>15:30 盤後籌碼更新版</strong>）</td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日兩次更新（ <strong>07:00 盤前早報版</strong> 與 <strong>15:30 盤後籌碼更新版</strong>）</td>
               </tr>
               <tr>
                 <td class="py-3 pr-4 whitespace-nowrap align-top">
@@ -372,21 +371,21 @@
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 3 分頁</div>
                   <div class="font-bold text-white mt-0.5">🖼️ 台股盤後資訊</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">盤後機器人於 <strong>每日 17:40</strong> 產出並同步最新圖卡</td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日 17:40 產出並同步最新圖卡</td>
               </tr>
               <tr>
                 <td class="py-3 pr-4 whitespace-nowrap align-top">
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 4 分頁</div>
                   <div class="font-bold text-white mt-0.5">📈 上市本益比與外資持股比例</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">與早報 <strong>07:00</strong> 同步更新，六日與休市日不新增</td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">與早報 <strong>07:00</strong> 同步更新</td>
               </tr>
               <tr>
                 <td class="py-3 pr-4 whitespace-nowrap align-top">
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 5 分頁</div>
                   <div class="font-bold text-white mt-0.5">🔗 財報與台股供應鏈</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top"><strong>靜態對照參考</strong>，不會每日自動變動，視需要手動維護更新</td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top"><strong>靜態參考，不會每日自動變動</strong></td>
               </tr>
             </tbody>
           </table>
@@ -396,9 +395,9 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
           <div class="text-base sm:text-[17px] font-black text-amber-400">第 1 分頁｜📊 每日盤前早報</div>
-          <p class="text-sm text-slate-300 font-mono-num">更新：每日約 07:00 盤前早報版、15:30 盤後籌碼更新版</p>
+          <p class="text-sm text-slate-300 font-mono-num">更新：每日兩次更新（ 07:00 盤前早報版 與 15:30 盤後籌碼更新版）</p>
           <ul class="text-[15px] text-slate-200 space-y-1.5 leading-relaxed pt-1">
-            <li>1. 07:00 早報時段：彙整隔夜美股、台指期夜盤、宏觀風向、未來 48 小時重要事件倒數、AI 盤勢定調與看盤重點，並附上「小綾談世界財經」重點摘錄。</li>
+            <li>1. 07:00 早報時段：彙整凌晨美股、台指期夜盤、宏觀風向、未來 72小時重要事件倒數、AI 盤勢定調與看盤重點，並附上「小綾談世界財經」重點摘錄。</li>
             <li>2. 15:30 盤後時段更新：台股三大法人買賣超與上市櫃融資餘額。</li>
           </ul>
         </div>
@@ -407,13 +406,13 @@
           <div class="text-base sm:text-[17px] font-black text-amber-400">第 2 分頁｜📅 雙週財經行事曆</div>
           <p class="text-sm text-slate-300 font-mono-num">更新：每日推進狀態，每週日 20:00 跨週滾動</p>
           <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
-            呈現當週（W1）與下週（W2）財經時程，自動標示 TODAY 並淡化已過日期，支援全部、決戰日與財報／營收篩選。
+            呈現當週（W1）與下週（W2）財經時程，支援全部、決戰日與財報／營收篩選。
           </p>
         </div>
 
         <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
           <div class="text-base sm:text-[17px] font-black text-amber-400">第 3 分頁｜🖼️ 台股盤後資訊</div>
-          <p class="text-sm text-slate-300 font-mono-num">更新：每日 17:40 盤後圖卡同步</p>
+          <p class="text-sm text-slate-300 font-mono-num">更新：每日 17:40 產出並同步最新圖卡</p>
           <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
             顯示台股盤後籌碼與盤面總覽圖卡，切換分頁或點擊「立即重新整理圖卡」即可同步最新畫面。
           </p>
@@ -421,15 +420,15 @@
 
         <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
           <div class="text-base sm:text-[17px] font-black text-amber-400">第 4 分頁｜📈 上市本益比與外資持股比例</div>
-          <p class="text-sm text-slate-300 font-mono-num">更新：與早報 07:00 同步更新，六日與休市日不新增</p>
+          <p class="text-sm text-slate-300 font-mono-num">更新：與早報 07:00 同步更新</p>
           <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
-            以「上市市值前 100 名」為計算口徑，呈現本益比與外資持股比例現值、近 60 日高低區間、刻度門檻與近 60 個交易日走勢圖。
+            以「上市市值前 100 名」計算，呈現近 60 日高低區間、刻度門檻與近 60 個交易日走勢圖。
           </p>
         </div>
 
         <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2 md:col-span-2">
           <div class="text-base sm:text-[17px] font-black text-amber-400">第 5 分頁｜🔗 財報與台股供應鏈</div>
-          <p class="text-sm text-slate-300 font-mono-num">更新：靜態對照參考，不會每日自動變動，視需要手動維護更新</p>
+          <p class="text-sm text-slate-300 font-mono-num">更新：靜態參考，不會每日自動變動</p>
           <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
             整理美股關鍵財報與指標公司對應的台股受惠族群，點擊卡片可展開或收合連動標的。
           </p>
@@ -509,7 +508,7 @@
         pe: { current: 18.75, diff: 0.51, min60: 16.02, max60: 22.04 },
         history: [{ date: "2026-12-09", md: "12/09", foreign_pct: 54.11, foreign_trillion: 54.17, pe: 18.75 }]
       },
-      upcoming_48h: [], calendar_weeks: [], earnings_chain: []
+      upcoming_72h: [], calendar_weeks: [], earnings_chain: []
     };
 
     function safeNum(val, fallback = 0) {
@@ -574,7 +573,7 @@
         usBadge.classList.add("hidden");
       }
 
-      const upcoming = pickList(data.upcoming_48h, FALLBACK_DATA.upcoming_48h);
+      const upcoming = pickList(data.upcoming_72h || data.upcoming_48h, FALLBACK_DATA.upcoming_72h);
       document.getElementById("upcoming-events").innerHTML = upcoming.map(ev => `
         <div class="bg-slate-900/95 border ${ev.hot ? 'border-amber-500/60' : 'border-slate-800'} rounded-xl p-3.5 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2 mb-2">
