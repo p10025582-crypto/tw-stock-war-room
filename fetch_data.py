@@ -665,7 +665,7 @@ DEFAULT_TOP100_SYMBOLS = [
     "3037", "6505", "1590", "2912", "5871", "9910", "1326", "2890", "2327", "3443"
 ]
 
-PE_BASIS_VERSION = "top100_v4_calibrated"
+PE_BASIS_VERSION = "top100_v2_rebased"
 
 def _extract_by_key_keywords(item_dict, keywords):
     if not isinstance(item_dict, dict):
@@ -699,9 +699,9 @@ def _is_clean_val_rec(rec):
         return False
     pe = clean_num(rec.get("pe", 0))
     fp = clean_num(rec.get("foreign_pct", 0))
-    if pe == 114.0 or pe > 30.0:
+    if pe == 114.0:
         return False
-    return (8.0 <= pe <= 30.0) or (30.0 <= fp <= 70.0)
+    return (8.0 <= pe <= 45.0) or (30.0 <= fp <= 70.0)
 
 def _get_twse_price_and_date():
     price_map = {}
@@ -810,7 +810,6 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
         print(f"TWSE MI_QFIIS cap error: {e}")
 
     bw_pe_map = {}
-    has_fresh_bw = False
     try:
         res_bw = safe_get_json("https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL", timeout=15)
         if isinstance(res_bw, list) and len(res_bw) > 50:
@@ -825,7 +824,6 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
                 r_pe = clean_num(_extract_by_key_keywords(item, ["PEratio", "本益比", "P/E"]))
                 if 0.5 < r_pe < 300.0:
                     bw_pe_map[c] = r_pe
-                    has_fresh_bw = True
                     cap = mkt_cap_map.get(c, 0.0)
                     if cap > 0:
                         earnings_map[c] = cap / r_pe
@@ -843,17 +841,17 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
 
     if total_valid_cap > 0 and total_earnings_ntd > 0:
         calc_pe = total_valid_cap / total_earnings_ntd
-        if 8.0 <= calc_pe <= 30.0:
+        if 8.0 <= calc_pe <= 45.0:
             pe = round(calc_pe, 2)
-            pe_source_tag = "cap_weighted_earnings" if has_fresh_bw else "cap_earnings_fallback"
+            pe_source_tag = "cap_weighted_earnings"
 
     if pe <= 0 and bw_pe_map:
-        valid_bw = [v for v in bw_pe_map.values() if 8.0 <= v <= 30.0]
+        valid_bw = [v for v in bw_pe_map.values() if 8.0 <= v <= 45.0]
         if valid_bw:
             pe = round(sum(valid_bw) / len(valid_bw), 2)
             pe_source_tag = "bwibbu_avg"
 
-    if pe <= 0 and 8.0 <= fallback_pe <= 30.0:
+    if pe <= 0 and fallback_pe > 0:
         pe = round(fallback_pe, 2)
         pe_source_tag = "prev_pe"
 
@@ -912,12 +910,11 @@ def _align_series_to_twse(series_list, anchor_date="2026-12-04", twse_anchor_pe=
     if anchor_raw_pe is None and series_list:
         anchor_raw_pe = float(series_list[-1][2])
 
-    safe_anchor_pe = twse_anchor_pe if (8.0 <= twse_anchor_pe <= 25.0) else 18.24
-    ratio = (float(safe_anchor_pe) / anchor_raw_pe) if (anchor_raw_pe and anchor_raw_pe > 0) else 1.0
+    ratio = (float(twse_anchor_pe) / anchor_raw_pe) if (anchor_raw_pe and anchor_raw_pe > 0) else 1.0
     aligned_map = {}
     for d_iso, md_str, p_val in series_list:
         adj_pe = round(float(p_val) * ratio, 2)
-        if 8.0 <= adj_pe <= 30.0:
+        if 8.0 <= adj_pe <= 45.0:
             aligned_map[d_iso] = {
                 "date": d_iso,
                 "md": md_str,
@@ -960,11 +957,7 @@ def get_twse_market_valuation(existing_val):
         saved_earnings_map=existing_val.get("top100_earnings_ntd"),
         fallback_pe=prev_saved_pe
     )
-    twse_ref_pe = twse_pe if (8.0 <= twse_pe <= 25.0) else (prev_saved_pe if (8.0 <= prev_saved_pe <= 25.0) else 18.24)
-
-    end_str = NOW.strftime("%Y-%m-%d")
-    start_str = (NOW - datetime.timedelta(days=100 if need_60d_rebase else 5)).strftime("%Y-%m-%d")
-    fp_map = _compute_top100_foreign_pct_map(top100_syms, price_map, start_str, end_str)
+    twse_ref_pe = twse_pe if twse_pe > 0 else (prev_saved_pe if prev_saved_pe > 0 else 18.24)
 
     if need_60d_rebase:
         by_date = _align_series_to_twse(RAW_65D_PE_SERIES, anchor_date="2026-12-04", twse_anchor_pe=twse_ref_pe)
@@ -1001,52 +994,40 @@ def get_twse_market_valuation(existing_val):
                     "pe": round(clean_num(item.get("pe", 0)), 2) if clean_num(item.get("pe", 0)) > 0 else 0.0
                 }
 
-    base_fp = clean_num((fp_map.get("2026-12-04") or {}).get("foreign_pct", 0))
-    if base_fp <= 0:
-        base_fp = 54.02
+    end_str = NOW.strftime("%Y-%m-%d")
+    start_str = (NOW - datetime.timedelta(days=100 if need_60d_rebase else 10)).strftime("%Y-%m-%d")
 
-    # 依外資持股市值比例相對 12/04 基準的微小波動，推估 12/04 之後缺漏 PE 日的合理波動（避免寫死同值或拉高）
-    for d_str in sorted(fp_map.keys()):
-        if d_str <= "2026-12-04":
-            continue
+    fp_map = _compute_top100_foreign_pct_map(top100_syms, price_map, start_str, end_str)
+    for d_str, fp_info in fp_map.items():
         try:
             d_obj = datetime.datetime.strptime(d_str, "%Y-%m-%d").date()
             if d_obj.weekday() >= 5:
                 continue
         except Exception:
             continue
-        fp_info = fp_map[d_str]
-        curr_fp = clean_num(fp_info.get("foreign_pct", 0))
-        if curr_fp > 0 and base_fp > 0:
-            # 溫和連動比例（限制單日偏離幅度在合理範圍）
-            fp_ratio = 1.0 + ((curr_fp - base_fp) / base_fp) * 2.5
-            est_pe = round(max(12.0, min(26.0, twse_ref_pe * fp_ratio)), 2)
-        else:
-            est_pe = twse_ref_pe
-
-        prev_entry = by_date.get(d_str, {})
-        existing_pe = clean_num(prev_entry.get("pe", 0))
-        final_pe = round(existing_pe, 2) if (8.0 <= existing_pe <= 28.0) else est_pe
-        by_date[d_str] = {
+        md_str = d_str[5:].replace("-", "/")
+        entry = by_date.get(d_str, {
             "date": d_str,
-            "md": d_str[5:].replace("-", "/"),
-            "foreign_pct": fp_info["foreign_pct"],
-            "foreign_trillion": fp_info["foreign_trillion"],
-            "pe": final_pe
-        }
+            "md": md_str,
+            "foreign_pct": 0.0,
+            "foreign_trillion": 0.0,
+            "pe": twse_ref_pe
+        })
+        entry["foreign_pct"] = fp_info["foreign_pct"]
+        entry["foreign_trillion"] = fp_info["foreign_trillion"]
+        by_date[d_str] = entry
 
-    # 僅在取得最新交易日（t_iso）合法 PE 時，更新該日本身
-    if t_iso and (8.0 <= twse_pe <= 28.0):
+    if t_iso:
         try:
             t_obj = datetime.datetime.strptime(t_iso, "%Y-%m-%d").date()
-            if t_obj.weekday() < 5:
+            if t_obj.weekday() < 5 and twse_pe > 0:
                 prev_day = by_date.get(t_iso, {})
                 by_date[t_iso] = {
                     "date": t_iso,
                     "md": t_md or t_iso[5:].replace("-", "/"),
                     "foreign_pct": prev_day.get("foreign_pct", 0.0),
                     "foreign_trillion": prev_day.get("foreign_trillion", 0.0),
-                    "pe": round(twse_pe, 2)
+                    "pe": twse_pe
                 }
         except Exception:
             pass
