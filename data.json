@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/12 22:23",
-  "version_label": "盤後籌碼更新版",
+  "updated_at": "2026/12/13 07:00",
+  "version_label": "盤前早報版",
   "us_market": {
     "indices": [
       {
@@ -694,19 +694,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "費半狂飆4.24%領軍，夜盤大漲779點強勢開出",
+    "one_liner": "費半狂飆4.24%帶動夜盤大漲779點，今日台股資金全面湧入半導體供應鏈。",
     "points": [
       {
-        "title": "美股飆高連動台股",
-        "desc": "博通大漲8.72%、美光漲6.62%，半導體族群受惠強彈，今日台股供應鏈與AI概念股全面聚焦。"
+        "title": "美股飆風、半導體強勢",
+        "desc": "昨晚博通大漲8.72%、美光漲6.62%，費半飆漲4.24%，直接點火今日台股晶圓代工與記憶體族群。"
       },
       {
-        "title": "夜盤大漲跳空防守",
-        "desc": "台指期夜盤大漲779點（+2.13%）收在37301點，開盤展現強勁跳空氣勢，留意支撐力道。"
+        "title": "台指夜盤大漲創高",
+        "desc": "台指期夜盤大漲779點（+2.13%）收在37301點，開盤展現強勢跳空格局，短線下檔支撐力道強勁。"
       },
       {
         "title": "外資動向與權值表現",
-        "desc": "前日外資現貨賣超501.9億元，今日在費半與ADR強勢帶動下，需觀察外資是否順勢回補電子權值。"
+        "desc": "雖外資前日現貨調節，但在費半大漲與台積電ADR上揚激勵下，今日有望順勢回補電子權值股。"
       }
     ]
   },
@@ -741,86 +741,7 @@
   ],
   "calendar_weeks": [
     {
-      "week_label": "本週重點時程 (W1) (12/07 - 12/11)",
-      "days": [
-        {
-          "date": "週一 12/07",
-          "md": "12/07",
-          "is_today": false,
-          "is_past": true,
-          "events": [
-            {
-              "time": "14:00",
-              "type": "EARNINGS",
-              "title": "🇹🇼 台股月營收密集公布期（留意台積電/鴻海/聯發科/台達電/台光電）",
-              "hot": false
-            }
-          ]
-        },
-        {
-          "date": "週二 12/08",
-          "md": "12/08",
-          "is_today": false,
-          "is_past": true,
-          "events": []
-        },
-        {
-          "date": "週三 12/09",
-          "md": "12/09",
-          "is_today": false,
-          "is_past": true,
-          "events": []
-        },
-        {
-          "date": "週四 12/10",
-          "md": "12/10",
-          "is_today": false,
-          "is_past": true,
-          "events": [
-            {
-              "time": "03:00",
-              "type": "MACRO",
-              "title": "🔥 美國聯準會 FOMC 利率決議 & 經濟預測點陣圖（03:30 記者會）",
-              "hot": true
-            },
-            {
-              "time": "17:00",
-              "type": "EARNINGS",
-              "title": "🇹🇼 台股上月合併營收公布截止日（追蹤台積電/鴻海/聯發科/台達電/台光電）",
-              "hot": false
-            },
-            {
-              "time": "21:30",
-              "type": "MACRO",
-              "title": "🔥 美國 11 月 CPI 消費者物價指數 & 核心 CPI",
-              "hot": true
-            },
-            {
-              "time": "21:30",
-              "type": "MACRO",
-              "title": "美國當週初領失業金人數",
-              "hot": false
-            }
-          ]
-        },
-        {
-          "date": "週五 12/11",
-          "md": "12/11",
-          "is_today": false,
-          "is_past": true,
-          "events": [
-            {
-              "time": "21:30",
-              "type": "MACRO",
-              "title": "美國 11 月 PPI 生產者物價指數",
-              "hot": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "week_label": "下週提前預警 (W2) (12/14 - 12/18)",
+      "week_label": "本週重點時程 (W1) (12/14 - 12/18)",
       "days": [
         {
           "date": "週一 12/14",
@@ -902,6 +823,53 @@
               "hot": true
             }
           ]
+        }
+      ]
+    },
+    {
+      "week_label": "下週提前預警 (W2) (12/21 - 12/25)",
+      "days": [
+        {
+          "date": "週一 12/21",
+          "md": "12/21",
+          "is_today": false,
+          "is_past": false,
+          "events": []
+        },
+        {
+          "date": "週二 12/22",
+          "md": "12/22",
+          "is_today": false,
+          "is_past": false,
+          "events": []
+        },
+        {
+          "date": "週三 12/23",
+          "md": "12/23",
+          "is_today": false,
+          "is_past": false,
+          "events": []
+        },
+        {
+          "date": "週四 12/24",
+          "md": "12/24",
+          "is_today": false,
+          "is_past": false,
+          "events": [
+            {
+              "time": "21:30",
+              "type": "MACRO",
+              "title": "美國當週初領失業金人數",
+              "hot": false
+            }
+          ]
+        },
+        {
+          "date": "週五 12/25",
+          "md": "12/25",
+          "is_today": false,
+          "is_past": false,
+          "events": []
         }
       ]
     }
