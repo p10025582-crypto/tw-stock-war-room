@@ -192,7 +192,7 @@
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs sm:text-sm font-bold">風向</span>
-                <h3 class="text-lg sm:text-[19px] font-black text-white">美債 · 原油 · VIX · 台幣匯率</h3>
+                <h3 class="text-lg sm:text-[19px] font-black text-white">美債 · 布蘭特原油 · VIX · 台幣匯率</h3>
               </div>
             </div>
             <div id="macro-box" class="divide-y divide-slate-800/80"></div>
@@ -496,7 +496,10 @@
           { symbol: "^SOX", name: "費城半導體", price: 9186.71, change_pct: 3.29 },
           { symbol: "TXN · 夜盤", name: "台指期夜盤", price: 39695, change_pct: 2.77, diff_pts: 1071 }
         ],
-        mag7: [], semi: [], adr: [], macro: []
+        mag7: [], semi: [], adr: [],
+        macro: [
+          { name: "布蘭特原油", price: 76.40, change_pct: 0.45 }
+        ]
       },
       tw_chips: {
         date: "12/10", is_closed: false, status_label: "12/10 盤後結算",
@@ -533,6 +536,12 @@
       if (num > 0) return { text: `+${num.toFixed(1)}${unit}`, cls: "text-rose-400" };
       if (num < 0) return { text: `${num.toFixed(1)}${unit}`, cls: "text-emerald-400" };
       return { text: `0.0${unit}`, cls: "text-slate-300" };
+    }
+
+    function normalizeMacroName(name) {
+      const s = String(name || "");
+      if (/wti|原油/i.test(s)) return "布蘭特原油";
+      return s;
     }
 
     function renderChannelBrief(cb) {
@@ -689,9 +698,10 @@
       const macro = pickList(data.us_market && data.us_market.macro, FALLBACK_DATA.us_market.macro);
       document.getElementById("macro-box").innerHTML = macro.map(m => {
         const c = formatPctColor(m.change_pct);
+        const displayName = normalizeMacroName(m.name);
         return `
           <div class="py-2.5 flex items-center justify-between gap-2 text-base">
-            <span class="text-slate-200 font-medium truncate">${m.name}</span>
+            <span class="text-slate-200 font-medium truncate">${displayName}</span>
             <div class="flex items-center gap-2.5 shrink-0">
               <span class="font-mono-num font-bold text-white">${safeNum(m.price, 0)}</span>
               <span class="font-mono-num text-sm px-2 py-0.5 rounded border ${c.cls}">${c.text}</span>
