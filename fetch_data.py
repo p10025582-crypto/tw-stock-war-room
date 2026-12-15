@@ -225,7 +225,7 @@ def _pick_front_month_txf(quote_list):
         disp = str(q.get("DispCName", "")).strip()
         if sid.startswith("TXF") and "/" not in sid and "現貨" not in disp:
             lp = clean_num(q.get("CLastPrice"))
-            if lp > 10000:
+            if 15000 < lp < 50000:
                 vol = clean_num(q.get("CTotalVolume"))
                 candidates.append((vol, sid, q))
     if not candidates:
@@ -246,8 +246,8 @@ def _get_taifex_day_settlement(expected_dt):
                 if len(tds) >= 8 and tds[0] == "TX" and re.match(r"^\d{6}$", tds[1]):
                     settle_p = clean_num(tds[7]) if len(tds) > 7 else 0.0
                     close_p = clean_num(tds[5])
-                    target_p = settle_p if settle_p > 10000 else close_p
-                    if target_p > 10000:
+                    target_p = settle_p if 15000 < settle_p < 50000 else close_p
+                    if 15000 < target_p < 50000:
                         return target_p
     except Exception as e:
         print(f"Report day settlement check error: {e}")
@@ -286,17 +286,20 @@ def _parse_taifex_mis_night(expected_dt):
                 trade_dt = c_dt
             md_label = trade_dt.strftime("%m/%d")
 
-            if ref_p > 10000 and abs(close_p - ref_p) < 3000:
-                diff_val = cdiff if cdiff != 0 else (close_p - ref_p)
-                pct = cdiff_rate if cdiff_rate != 0 else ((diff_val / ref_p) * 100.0)
+            if 15000 < ref_p < 50000 and abs(close_p - ref_p) < 3000:
+                diff_val = close_p - ref_p
+                pct = (diff_val / ref_p) * 100.0
             else:
                 day_settle_p = _get_taifex_day_settlement(trade_dt)
-                if day_settle_p > 10000 and abs(close_p - day_settle_p) < 3000:
+                if 15000 < day_settle_p < 50000 and abs(close_p - day_settle_p) < 3000:
                     diff_val = close_p - day_settle_p
                     pct = (diff_val / day_settle_p) * 100.0
                 else:
                     diff_val = cdiff
                     pct = cdiff_rate
+
+            if abs(pct) > 15.0:
+                return None
 
             return {
                 "symbol": f"TXN · {md_label}夜盤",
@@ -321,18 +324,19 @@ def _parse_taifex_html_night(query_date, md_label):
                 close_p = clean_num(tds[5])
                 diff_str = tds[6].replace("▲", "+").replace("▼", "-").strip()
                 diff_val = clean_num(diff_str)
-                if close_p > 10000:
+                if 15000 < close_p < 50000 and abs(diff_val) < 3000:
                     prev_p = close_p - diff_val
                     pct = (diff_val / prev_p) * 100 if prev_p > 0 else 0.0
-                    return {
-                        "symbol": f"TXN · {md_label}夜盤",
-                        "name": "台指期夜盤",
-                        "trade_date": md_label,
-                        "is_stale": False,
-                        "price": round(close_p, 0),
-                        "change_pct": round(pct, 2),
-                        "diff_pts": round(diff_val, 0)
-                    }
+                    if abs(pct) <= 15.0:
+                        return {
+                            "symbol": f"TXN · {md_label}夜盤",
+                            "name": "台指期夜盤",
+                            "trade_date": md_label,
+                            "is_stale": False,
+                            "price": round(close_p, 0),
+                            "change_pct": round(pct, 2),
+                            "diff_pts": round(diff_val, 0)
+                        }
     return None
 
 def _parse_taifex_csv_night(query_date, md_label):
@@ -350,18 +354,19 @@ def _parse_taifex_csv_night(query_date, md_label):
                 if contract == "TX" and re.match(r"^\d{6}$", expiry) and ("盤後" in session or session == "1"):
                     close_p = clean_num(row[6])
                     diff_val = clean_num(row[7])
-                    if close_p > 10000:
+                    if 15000 < close_p < 50000 and abs(diff_val) < 3000:
                         prev_p = close_p - diff_val
                         pct = (diff_val / prev_p) * 100 if prev_p > 0 else 0.0
-                        return {
-                            "symbol": f"TXN · {md_label}夜盤",
-                            "name": "台指期夜盤",
-                            "trade_date": md_label,
-                            "is_stale": False,
-                            "price": round(close_p, 0),
-                            "change_pct": round(pct, 2),
-                            "diff_pts": round(diff_val, 0)
-                        }
+                        if abs(pct) <= 15.0:
+                            return {
+                                "symbol": f"TXN · {md_label}夜盤",
+                                "name": "台指期夜盤",
+                                "trade_date": md_label,
+                                "is_stale": False,
+                                "price": round(close_p, 0),
+                                "change_pct": round(pct, 2),
+                                "diff_pts": round(diff_val, 0)
+                            }
     return None
 
 def get_tx_night_session():
@@ -370,12 +375,17 @@ def get_tx_night_session():
     query_date = expected_dt.strftime("%Y/%m/%d")
 
     try:
-        data = _parse_taifex_html_night(query_date, expected_md)
+        # 優先以 MIS 即時盤後／近月報價抓 05:00 收盤水準，再交叉比對期交所報表
+        data = _parse_taifex_mis_night(expected_dt)
+        source_used = "MIS"
+        if not data:
+            data = _parse_taifex_html_night(query_date, expected_md)
+            source_used = "HTML"
         if not data:
             data = _parse_taifex_csv_night(query_date, expected_md)
-        if not data:
-            data = _parse_taifex_mis_night(expected_dt)
-        if data and data.get("price", 0) > 10000:
+            source_used = "CSV"
+        if data and 15000 < data.get("price", 0) < 50000:
+            print(f"[Night Debug] source={source_used}, date={query_date}, price={data['price']}, diff={data['diff_pts']}, pct={data['change_pct']}")
             return data
     except Exception as e:
         print(f"TAIFEX night session ({query_date}) error: {e}")
