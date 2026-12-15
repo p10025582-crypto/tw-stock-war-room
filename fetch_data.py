@@ -18,6 +18,7 @@ except ImportError:
 
 TW_TZ = datetime.timezone(datetime.timedelta(hours=8))
 NOW = datetime.datetime.now(TW_TZ)
+IS_MORNING_BRIEF = NOW.hour < 12
 
 CHANNEL_ID = "UC0SDKT4nH1JRYfPsAJV02yQ"
 CHANNEL_URL = f"https://www.youtube.com/channel/{CHANNEL_ID}"
@@ -211,8 +212,8 @@ def parse_md_from_any_date_str(d_str):
     return None
 
 def _get_expected_night_trade_date():
-    start_offset = 2 if (NOW.hour < 5 or (NOW.hour == 5 and NOW.minute < 15)) else 1
-    for offset in range(start_offset, start_offset + 7):
+    # 07:00 早報時段抓取前一交易日（05:00 收盤）的夜盤結算日期
+    for offset in range(1, 8):
         dt = NOW - datetime.timedelta(days=offset)
         if dt.weekday() < 5:
             return dt.date()
@@ -370,20 +371,15 @@ def get_tx_night_session():
     query_date = expected_dt.strftime("%Y/%m/%d")
 
     try:
-        mis_data = _parse_taifex_mis_night(expected_dt)
-        if mis_data and mis_data.get("price", 0) > 10000:
-            return mis_data
-    except Exception as e:
-        print(f"TAIFEX MIS night session error: {e}")
-
-    try:
         data = _parse_taifex_html_night(query_date, expected_md)
         if not data:
             data = _parse_taifex_csv_night(query_date, expected_md)
-        if data:
+        if not data:
+            data = _parse_taifex_mis_night(expected_dt)
+        if data and data.get("price", 0) > 10000:
             return data
     except Exception as e:
-        print(f"TAIFEX report night session ({query_date}) error: {e}")
+        print(f"TAIFEX night session ({query_date}) error: {e}")
 
     return {
         "symbol": f"TXN · {expected_md}待更新",
@@ -404,6 +400,24 @@ def get_us_market(existing_us_market=None):
         "adr": {"TSM": "台積電 ADR", "ASX": "日月光 ADR", "UMC": "聯電 ADR", "CHT": "中華電信 ADR"},
         "macro": {"^TNX": "美債10年期", "BZ=F": "布蘭特原油", "^VIX": "VIX恐慌指數", "DX-Y.NYB": "美元指數", "TWD=X": "美元/台幣"}
     }
+
+    old_indices = existing_us_market.get("indices", [])
+    old_tx = next((x for x in old_indices if "台指期" in x.get("name", "") and is_valid_num(x.get("price")) and x.get("price", 0) > 0), None)
+
+    # 非早報時段（例如 15:30 盤後更新）：保留既有美股/夜盤收盤數據，避免抓到剛開盤的非收盤夜盤
+    if not IS_MORNING_BRIEF and existing_us_market.get("indices"):
+        out = {
+            "indices": list(old_indices),
+            "mag7": list(existing_us_market.get("mag7", [])),
+            "semi": list(existing_us_market.get("semi", [])),
+            "adr": list(existing_us_market.get("adr", [])),
+            "macro": list(existing_us_market.get("macro", [])),
+            "market_status": dict(existing_us_market.get("market_status", {"is_closed": False, "last_trade_date": "", "label": ""}))
+        }
+        for m_item in out["macro"]:
+            if isinstance(m_item, dict) and m_item.get("symbol") == "BZ=F":
+                m_item["name"] = "布蘭特原油"
+        return out
 
     result = {}
     latest_us_date_str = ""
@@ -451,14 +465,12 @@ def get_us_market(existing_us_market=None):
                     result[category].append(old_item)
 
     tx_night = get_tx_night_session()
-    if not is_valid_num(tx_night.get("price")) or tx_night.get("price", 0) <= 0:
-        old_indices = existing_us_market.get("indices", [])
-        old_tx = next((x for x in old_indices if "台指期" in x.get("name", "") and is_valid_num(x.get("price")) and x.get("price", 0) > 0), None)
+    if not is_valid_num(tx_night.get("price")) or tx_night.get("price", 0) <= 0 or tx_night.get("is_stale"):
         if old_tx:
             tx_night = dict(old_tx)
             old_td = tx_night.get("trade_date", "前日")
-            tx_night["symbol"] = f"TXN · {old_td}舊值"
-            tx_night["is_stale"] = True
+            tx_night["symbol"] = f"TXN · {old_td}夜盤"
+            tx_night["is_stale"] = False
     if is_valid_num(tx_night.get("price")) and tx_night.get("price", 0) > 0:
         result["indices"].append(tx_night)
 
@@ -536,23 +548,25 @@ def get_tw_margin(existing_margin):
 
     margin = {
         "date": existing_margin.get("date", ""),
-        "status_label": "",
+        "status_label": existing_margin.get("status_label", ""),
         "twse_balance": existing_margin.get("twse_balance", 0.0) if is_valid_num(existing_margin.get("twse_balance")) else 0.0,
         "twse_diff": existing_margin.get("twse_diff", 0.0) if is_valid_num(existing_margin.get("twse_diff")) else 0.0,
         "tpex_balance": prev_tpex_bal,
         "tpex_diff": prev_tpex_diff
     }
 
+    # 融資餘額於 21:30 公布，改於隔日 07:00 早報時段一併抓齊，15:30 盤後維持既有數據
+    if not IS_MORNING_BRIEF:
+        return margin
+
     _, hs_tpex_bal, hs_tpex_diff = get_tpex_margin_from_histock()
     if hs_tpex_bal > 0:
         margin["tpex_balance"] = hs_tpex_bal
         margin["tpex_diff"] = hs_tpex_diff
 
-    for offset in range(0, 8):
+    for offset in range(1, 8):
         dt = NOW - datetime.timedelta(days=offset)
         if dt.weekday() >= 5:
-            continue
-        if offset == 0 and (NOW.hour < 21 or (NOW.hour == 21 and NOW.minute < 30)):
             continue
 
         date_str = dt.strftime("%Y%m%d")
@@ -579,10 +593,7 @@ def get_tw_margin(existing_margin):
                     margin["tpex_balance"] = post_bal
                     margin["tpex_diff"] = post_diff
             margin["date"] = dt.strftime("%m/%d")
-            if NOW.weekday() < 5 and (NOW.hour > 15 or (NOW.hour == 15 and NOW.minute >= 15)) and dt.date() < NOW.date():
-                margin["status_label"] = f"{margin['date']} 數據（當日約 21:30 公布）"
-            else:
-                margin["status_label"] = f"{margin['date']} 最新結算"
+            margin["status_label"] = f"{margin['date']} 最新結算"
             break
 
     return margin
@@ -930,6 +941,13 @@ def get_twse_market_valuation(existing_val):
     if not isinstance(history_list, list):
         history_list = []
 
+    # 第 4 分頁與 07:00 早報同步更新；非早報時段直接保留既有估值資料
+    if not IS_MORNING_BRIEF and history_list and existing_val.get("pe"):
+        out = dict(existing_val)
+        out["pe_basis_version"] = PE_BASIS_VERSION
+        out["market_scope"] = "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算"
+        return out
+
     price_map, px_date_iso, px_date_md = _get_twse_price_and_date()
     top100_meta = _resolve_top100_symbols(
         existing_val.get("top100_meta") or existing_val.get("top50_meta"),
@@ -938,16 +956,6 @@ def get_twse_market_valuation(existing_val):
     top100_syms = top100_meta.get("symbols", DEFAULT_TOP100_SYMBOLS)
 
     need_60d_rebase = (existing_val.get("pe_basis_version") != PE_BASIS_VERSION) or (len(history_list) < 55)
-    existing_fp_days = sum(1 for x in history_list if clean_num(x.get("foreign_pct", 0)) > 0)
-    is_roll_window = need_60d_rebase or (NOW.hour < 10) or (NOW.hour >= 15) or (existing_fp_days < 45)
-
-    if not is_roll_window and history_list and existing_val.get("pe"):
-        out = dict(existing_val)
-        out["top100_meta"] = top100_meta
-        out["pe_basis_version"] = PE_BASIS_VERSION
-        out["market_scope"] = "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算"
-        return out
-
     prev_saved_pe = clean_num((existing_val.get("pe") or {}).get("current", 0))
     t_iso, t_md, twse_pe, top100_earnings_ntd, pe_source_tag = _fetch_twse_top100_pe_and_cap(
         top100_syms,
@@ -1171,9 +1179,14 @@ def _fetch_video_transcript_text(video_id):
 def generate_channel_brief(existing_brief):
     existing_brief = existing_brief if isinstance(existing_brief, dict) and existing_brief.get("market_group") else DEFAULT_CHANNEL_BRIEF
 
+    # 晚間影片搭隔日 07:00 早報更新；非早報時段直接保留既有摘要
+    if not IS_MORNING_BRIEF:
+        return existing_brief
+
     is_fallback_content = (
         "將於每日 07:00 更新任務自動擷取" in str(existing_brief.get("news_chips", ""))
         or "尚未取得最新影片摘要" in str(existing_brief.get("market_group", ""))
+        or "影片尚無字幕或說明文字" in str(existing_brief.get("market_group", ""))
     )
 
     latest_vid = _fetch_latest_channel_video()
@@ -1284,7 +1297,11 @@ def fetch_upcoming_corporate_earnings(start_date, end_date):
 
     return events_by_iso
 
-def build_dynamic_calendar_and_48h():
+def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
+    # 行事曆以 24:00 切割，於 07:00 早報更新時刷新日期狀態與未來 48 小時事件
+    if not IS_MORNING_BRIEF and existing_weeks:
+        return existing_weeks, (existing_48h or [])
+
     today = NOW.date()
     wd = today.weekday()
     diff_to_mon = 1 if wd == 6 else -wd
@@ -1505,7 +1522,10 @@ def build_rule_based_brief(market_data, tw_chips, upcoming_48h):
         ]
         return {"one_liner": one_liner, "points": points}
 
-def generate_ai_brief(market_data, tw_chips, upcoming_48h):
+def generate_ai_brief(market_data, tw_chips, upcoming_48h, existing_brief=None):
+    if not IS_MORNING_BRIEF and isinstance(existing_brief, dict) and existing_brief.get("one_liner") and existing_brief.get("points"):
+        return existing_brief
+
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         return build_rule_based_brief(market_data, tw_chips, upcoming_48h)
@@ -1599,13 +1619,16 @@ def main():
     us_market = get_us_market(existing_data.get("us_market", {}))
     tw_chips = get_tw_chips(existing_data.get("tw_chips", {}))
     market_valuation = get_twse_market_valuation(existing_data.get("market_valuation", {}))
-    calendar_weeks, upcoming_48h = build_dynamic_calendar_and_48h()
-    ai_brief = generate_ai_brief(us_market, tw_chips, upcoming_48h)
+    calendar_weeks, upcoming_48h = build_dynamic_calendar_and_48h(
+        existing_weeks=existing_data.get("calendar_weeks"),
+        existing_48h=existing_data.get("upcoming_48h")
+    )
+    ai_brief = generate_ai_brief(us_market, tw_chips, upcoming_48h, existing_brief=existing_data.get("ai_brief"))
     channel_brief = generate_channel_brief(existing_data.get("channel_brief", {}))
 
     output = sanitize_json_obj({
         "updated_at": NOW.strftime("%Y/%m/%d %H:%M"),
-        "version_label": "盤後籌碼更新版" if NOW.hour >= 15 else "盤前早報版",
+        "version_label": "盤前早報版" if IS_MORNING_BRIEF else "盤後籌碼更新版",
         "us_market": us_market,
         "tw_chips": tw_chips,
         "market_valuation": market_valuation,
@@ -1613,7 +1636,7 @@ def main():
         "channel_brief": channel_brief,
         "upcoming_48h": upcoming_48h,
         "calendar_weeks": calendar_weeks,
-        "earnings_chain": DEFAULT_EARNINGS_CHAIN
+        "earnings_chain": existing_data.get("earnings_chain") or DEFAULT_EARNINGS_CHAIN
     })
 
     with open("data.json", "w", encoding="utf-8") as f:
