@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/15 11:55",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/15 15:32",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -28,13 +28,13 @@
         "change_pct": -3.07
       },
       {
-        "symbol": "TXN · 12/14夜盤",
+        "symbol": "TXN · 12/15夜盤",
         "name": "台指期夜盤",
-        "trade_date": "12/14",
+        "trade_date": "12/15",
         "is_stale": false,
-        "price": 36630.0,
-        "change_pct": -1.28,
-        "diff_pts": -474.0
+        "price": 36166.0,
+        "change_pct": 0.51,
+        "diff_pts": 182.0
       }
     ],
     "mag7": [
@@ -149,8 +149,8 @@
       {
         "symbol": "BZ=F",
         "name": "布蘭特原油",
-        "price": 84.56,
-        "change_pct": -0.25
+        "price": 84.88,
+        "change_pct": 0.12
       },
       {
         "symbol": "^VIX",
@@ -161,14 +161,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 105.97,
-        "change_pct": 0.44
+        "price": 106.01,
+        "change_pct": 0.09
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.114,
-        "change_pct": 0.21
+        "price": 33.09,
+        "change_pct": 0.14
       }
     ],
     "market_status": {
@@ -178,18 +178,18 @@
     }
   },
   "tw_chips": {
-    "date": "12/14",
+    "date": "12/15",
     "is_closed": false,
-    "status_label": "顯示前日 12/14 收盤籌碼",
+    "status_label": "顯示前日 12/15 收盤籌碼",
     "institutional": {
-      "foreign": 249.1,
-      "trust": -20.8,
-      "dealer": 1.5,
-      "total": 229.8
+      "foreign": -89.8,
+      "trust": -214.0,
+      "dealer": 5.3,
+      "total": -298.5
     },
     "margin": {
       "date": "12/14",
-      "status_label": "12/14 最新結算",
+      "status_label": "12/14 數據（當日約 21:30 公布）",
       "twse_balance": 4196.5,
       "twse_diff": -41.7,
       "tpex_balance": 1298.5,
@@ -694,30 +694,30 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "費半重挫拖累ADR，台指期夜盤重跌474點弱勢開局",
+    "one_liner": "費半重挫拖累台股開盤，夜盤逆勢翻揚守住契機。",
     "points": [
       {
-        "title": "半導體股重挫",
-        "desc": "聯電ADR大跌5.56%、英特爾重挫5.11%，直接對今日台股成熟製程與晶圓代工供應鏈帶來沉重壓抑。"
+        "title": "聯電ADR與英特爾重挫",
+        "desc": "聯電ADR大跌5.56%與英特爾跌逾5%，今日台股成熟製程與PC相關供應鏈面臨沉重賣壓。"
       },
       {
-        "title": "夜盤跳空壓力",
-        "desc": "台指期夜盤大跌474點收在36630點，跌幅1.28%，開盤面臨強烈跳空下殺壓力，須守穩關鍵支撐。"
+        "title": "夜盤逆勢收高百點",
+        "desc": "台指期夜盤逆勢大漲182點（+0.51%）收在36166點，展現強韌抗跌力道，消弭部分恐慌。"
       },
       {
-        "title": "外資動向觀望",
-        "desc": "前日外資現貨雖買超249.1億元，但在美股科技股大跌後，今日恐順勢調節電子權值股與半導體族群。"
+        "title": "外資前日賣超需防範",
+        "desc": "前日外資現貨賣超89.8億元，面對半導體重挫，今日須觀察外資是否擴大調節電子權值股。"
       }
     ]
   },
   "channel_brief": {
-    "video_id": "Ep3y-szhJPI",
-    "title": "台股大漲近千點，收盤只剩 214 點！止跌還是弱勢反彈？明天先看甲骨文｜台積電撐盤、南亞重挫",
-    "published_md": "12/14",
-    "url": "https://www.youtube.com/watch?v=Ep3y-szhJPI",
-    "market_group": "台股早盤大漲近千點後收盤僅剩 214 點，櫃買指數更翻黑，僅台積電強勢撐盤貢獻大盤點數，多數個股未跟上且南亞重挫，顯示整體為弱勢反彈而非止跌。",
-    "news_chips": "外資雖終結連 6 賣並減少期貨空單，但僅屬回補動作而非全面看多；資金高度集中於具訂單的 AI 晶片股，漲多板材與塑化等族群則持續遭到調節。",
-    "watch_points": "須留意南亞 300 億投資案的市場敏感反應、油價大跌對塑化與航空股的不同影響，以及本週甲骨文財報公布後為台股帶動的方向。"
+    "video_id": "IUXepKLbqkE",
+    "title": "Keyboard shortcuts",
+    "published_md": "12/15",
+    "url": "https://www.youtube.com/watch?v=IUXepKLbqkE",
+    "market_group": "影片尚無字幕或說明文字，待後續更新摘要。",
+    "news_chips": "影片最新上架，待字幕或重點素材就緒後自動補充。",
+    "watch_points": "可點擊上方影片連結前往 YouTube 查看最新解析。"
   },
   "upcoming_48h": [
     {
