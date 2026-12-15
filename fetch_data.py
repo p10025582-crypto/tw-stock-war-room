@@ -212,7 +212,6 @@ def parse_md_from_any_date_str(d_str):
     return None
 
 def _get_expected_night_trade_date():
-    # 07:00 早報時段抓取前一交易日（05:00 收盤）的夜盤結算日期
     for offset in range(1, 8):
         dt = NOW - datetime.timedelta(days=offset)
         if dt.weekday() < 5:
@@ -404,7 +403,6 @@ def get_us_market(existing_us_market=None):
     old_indices = existing_us_market.get("indices", [])
     old_tx = next((x for x in old_indices if "台指期" in x.get("name", "") and is_valid_num(x.get("price")) and x.get("price", 0) > 0), None)
 
-    # 非早報時段（例如 15:30 盤後更新）：保留既有美股/夜盤收盤數據，避免抓到剛開盤的非收盤夜盤
     if not IS_MORNING_BRIEF and existing_us_market.get("indices"):
         out = {
             "indices": list(old_indices),
@@ -555,7 +553,6 @@ def get_tw_margin(existing_margin):
         "tpex_diff": prev_tpex_diff
     }
 
-    # 融資餘額於 21:30 公布，改於隔日 07:00 早報時段一併抓齊，15:30 盤後維持既有數據
     if not IS_MORNING_BRIEF:
         return margin
 
@@ -941,7 +938,6 @@ def get_twse_market_valuation(existing_val):
     if not isinstance(history_list, list):
         history_list = []
 
-    # 第 4 分頁與 07:00 早報同步更新；非早報時段直接保留既有估值資料
     if not IS_MORNING_BRIEF and history_list and existing_val.get("pe"):
         out = dict(existing_val)
         out["pe_basis_version"] = PE_BASIS_VERSION
@@ -1179,7 +1175,6 @@ def _fetch_video_transcript_text(video_id):
 def generate_channel_brief(existing_brief):
     existing_brief = existing_brief if isinstance(existing_brief, dict) and existing_brief.get("market_group") else DEFAULT_CHANNEL_BRIEF
 
-    # 晚間影片搭隔日 07:00 早報更新；非早報時段直接保留既有摘要
     if not IS_MORNING_BRIEF:
         return existing_brief
 
@@ -1254,6 +1249,27 @@ def generate_channel_brief(existing_brief):
         "watch_points": existing_brief["watch_points"] if not vid_changed else "可點擊上方影片連結前往 YouTube 查看最新解析。"
     }
 
+def _get_us_quad_witching_dates(start_date, end_date):
+    # 美股四巫日：每年 3、6、9、12 月的第三個星期五；若逢美國休市則提前至前一交易日
+    us_holidays = {
+        datetime.date(2026, 6, 19),
+        datetime.date(2027, 6, 18),
+        datetime.date(2028, 6, 19),
+    }
+    quad_dates = set()
+    years = set(range(start_date.year - 1, end_date.year + 2))
+    for y in years:
+        for m in (3, 6, 9, 12):
+            first_day = datetime.date(y, m, 1)
+            days_to_first_fri = (4 - first_day.weekday()) % 7
+            third_fri = first_day + datetime.timedelta(days=days_to_first_fri + 14)
+            d_eff = third_fri
+            while d_eff in us_holidays or d_eff.weekday() >= 5:
+                d_eff -= datetime.timedelta(days=1)
+            if start_date <= d_eff <= end_date:
+                quad_dates.add(d_eff)
+    return quad_dates
+
 def fetch_upcoming_corporate_earnings(start_date, end_date):
     events_by_iso = {}
     for comp in TRACKED_EARNINGS_COMPANIES:
@@ -1298,7 +1314,6 @@ def fetch_upcoming_corporate_earnings(start_date, end_date):
     return events_by_iso
 
 def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
-    # 行事曆以 24:00 切割，於 07:00 早報更新時刷新日期狀態與未來 48 小時事件
     if not IS_MORNING_BRIEF and existing_weeks:
         return existing_weeks, (existing_48h or [])
 
@@ -1310,6 +1325,7 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
     w2_fri = w2_mon + datetime.timedelta(days=4)
 
     corp_earnings_map = fetch_upcoming_corporate_earnings(w1_mon, w2_fri)
+    quad_witching_dates = _get_us_quad_witching_dates(w1_mon, w2_fri)
     weekday_names = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"]
 
     def get_events_for_date(d):
@@ -1323,6 +1339,14 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
         if iso_key in corp_earnings_map:
             for item in corp_earnings_map[iso_key]:
                 evs.append(dict(item))
+
+        if d in quad_witching_dates:
+            evs.append({
+                "time": "04:00",
+                "type": "MACRO",
+                "title": "🔥 美股四巫日結算（留意尾盤波動）",
+                "hot": True
+            })
 
         if d.day == 10:
             evs.append({
@@ -1376,9 +1400,6 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
                 "title": "🔥 台指期與月選擇權結算日（留意尾盤波動）",
                 "hot": True
             })
-
-        if d.weekday() == 3:
-            evs.append({"time": "21:30", "type": "MACRO", "title": "美國當週初領失業金人數", "hot": False})
 
         evs.sort(key=lambda x: str(x.get("time", "99:99")).zfill(5))
         return evs
