@@ -1250,7 +1250,6 @@ def generate_channel_brief(existing_brief):
     }
 
 def _get_us_quad_witching_dates(start_date, end_date):
-    # 美股四巫日：每年 3、6、9、12 月的第三個星期五；若逢美國休市則提前至前一交易日
     us_holidays = {
         datetime.date(2026, 6, 19),
         datetime.date(2027, 6, 18),
@@ -1342,9 +1341,9 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
 
         if d in quad_witching_dates:
             evs.append({
-                "time": "04:00",
+                "time": "尾盤",
                 "type": "MACRO",
-                "title": "🔥 美股四巫日結算（留意尾盤波動）",
+                "title": "🔥 美股四巫日結算（注意美股尾盤震盪）",
                 "hot": True
             })
 
