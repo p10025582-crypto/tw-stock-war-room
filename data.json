@@ -1,31 +1,31 @@
 {
-  "updated_at": "2026/12/16 00:49",
+  "updated_at": "2026/12/16 01:02",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
       {
         "symbol": "^DJI",
         "name": "道瓊指數",
-        "price": 47986.47,
-        "change_pct": -1.06
+        "price": 47968.1,
+        "change_pct": -1.1
       },
       {
         "symbol": "^GSPC",
         "name": "S&P 500",
-        "price": 6952.77,
-        "change_pct": -0.46
+        "price": 6954.69,
+        "change_pct": -0.43
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "price": 23349.64,
-        "change_pct": 0.18
+        "price": 23357.25,
+        "change_pct": 0.21
       },
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "price": 8986.62,
-        "change_pct": 1.13
+        "price": 9004.8,
+        "change_pct": 1.34
       },
       {
         "symbol": "TXN · 12/15夜盤",
@@ -41,102 +41,102 @@
       {
         "symbol": "AAPL",
         "name": "Apple",
-        "price": 329.8,
-        "change_pct": -0.86
+        "price": 329.76,
+        "change_pct": -0.88
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
-        "price": 426.12,
-        "change_pct": -0.48
+        "price": 425.38,
+        "change_pct": -0.66
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
-        "price": 121.37,
-        "change_pct": -1.82
+        "price": 121.9,
+        "change_pct": -1.39
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
-        "price": 265.7,
-        "change_pct": -0.33
+        "price": 265.87,
+        "change_pct": -0.27
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
-        "price": 254.36,
-        "change_pct": 0.43
+        "price": 254.4,
+        "change_pct": 0.44
       },
       {
         "symbol": "META",
         "name": "Meta",
-        "price": 671.0,
-        "change_pct": 1.8
+        "price": 672.14,
+        "change_pct": 1.97
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
-        "price": 368.31,
-        "change_pct": 1.58
+        "price": 368.99,
+        "change_pct": 1.77
       }
     ],
     "semi": [
       {
         "symbol": "AMD",
         "name": "AMD",
-        "price": 411.91,
-        "change_pct": 0.83
+        "price": 415.27,
+        "change_pct": 1.66
       },
       {
         "symbol": "MU",
         "name": "美光",
-        "price": 769.98,
-        "change_pct": 4.1
+        "price": 769.17,
+        "change_pct": 3.99
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
-        "price": 52.26,
-        "change_pct": 0.77
+        "price": 52.31,
+        "change_pct": 0.86
       },
       {
         "symbol": "AVGO",
         "name": "博通",
-        "price": 354.92,
-        "change_pct": 1.95
+        "price": 355.58,
+        "change_pct": 2.14
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
-        "price": 152.21,
-        "change_pct": 3.18
+        "price": 152.6,
+        "change_pct": 3.45
       }
     ],
     "adr": [
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 320.88,
-        "change_pct": -0.72
+        "price": 321.0,
+        "change_pct": -0.68
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
-        "price": 29.31,
-        "change_pct": -2.37
+        "price": 29.45,
+        "change_pct": -1.9
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 12.2,
-        "change_pct": -1.69
+        "price": 12.23,
+        "change_pct": -1.49
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 52.18,
-        "change_pct": 1.14
+        "price": 52.16,
+        "change_pct": 1.1
       }
     ],
     "macro": [
@@ -144,31 +144,31 @@
         "symbol": "^TNX",
         "name": "美債10年期",
         "price": 4.86,
-        "change_pct": 0.0
+        "change_pct": -0.08
       },
       {
         "symbol": "BZ=F",
         "name": "布蘭特原油",
-        "price": 81.64,
-        "change_pct": -3.7
+        "price": 81.56,
+        "change_pct": -3.8
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 24.45,
-        "change_pct": -0.65
+        "price": 24.9,
+        "change_pct": 1.18
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 105.86,
-        "change_pct": -0.06
+        "price": 105.84,
+        "change_pct": -0.08
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.093,
-        "change_pct": 0.15
+        "price": 33.089,
+        "change_pct": 0.13
       }
     ],
     "market_status": {
@@ -694,19 +694,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "美股區間震盪（那指+0.18%），盤面聚焦內資籌碼與事件節奏",
+    "one_liner": "美股區間震盪無單邊趨勢，盤面聚焦內資籌碼與重大事件避險節奏。",
     "points": [
       {
-        "title": "內資籌碼與融資風向",
-        "desc": "前日投信 -198.7 億、外資 -89.8 億，上市融資 -16.1 億、上櫃 -12.6 億，留意中小型股輪動。"
+        "title": "三大法人與融資動向",
+        "desc": "外資與投信同步賣超，上市櫃融資餘額雙降，顯示短線散戶與法人態度轉趨保守，中小型股面臨調節壓力。"
       },
       {
-        "title": "重大事件前夕避險節奏",
-        "desc": "緊盯「今日 13:30 🔥 台指期與月選擇權結算日（留意尾盤」，事件揭曉前資金傾向控管部位、區間操作。"
+        "title": "雙重重大事件壓陣",
+        "desc": "今日台指期與月選擇權結算將牽動尾盤波動，明午台灣央行接續召開理監事會，市場資金在決策前夕明顯趨向觀望與避險。"
       },
       {
-        "title": "匯率與波動率防禦指標",
-        "desc": "台幣匯率 33.093、VIX 變動 -0.65%，12/15夜盤 -474 點，留意大型權值股穩盤力道。"
+        "title": "匯率與操作節奏建議",
+        "desc": "台幣偏貶且VIX微升，美股未出方向。建議嚴控持股水位，避開追高，採取低接或減碼觀望策略應對結算與央行變數。"
       }
     ]
   },
@@ -733,9 +733,9 @@
       "hot": true
     },
     {
-      "time": "週五 (12/18) 04:00",
+      "time": "週五 (12/18) 尾盤",
       "tag": "央行/決戰",
-      "title": "🔥 美股四巫日結算（留意尾盤波動）",
+      "title": "🔥 美股四巫日結算（注意美股尾盤震盪）",
       "hot": true
     }
   ],
@@ -792,9 +792,9 @@
           "is_past": false,
           "events": [
             {
-              "time": "04:00",
+              "time": "尾盤",
               "type": "MACRO",
-              "title": "🔥 美股四巫日結算（留意尾盤波動）",
+              "title": "🔥 美股四巫日結算（注意美股尾盤震盪）",
               "hot": true
             },
             {
