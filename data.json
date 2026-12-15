@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/15 15:32",
+  "updated_at": "2026/12/15 20:25",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -183,9 +183,9 @@
     "status_label": "顯示前日 12/15 收盤籌碼",
     "institutional": {
       "foreign": -89.8,
-      "trust": -214.0,
+      "trust": -198.7,
       "dealer": 5.3,
-      "total": -298.5
+      "total": -283.2
     },
     "margin": {
       "date": "12/14",
