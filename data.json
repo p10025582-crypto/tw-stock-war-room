@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/16 08:08",
+  "updated_at": "2026/12/16 11:01",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -41,102 +41,102 @@
       {
         "symbol": "AAPL",
         "name": "Apple",
-        "price": 327.68,
-        "change_pct": -1.5
+        "price": 332.67,
+        "change_pct": -1.77
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
-        "price": 422.28,
-        "change_pct": -1.38
+        "price": 428.19,
+        "change_pct": -2.66
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
-        "price": 119.22,
-        "change_pct": -3.56
+        "price": 123.62,
+        "change_pct": -3.07
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
-        "price": 262.57,
-        "change_pct": -1.51
+        "price": 266.59,
+        "change_pct": -0.84
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
-        "price": 250.87,
-        "change_pct": -0.95
+        "price": 253.28,
+        "change_pct": 0.35
       },
       {
         "symbol": "META",
         "name": "Meta",
-        "price": 657.72,
-        "change_pct": -0.22
+        "price": 659.14,
+        "change_pct": -4.03
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
-        "price": 366.18,
-        "change_pct": 1.0
+        "price": 362.57,
+        "change_pct": 3.84
       }
     ],
     "semi": [
       {
         "symbol": "AMD",
         "name": "AMD",
-        "price": 415.79,
-        "change_pct": 1.78
+        "price": 408.5,
+        "change_pct": -2.8
       },
       {
         "symbol": "MU",
         "name": "美光",
-        "price": 743.26,
-        "change_pct": 0.49
+        "price": 739.65,
+        "change_pct": -2.26
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
-        "price": 51.32,
-        "change_pct": -1.04
+        "price": 51.86,
+        "change_pct": -5.11
       },
       {
         "symbol": "AVGO",
         "name": "博通",
-        "price": 349.95,
-        "change_pct": 0.53
+        "price": 348.12,
+        "change_pct": -0.76
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
-        "price": 149.16,
-        "change_pct": 1.12
+        "price": 147.51,
+        "change_pct": -0.91
       }
     ],
     "adr": [
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 317.41,
-        "change_pct": -1.79
+        "price": 323.2,
+        "change_pct": -2.35
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
-        "price": 28.81,
-        "change_pct": -4.03
+        "price": 30.02,
+        "change_pct": -3.78
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 12.03,
-        "change_pct": -3.06
+        "price": 12.41,
+        "change_pct": -5.56
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 52.08,
-        "change_pct": 0.95
+        "price": 51.59,
+        "change_pct": 0.14
       }
     ],
     "macro": [
@@ -149,8 +149,8 @@
       {
         "symbol": "BZ=F",
         "name": "布蘭特原油",
-        "price": 81.74,
-        "change_pct": -3.59
+        "price": 82.38,
+        "change_pct": -2.83
       },
       {
         "symbol": "^VIX",
@@ -161,14 +161,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 105.81,
-        "change_pct": -0.11
+        "price": 105.96,
+        "change_pct": 0.04
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.055,
-        "change_pct": 0.03
+        "price": 33.153,
+        "change_pct": 0.3
       }
     ],
     "market_status": {
@@ -694,19 +694,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "美股區間震盪無單邊趨勢，盤面轉向內資籌碼與事件避險。",
+    "one_liner": "美股區間震盪無主流，台股內資退守與事件觀望並存。",
     "points": [
       {
-        "title": "內資籌碼與融資",
-        "desc": "外資與投信同步賣超，上市櫃融資餘額雙雙縮減，顯示散戶槓桿降溫、內資轉趨保守觀望。"
+        "title": "內資籌碼與融資動向",
+        "desc": "三大法人合計賣超283億元，上市櫃融資餘額同步雙降，顯示散戶與內資轉趨保守，中小型股追價意願明顯降溫。"
       },
       {
-        "title": "重大事件與結算",
-        "desc": "今日迎來台指期與月選擇權結算，明日將公布台灣央行利率決議，須防範尾盤波動與事件前夕的避險調節。"
+        "title": "結算與央行雙重考驗",
+        "desc": "今日台指期與月選擇權結算，明午接續台灣央行利率決議，市場觀望氣氛濃厚，資金於事件前夕偏向避險操作。"
       },
       {
-        "title": "匯率與操作節奏",
-        "desc": "台幣走勢偏弱且VIX恐慌指數攀升，建議降低持股水位，採區間操作並嚴控風險以應對變數。"
+        "title": "匯率與恐慌指數節奏",
+        "desc": "台幣貶破33.15且VIX升至25.4，配合夜盤拉回，建議維持區間震盪操作，嚴控持股水位、暫時觀望為宜。"
       }
     ]
   },
