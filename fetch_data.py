@@ -24,6 +24,12 @@ CHANNEL_ID = "UC0SDKT4nH1JRYfPsAJV02yQ"
 CHANNEL_URL = f"https://www.youtube.com/channel/{CHANNEL_ID}"
 CHANNEL_RSS_URL = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL_ID}"
 
+AFTER_HOURS_EXACT_KEYWORDS = ["盤後"]
+CORE_STOCK_KEYWORDS = [
+    "台股", "加權", "大盤", "外資", "法人", "收盤",
+    "反彈", "止穩", "長下影線", "夜盤", "台指期", "權值", "記憶體", "ASIC"
+]
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept": "application/json, text/html, application/xml, */*"
@@ -218,6 +224,14 @@ def _get_expected_night_trade_date():
             return dt.date()
     return (NOW - datetime.timedelta(days=1)).date()
 
+def _get_target_afterhours_date_str():
+    d = NOW.date()
+    if NOW.hour < 13 or (NOW.hour == 13 and NOW.minute < 30):
+        d = d - datetime.timedelta(days=1)
+    while d.weekday() >= 5:
+        d = d - datetime.timedelta(days=1)
+    return d.isoformat()
+
 def _pick_front_month_txf(quote_list):
     candidates = []
     for q in quote_list:
@@ -375,7 +389,6 @@ def get_tx_night_session():
     query_date = expected_dt.strftime("%Y/%m/%d")
 
     try:
-        # 優先以 MIS 即時盤後／近月報價抓 05:00 收盤水準，再交叉比對期交所報表
         data = _parse_taifex_mis_night(expected_dt)
         source_used = "MIS"
         if not data:
@@ -1105,7 +1118,30 @@ DEFAULT_CHANNEL_BRIEF = {
     "watch_points": "可點擊上方頻道連結前往 YouTube 查看最新解析。"
 }
 
+def _score_channel_entry(entry, target_date_str=""):
+    title = (entry.get("title") or "").strip()
+    t_lower = title.lower()
+    pub_raw = (entry.get("published_raw") or "").strip()
+    pub_date = pub_raw[:10]
+
+    date_match = 0
+    if target_date_str:
+        try:
+            dt = datetime.date.fromisoformat(target_date_str)
+            m_d_1 = f"{dt.month}/{dt.day}"
+            m_d_2 = f"{dt.month:02d}/{dt.day:02d}"
+            if (target_date_str in pub_date) or (m_d_1 in title) or (m_d_2 in title):
+                date_match = 1
+        except ValueError:
+            pass
+
+    has_after_hours = 1 if any(kw in title for kw in AFTER_HOURS_EXACT_KEYWORDS) else 0
+    kw_hits = sum(1 for kw in CORE_STOCK_KEYWORDS if (kw in title) or (kw.lower() in t_lower))
+
+    return (date_match, has_after_hours, kw_hits, pub_raw)
+
 def _fetch_latest_channel_video():
+    target_date_str = _get_target_afterhours_date_str()
     try:
         res = requests.get(CHANNEL_RSS_URL, headers=HEADERS, timeout=12)
         if res.status_code == 200 and res.text.strip():
@@ -1133,13 +1169,32 @@ def _fetch_latest_channel_video():
                     parsed_entries.append({
                         "video_id": vid,
                         "title": title,
+                        "published_raw": pub_raw,
                         "published_md": pub_md,
                         "url": f"https://www.youtube.com/watch?v={vid}",
                         "description": desc
                     })
+
             if parsed_entries:
-                print(f"[Channel Debug] RSS latest video: {parsed_entries[0]['video_id']} | {parsed_entries[0]['published_md']} | {parsed_entries[0]['title']}")
-                return parsed_entries[0]
+                scored = []
+                for item in parsed_entries:
+                    sc = _score_channel_entry(item, target_date_str=target_date_str)
+                    scored.append((sc, item))
+                    print(
+                        f"[Channel Candidate] id={item['video_id']} | date={item['published_md']} "
+                        f"| score={sc[:3]} | title={item['title']}"
+                    )
+
+                matched = [pair for pair in scored if (pair[0][1] > 0) or (pair[0][2] > 0)]
+                if matched:
+                    matched.sort(key=lambda pair: pair[0], reverse=True)
+                    chosen = matched[0][1]
+                    print(f"[Channel Selected] {chosen['video_id']} | {chosen['published_md']} | {chosen['title']}")
+                    return chosen
+
+                fallback = parsed_entries[0]
+                print(f"[Channel Fallback Latest] {fallback['video_id']} | {fallback['published_md']} | {fallback['title']}")
+                return fallback
     except Exception as e:
         print(f"RSS fetch error: {e}")
 
@@ -1153,6 +1208,7 @@ def _fetch_latest_channel_video():
                 return {
                     "video_id": vid,
                     "title": t,
+                    "published_raw": NOW.strftime("%Y-%m-%d"),
                     "published_md": NOW.strftime("%m/%d"),
                     "url": f"https://www.youtube.com/watch?v={vid}",
                     "description": ""
@@ -1182,6 +1238,34 @@ def _fetch_video_transcript_text(video_id):
         print(f"Transcript fetch error ({video_id}): {e}")
         return ""
 
+def _build_metadata_fallback_fields(latest_vid, existing_brief, vid_changed):
+    title = latest_vid.get("title", "小綾談世界財經")
+    desc_text = (latest_vid.get("description") or "").strip()
+    cleaned_lines = [
+        line.strip()
+        for line in desc_text.splitlines()
+        if line.strip() and not line.strip().startswith("http") and not line.strip().startswith("#")
+    ]
+    summary_excerpt = " ".join(cleaned_lines[:5])[:220] if cleaned_lines else ""
+
+    market_group = summary_excerpt if summary_excerpt else f"最新解盤主題：{title}"
+    news_chips = (
+        f"影片：{title}（雲端暫無法直接取得完整逐字稿，已依說明欄與標題整理重點，詳情可點擊連結觀看）。"
+        if not vid_changed or summary_excerpt
+        else "影片最新上架，已依據標題與說明欄提供初步重點，完整逐字稿可點擊上方連結查看。"
+    )
+    watch_points = existing_brief.get("watch_points") if (not vid_changed and existing_brief.get("watch_points")) else "可點擊上方影片連結前往 YouTube 查看最新盤後與籌碼解析。"
+
+    return {
+        "video_id": latest_vid["video_id"],
+        "title": title,
+        "published_md": latest_vid.get("published_md", ""),
+        "url": latest_vid["url"],
+        "market_group": market_group,
+        "news_chips": news_chips,
+        "watch_points": watch_points
+    }
+
 def generate_channel_brief(existing_brief):
     existing_brief = existing_brief if isinstance(existing_brief, dict) and existing_brief.get("market_group") else DEFAULT_CHANNEL_BRIEF
 
@@ -1203,25 +1287,26 @@ def generate_channel_brief(existing_brief):
         return existing_brief
 
     transcript = _fetch_video_transcript_text(latest_vid["video_id"])
-    desc_text = latest_vid.get("description", "").strip()
-    source_text = transcript if len(transcript) > 100 else desc_text
+    desc_text = (latest_vid.get("description") or "").strip()
+    cleaned_desc = re.sub(r"https?://\S+", "", desc_text).strip()
+
+    if len(transcript) > 100:
+        source_text = transcript
+    else:
+        parts = [f"影片標題：{latest_vid['title']}"]
+        if cleaned_desc:
+            parts.append(f"影片說明與章節：\n{cleaned_desc[:2500]}")
+        source_text = "\n\n".join(parts)
 
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key or not source_text:
-        return {
-            "video_id": latest_vid["video_id"],
-            "title": latest_vid["title"],
-            "published_md": latest_vid.get("published_md", ""),
-            "url": latest_vid["url"],
-            "market_group": desc_text[:140] if desc_text else (existing_brief["market_group"] if not vid_changed else "影片尚無字幕或說明文字，待後續更新摘要。"),
-            "news_chips": existing_brief["news_chips"] if not vid_changed else "影片最新上架，待字幕或重點素材就緒後自動補充。",
-            "watch_points": existing_brief["watch_points"] if not vid_changed else "可點擊上方影片連結前往 YouTube 查看最新解析。"
-        }
+        return _build_metadata_fallback_fields(latest_vid, existing_brief, vid_changed)
 
     prompt = f"""
-    你是專業的財經摘要助手。請根據以下「小綾談世界財經」最新影片標題與內容素材，整理成繁體中文 3 點重點摘錄：
+    你是專業的財經摘要助手。請根據以下「小綾談世界財經」盤後解盤影片標題與內容素材（若無逐字稿，請以影片標題與說明欄章節為準，勿捏造未提及的數字），整理成繁體中文 3 點重點摘錄：
     影片標題：{latest_vid['title']}
-    內容素材：{source_text}
+    內容素材：
+    {source_text}
 
     請嚴格回傳純 JSON 格式（不要包含 markdown 標記），包含 3 個欄位（每欄 1～2 句、精簡客觀、完整句子不截斷）：
 1. "market_group": 盤面與族群重點（大盤/櫃買走勢、強弱族群或受壓供應鏈）
@@ -1249,15 +1334,7 @@ def generate_channel_brief(existing_brief):
             except Exception as e:
                 print(f"Channel brief model {m_name} (try {attempt + 1}) failed: {e}")
 
-    return {
-        "video_id": latest_vid["video_id"],
-        "title": latest_vid["title"],
-        "published_md": latest_vid.get("published_md", ""),
-        "url": latest_vid["url"],
-        "market_group": source_text[:120].strip() + "...",
-        "news_chips": existing_brief["news_chips"] if not vid_changed else "摘要生成重試中，請稍後再重新整理。",
-        "watch_points": existing_brief["watch_points"] if not vid_changed else "可點擊上方影片連結前往 YouTube 查看最新解析。"
-    }
+    return _build_metadata_fallback_fields(latest_vid, existing_brief, vid_changed)
 
 def _get_us_quad_witching_dates(start_date, end_date):
     us_holidays = {
