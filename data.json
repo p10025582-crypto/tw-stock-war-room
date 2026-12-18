@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/18 07:00",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/18 15:32",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -178,14 +178,14 @@
     }
   },
   "tw_chips": {
-    "date": "12/17",
+    "date": "12/18",
     "is_closed": false,
-    "status_label": "顯示前日 12/17 收盤籌碼",
+    "status_label": "顯示前日 12/18 收盤籌碼",
     "institutional": {
-      "foreign": -96.2,
-      "trust": 195.1,
-      "dealer": 56.9,
-      "total": 155.8
+      "foreign": 207.7,
+      "trust": -20.5,
+      "dealer": 17.8,
+      "total": 205.0
     },
     "margin": {
       "date": "12/17",
