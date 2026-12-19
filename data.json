@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/19 11:52",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/19 12:09",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -867,8 +867,8 @@
     }
   ],
   "etf_rebalance": {
-    "cache_version": "v4_article_content",
-    "updated_at": "2026/12/19 11:52",
+    "cache_version": "v5_tip_official_and_gnews",
+    "updated_at": "2026/12/19 12:09",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -879,7 +879,7 @@
           "code": "0050 / 006208",
           "index_name": "富時臺灣 50 指數",
           "category": "FTSE",
-          "schedule": "公告 12/04 → 過渡期 12/14~12/18 → 生效 12/18 13:30",
+          "schedule": "公告 12/04 → 生效 12/18 13:30",
           "status_code": "effective",
           "status_label": "✅ 已生效",
           "confirmed": true,
@@ -900,7 +900,7 @@
           "code": "0051",
           "index_name": "富時臺灣中型 100 指數",
           "category": "FTSE",
-          "schedule": "公告 12/04 → 過渡期 12/14~12/18 → 生效 12/18 13:30",
+          "schedule": "公告 12/04 → 生效 12/18 13:30",
           "status_code": "effective",
           "status_label": "✅ 已生效",
           "confirmed": false,
@@ -917,7 +917,7 @@
           "code": "0052",
           "index_name": "富時臺灣資訊科技指數",
           "category": "FTSE",
-          "schedule": "公告 12/04 → 過渡期 12/14~12/18 → 生效 12/18 13:30",
+          "schedule": "公告 12/04 → 生效 12/18 13:30",
           "status_code": "effective",
           "status_label": "✅ 已生效",
           "confirmed": false,
@@ -934,9 +934,9 @@
           "code": "0056",
           "index_name": "富時臺灣高股息指數",
           "category": "FTSE",
-          "schedule": "公告 12/04 → 過渡期 12/14~12/18 → 生效 12/18 13:30",
-          "status_code": "effective",
-          "status_label": "✅ 已生效",
+          "schedule": "公告 12/04 → 生效 12/18 13:30 → 過渡期 12/21~12/25",
+          "status_code": "transition",
+          "status_label": "🔥 過渡期調整中",
           "confirmed": false,
           "added": [],
           "removed": [],
@@ -944,7 +944,7 @@
           "source_url": "",
           "official_url": "https://www.taiwanindex.com.tw/news",
           "official_label": "臺灣指數公司公告",
-          "note": "5 天過渡期引發投信連續買賣超"
+          "note": "生效日後 5 日過渡期引發投信連續調整"
         },
         {
           "id": "00919",
@@ -954,16 +954,11 @@
           "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
           "status_code": "transition",
           "status_label": "🔥 換股確認期",
-          "confirmed": true,
-          "added": [
-            "威剛",
-            "技嘉"
-          ],
-          "removed": [
-            "中信金"
-          ],
-          "source_title": "00919換股出爐！8進8出 納入威剛、技嘉、踢除中信金 - 壹蘋新聞網",
-          "source_url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNNDIwTV9lVFREYVM3WjFta2tnWURSRS1TWTBNLVBTQVNYTktNTFU2VkhnaXF1U0RxTVJZeFBhRllGRmhzLTBQM0NiT1NqMWQwc3Nfc0dqNTNSSFU4aC01UUNpcWVDbDJWa3ptSEhhUHRCVUNQMHZaVTB5cTJFWEMtOHFn?oc=5",
+          "confirmed": false,
+          "added": [],
+          "removed": [],
+          "source_title": "",
+          "source_url": "",
           "official_url": "https://www.capitalfund.com.tw/etf/product/detail/399/portfolio",
           "official_label": "群益投信官網",
           "note": "對中小型高息股拉抬／調節明顯"
@@ -992,19 +987,6 @@
         ],
         "source_title": "0050換股了！增台塑、刪京元電 0056五進五出、12/18生效 - TVBS新聞",
         "source_url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB3RkpPN3lWdW1JT1A5RGJHMlNzLUF1M0tpUkg4Y2hnZV9RUFhJbUNJc1MxY0tqa3c2dXVlVTh1eldrOU9paWI3b3doRmJJYjg?oc=5",
-        "locked_at": "2026/12/19"
-      },
-      "2026-12_00919": {
-        "confirmed": true,
-        "added": [
-          "威剛",
-          "技嘉"
-        ],
-        "removed": [
-          "中信金"
-        ],
-        "source_title": "00919換股出爐！8進8出 納入威剛、技嘉、踢除中信金 - 壹蘋新聞網",
-        "source_url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNNDIwTV9lVFREYVM3WjFta2tnWURSRS1TWTBNLVBTQVNYTktNTFU2VkhnaXF1U0RxTVJZeFBhRllGRmhzLTBQM0NiT1NqMWQwc3Nfc0dqNTNSSFU4aC01UUNpcWVDbDJWa3ptSEhhUHRCVUNQMHZaVTB5cTJFWEMtOHFn?oc=5",
         "locked_at": "2026/12/19"
       }
     }
