@@ -5,6 +5,8 @@ import io
 import math
 import json
 import datetime
+import calendar
+import urllib.parse
 import xml.etree.ElementTree as ET
 import requests
 from bs4 import BeautifulSoup
@@ -128,56 +130,82 @@ STOCK_TO_TW_GROUP = {
     "ASX": "日月光投控、京元電子等先進封測族群"
 }
 
-DEFAULT_EARNINGS_CHAIN = [
+ETF_TRACKED_TARGETS = [
     {
-        "us_stock": "NVIDIA (NVDA) & ASML (ASML)",
-        "schedule": "先進製程設備與 AI 算力總指標",
-        "focus": "EUV 設備出貨展望、Blackwell / Rubin 機櫃放量進度與資料中心毛利率",
-        "tw_stocks": ["台積電 (2330)", "家登 (3680)", "帆宣 (6196)", "弘塑 (3131)", "辛耘 (3583)"]
+        "id": "MSCI",
+        "code": "MSCI 台灣指數",
+        "index_name": "MSCI 台灣指數（標準型／小型型）",
+        "category": "MSCI",
+        "months": [2, 5, 8, 11],
+        "query": "MSCI 台灣指數 成分股 新增 剔除 正式",
+        "note": "生效日最後一盤（13:25）爆量"
     },
     {
-        "us_stock": "Anthropic（未上市追蹤）& Amazon (AMZN) / Google (GOOGL)",
-        "schedule": "前沿大模型算力與 CSP 自研 ASIC 晶片",
-        "focus": "Claude 模型算力擴張帶動 AWS Trainium 與 Google TPU 伺服器、客製化晶片拉貨",
-        "tw_stocks": ["世芯-KY (3661)", "創意 (3443)", "廣達 (2382)", "緯穎 (6669)", "台積電 (2330)"]
+        "id": "0050",
+        "code": "0050 / 006208",
+        "index_name": "富時臺灣 50 指數",
+        "category": "FTSE",
+        "months": [3, 6, 9, 12],
+        "query": "0050 臺灣50 成分股 調整 納入 剔除 公告",
+        "note": "首週五公告、第三週五盤後生效"
     },
     {
-        "us_stock": "Dell (DELL) & HP (HPQ)",
-        "schedule": "AI 伺服器組裝與 AI PC 換機潮",
-        "focus": "企業級 AI 伺服器積壓訂單 (Backlog)、液冷機櫃滲透率與商用 PC 出貨回溫",
-        "tw_stocks": ["鴻海 (2317)", "廣達 (2382)", "緯創 (3231)", "緯穎 (6669)", "仁寶 (2324)", "英業達 (2356)"]
+        "id": "0051",
+        "code": "0051",
+        "index_name": "富時臺灣中型 100 指數",
+        "category": "FTSE",
+        "months": [3, 6, 9, 12],
+        "query": "0051 臺灣中型100 成分股 調整 納入 剔除 公告",
+        "note": "搭配 0050 觀察中大型股升降"
     },
     {
-        "us_stock": "Broadcom (AVGO) & Marvell (MRVL)",
-        "schedule": "客製化 AI 晶片 (ASIC) 與高速網路晶片",
-        "focus": "CSP 雲端巨頭自研 ASIC 訂單能見度、800G/1.6T 交換器晶片需求",
-        "tw_stocks": ["聯發科 (2454)", "世芯-KY (3661)", "創意 (3443)", "智邦 (2345)", "台光電 (2383)"]
+        "id": "0052",
+        "code": "0052",
+        "index_name": "富時臺灣資訊科技指數",
+        "category": "FTSE",
+        "months": [3, 6, 9, 12],
+        "query": "0052 富邦科技 臺灣資訊科技指數 成分股 納入 剔除",
+        "note": "高度集中半導體與 AI 權值股"
     },
     {
-        "us_stock": "Lumentum (LITE) & Coherent (COHR)",
-        "schedule": "CPO 矽光子與高速光收發模組",
-        "focus": "800G / 1.6T 光收發模組拉貨動能、雷射二極體產能與資料中心光互連升級",
-        "tw_stocks": ["台光電 (2383)", "聯亞 (3081)", "上詮 (3363)", "波若威 (3163)", "華星光 (4979)"]
+        "id": "0056",
+        "code": "0056",
+        "index_name": "富時臺灣高股息指數",
+        "category": "FTSE",
+        "months": [6, 12],
+        "query": "0056 臺灣高股息 成分股 換股 納入 剔除 公告",
+        "note": "5 天過渡期引發投信連續買賣超"
     },
     {
-        "us_stock": "Bloom Energy (BE)",
-        "schedule": "AI 資料中心氫能燃料電池與電力基礎建設",
-        "focus": "AI 算力中心電力缺口帶動燃料電池與微電網訂單、資料中心電源架構升級",
-        "tw_stocks": ["台達電 (2308)", "光寶科 (2301)", "康舒 (6282)", "高力 (8996)", "中興電 (1513)"]
+        "id": "00878",
+        "code": "00878",
+        "index_name": "MSCI 臺灣 ESG 永續高股息",
+        "category": "HIGH_DIV",
+        "months": [5, 11],
+        "query": "00878 國泰永續高股息 換股 成分股 納入 剔除",
+        "note": "與 00919 等高息股重疊度高"
     },
     {
-        "us_stock": "Tesla (TSLA) & SpaceX（未上市追蹤）",
-        "schedule": "自駕機器人、儲能與低軌衛星通訊鏈",
-        "focus": "FSD 與 Cybercab 進度、儲能業務成長；SpaceX 星鏈 (Starlink) 衛星發射與地面接收站拉貨",
-        "tw_stocks": ["台達電 (2308)", "貿聯-KY (3665)", "昇達科 (3491)", "華通 (2313)", "啟碁 (6285)"]
+        "id": "00919",
+        "code": "00919",
+        "index_name": "臺灣精選高息指數",
+        "category": "HIGH_DIV",
+        "months": [5, 12],
+        "query": "00919 群益台灣精選高息 換股 成分股 納入 剔除",
+        "note": "對中小型高息股拉抬／調節明顯"
     },
     {
-        "us_stock": "Micron (MU) & Apple (AAPL)",
-        "schedule": "HBM 高頻寬記憶體與 Edge AI 終端裝置",
-        "focus": "HBM3E 產能與 DRAM 報價趨勢、Apple Intelligence 帶動 iPhone 換機週期",
-        "tw_stocks": ["台積電 (2330)", "大立光 (3008)", "南亞科 (2408)", "群聯 (8299)", "欣興 (3037)"]
+        "id": "00929",
+        "code": "00929",
+        "index_name": "特選臺灣科技優息指數",
+        "category": "HIGH_DIV",
+        "months": [6],
+        "query": "00929 復華台灣科技優息 換股 成分股 納入 剔除",
+        "note": "一年集中換股一次，衝擊電子股"
     }
 ]
+
+SPECULATIVE_KEYWORDS = ["預測", "預估", "可能", "候補", "點名", "有望", "潛在", "搶先看", "猜測"]
 
 def is_valid_num(val):
     try:
@@ -216,6 +244,30 @@ def parse_md_from_any_date_str(d_str):
     if len(digits) >= 6:
         return f"{int(digits[-4:-2]):02d}/{int(digits[-2:]):02d}"
     return None
+
+def _get_first_friday(year, month):
+    first_day = datetime.date(year, month, 1)
+    days_to_fri = (4 - first_day.weekday()) % 7
+    return first_day + datetime.timedelta(days=days_to_fri)
+
+def _get_third_friday(year, month):
+    return _get_first_friday(year, month) + datetime.timedelta(days=14)
+
+def _get_last_trading_day(year, month):
+    last_dom = calendar.monthrange(year, month)[1]
+    d = datetime.date(year, month, last_dom)
+    while d.weekday() >= 5:
+        d -= datetime.timedelta(days=1)
+    return d
+
+def _get_prev_n_trading_days_range(end_date, n=5):
+    days = []
+    d = end_date
+    while len(days) < n:
+        if d.weekday() < 5:
+            days.append(d)
+        d -= datetime.timedelta(days=1)
+    return days[-1], days[0]
 
 def _get_expected_night_trade_date():
     for offset in range(1, 8):
@@ -1346,9 +1398,7 @@ def _get_us_quad_witching_dates(start_date, end_date):
     years = set(range(start_date.year - 1, end_date.year + 2))
     for y in years:
         for m in (3, 6, 9, 12):
-            first_day = datetime.date(y, m, 1)
-            days_to_first_fri = (4 - first_day.weekday()) % 7
-            third_fri = first_day + datetime.timedelta(days=days_to_first_fri + 14)
+            third_fri = _get_third_friday(y, m)
             d_eff = third_fri
             while d_eff in us_holidays or d_eff.weekday() >= 5:
                 d_eff -= datetime.timedelta(days=1)
@@ -1433,6 +1483,36 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
                 "title": "🔥 美股四巫日結算（注意美股尾盤震盪）",
                 "hot": True
             })
+
+        # MSCI 台灣指數調整生效日（2、5、8、11 月最後一個交易日）
+        if d.month in (2, 5, 8, 11) and d == _get_last_trading_day(d.year, d.month):
+            adj_type = "半年度調整" if d.month in (5, 11) else "季度調整"
+            evs.append({
+                "time": "13:30",
+                "type": "MACRO",
+                "title": f"🔥 MSCI 台灣指數{adj_type}盤後生效（尾盤 13:25 爆量撮合）",
+                "hot": True
+            })
+
+        # 富時指數定期審核（3、6、9、12 月：首週五公告、第三週五生效）
+        if d.month in (3, 6, 9, 12):
+            ftse_announce = _get_first_friday(d.year, d.month)
+            ftse_eff = _get_third_friday(d.year, d.month)
+            ftse_desc = "0050/006208、0051、0052、0056" if d.month in (6, 12) else "0050/006208、0051、0052"
+            if d == ftse_announce:
+                evs.append({
+                    "time": "17:00",
+                    "type": "MACRO",
+                    "title": f"🔄 富時指數定期審核公告日（{ftse_desc} 進出名單公布）",
+                    "hot": False
+                })
+            if d == ftse_eff:
+                evs.append({
+                    "time": "13:30",
+                    "type": "MACRO",
+                    "title": f"🔥 富時指數定期審核盤後生效（{ftse_desc} 換股生效）",
+                    "hot": True
+                })
 
         if d.day == 10:
             evs.append({
@@ -1533,6 +1613,198 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
             break
 
     return calendar_weeks, upcoming_48h
+
+def _fetch_google_news_rss(query, max_items=6):
+    encoded_q = urllib.parse.quote(query)
+    url = f"https://news.google.com/rss/search?q={encoded_q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+    items = []
+    try:
+        res = requests.get(url, headers=HEADERS, timeout=12)
+        if res.status_code == 200 and res.text.strip():
+            root = ET.fromstring(res.text)
+            for item in root.findall(".//item")[:max_items]:
+                title = (item.findtext("title") or "").strip()
+                pub = (item.findtext("pubDate") or "").strip()
+                # 第一道過濾：標題包含猜測/預測/候補字眼直接排除
+                if any(bad in title for bad in SPECULATIVE_KEYWORDS):
+                    continue
+                if title:
+                    items.append(f"- {title} ({pub[:16]})")
+    except Exception as e:
+        print(f"Google News RSS error ({query}): {e}")
+    return items
+
+def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_lines):
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key or not rss_lines:
+        return None
+
+    client = genai.Client(api_key=api_key)
+    news_text = "\n".join(rss_lines)
+    prompt = f"""
+    你是一位極度嚴謹的台股資料驗證助理。
+    請判斷以下關於「{year}年{month}月 {target_info['code']}（{target_info['index_name']}）」的新聞標題，是否已經**官方正式公告**確定的成分股調整名單。
+
+    【嚴格規則】
+    1. 只要新聞看起來像「預測、預估、可能、候補、點名、有望、潛在、搶先看、猜測」，或尚未正式確定名單，必須回傳 "confirmed": false。
+    2. 只有當新聞明確指出「已公告、公布、正式納入、確定剔除」**確切股票名稱/代號**時，才回傳 "confirmed": true。
+    3. 不可自行編造或憑記憶補上未出現在新聞標題中的股票。
+
+    新聞標題列表：
+    {news_text}
+
+    請嚴格回傳純 JSON（不要 markdown 標記）：
+    {{
+      "confirmed": true 或 false,
+      "added": ["股票名稱(代號)", ...],
+      "removed": ["股票名稱(代號)", ...]
+    }}
+    """
+    for m_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]:
+        try:
+            resp = client.models.generate_content(model=m_name, contents=prompt)
+            raw_txt = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
+            parsed = json.loads(raw_txt)
+            if isinstance(parsed, dict) and parsed.get("confirmed") is True:
+                added = [str(x).strip() for x in parsed.get("added", []) if str(x).strip()]
+                removed = [str(x).strip() for x in parsed.get("removed", []) if str(x).strip()]
+                if added or removed:
+                    return {"added": added, "removed": removed}
+            return None
+        except Exception as e:
+            print(f"ETF AI extract ({target_info['id']} / {m_name}) error: {e}")
+    return None
+
+def _get_target_schedule_and_status(target_info, year, month, today):
+    tid = target_info["id"]
+    if tid == "MSCI":
+        eff_dt = _get_last_trading_day(year, month)
+        ann_dt = eff_dt - datetime.timedelta(days=16)
+        schedule_str = f"預計月中公告 → 生效 {eff_dt.strftime('%m/%d')} 13:30"
+        if today > eff_dt:
+            status_code, status_label = "effective", "✅ 已生效"
+        elif today == eff_dt:
+            status_code, status_label = "transition", "🔥 今日尾盤生效"
+        elif today >= ann_dt:
+            status_code, status_label = "announced", "📢 公告後觀察中"
+        else:
+            status_code, status_label = "pending", "⏳ 待官方公告"
+        return schedule_str, status_code, status_label
+
+    if target_info["category"] == "FTSE":
+        ann_dt = _get_first_friday(year, month)
+        eff_dt = _get_third_friday(year, month)
+        trans_start, trans_end = _get_prev_n_trading_days_range(eff_dt, n=5)
+        schedule_str = f"公告 {ann_dt.strftime('%m/%d')} → 過渡期 {trans_start.strftime('%m/%d')}~{trans_end.strftime('%m/%d')} → 生效 {eff_dt.strftime('%m/%d')} 13:30"
+        if today > eff_dt:
+            status_code, status_label = "effective", "✅ 已生效"
+        elif trans_start <= today <= eff_dt:
+            status_code, status_label = "transition", "🔥 過渡期調整中"
+        elif today >= ann_dt:
+            status_code, status_label = "announced", "📢 已公告待生效"
+        else:
+            status_code, status_label = "pending", "⏳ 待官方公告"
+        return schedule_str, status_code, status_label
+
+    # 其他高股息 (00878, 00919, 00929)
+    schedule_str = f"預計 {month} 月中下旬公告 → 生效日依投信公告"
+    if (year, month) < (today.year, today.month):
+        status_code, status_label = "effective", "✅ 已生效"
+    elif (year, month) == (today.year, today.month) and today.day >= 15:
+        status_code, status_label = "transition", "🔥 換股確認期"
+    else:
+        status_code, status_label = "pending", "⏳ 待官方公告"
+    return schedule_str, status_code, status_label
+
+def _find_next_rebalance_hint(after_year, after_month):
+    y, m = after_year, after_month
+    for _ in range(1, 13):
+        m += 1
+        if m > 12:
+            m = 1
+            y += 1
+        matched = [t["code"] for t in ETF_TRACKED_TARGETS if m in t["months"]]
+        if matched:
+            return {
+                "ym_label": f"{y} 年 {m} 月",
+                "targets_str": "、".join(matched)
+            }
+    return {"ym_label": "下一季", "targets_str": "依官方公告"}
+
+def build_etf_rebalance_data(existing_etf=None):
+    existing_etf = existing_etf if isinstance(existing_etf, dict) else {}
+    # 若非早上 07:00 早報且已有快取，直接沿用
+    if not IS_MORNING_BRIEF and existing_etf.get("m1") and existing_etf.get("m2"):
+        return existing_etf
+
+    today = NOW.date()
+    m1_y, m1_m = today.year, today.month
+    m2_y, m2_m = (m1_y + 1, 1) if m1_m == 12 else (m1_y, m1_m + 1)
+
+    # 取得既有已確認鎖定的快取
+    confirmed_cache = existing_etf.get("confirmed_cache", {})
+    if not isinstance(confirmed_cache, dict):
+        confirmed_cache = {}
+
+    def build_month_block(year, month):
+        ym_key = f"{year:04d}-{month:02d}"
+        month_targets = [t for t in ETF_TRACKED_TARGETS if month in t["months"]]
+        items = []
+        for t in month_targets:
+            cache_key = f"{ym_key}_{t['id']}"
+            schedule_str, status_code, status_label = _get_target_schedule_and_status(t, year, month, today)
+
+            # 若該月該標的已經鎖定官方確認名單，直接使用快取不再重覆搜尋
+            cached_entry = confirmed_cache.get(cache_key)
+            if isinstance(cached_entry, dict) and cached_entry.get("confirmed") is True:
+                added = cached_entry.get("added", [])
+                removed = cached_entry.get("removed", [])
+                confirmed = True
+            else:
+                added, removed, confirmed = [], [], False
+                # 僅在「當月(M1)」且有 API Key 時去搜尋最新正式公告新聞
+                if (year, month) == (m1_y, m1_m) and IS_MORNING_BRIEF:
+                    rss_lines = _fetch_google_news_rss(f"{year}年{month}月 {t['query']}", max_items=6)
+                    extracted = _extract_confirmed_etf_changes_with_ai(t, year, month, rss_lines)
+                    if extracted:
+                        added = extracted["added"]
+                        removed = extracted["removed"]
+                        confirmed = True
+                        confirmed_cache[cache_key] = {
+                            "confirmed": True,
+                            "added": added,
+                            "removed": removed,
+                            "locked_at": NOW.strftime("%Y/%m/%d")
+                        }
+
+            items.append({
+                "id": t["id"],
+                "code": t["code"],
+                "index_name": t["index_name"],
+                "category": t["category"],
+                "schedule": schedule_str,
+                "status_code": status_code,
+                "status_label": status_label,
+                "confirmed": confirmed,
+                "added": added,
+                "removed": removed,
+                "note": t["note"]
+            })
+
+        return {
+            "ym": f"{year:04d}/{month:02d}",
+            "title": f"{year} 年 {month} 月",
+            "is_current": (year, month) == (m1_y, m1_m),
+            "items": items,
+            "next_hint": _find_next_rebalance_hint(year, month) if not items else None
+        }
+
+    return {
+        "updated_at": NOW.strftime("%Y/%m/%d %H:%M"),
+        "m1": build_month_block(m1_y, m1_m),
+        "m2": build_month_block(m2_y, m2_m),
+        "confirmed_cache": confirmed_cache
+    }
 
 def detect_analysis_mode(market_data):
     indices = {x.get("symbol", ""): x for x in market_data.get("indices", [])}
@@ -1730,6 +2002,7 @@ def main():
         existing_weeks=existing_data.get("calendar_weeks"),
         existing_48h=existing_data.get("upcoming_48h")
     )
+    etf_rebalance = build_etf_rebalance_data(existing_data.get("etf_rebalance", {}))
     ai_brief = generate_ai_brief(us_market, tw_chips, upcoming_48h, existing_brief=existing_data.get("ai_brief"))
     channel_brief = generate_channel_brief(existing_data.get("channel_brief", {}))
 
@@ -1743,7 +2016,7 @@ def main():
         "channel_brief": channel_brief,
         "upcoming_48h": upcoming_48h,
         "calendar_weeks": calendar_weeks,
-        "earnings_chain": existing_data.get("earnings_chain") or DEFAULT_EARNINGS_CHAIN
+        "etf_rebalance": etf_rebalance
     })
 
     with open("data.json", "w", encoding="utf-8") as f:
