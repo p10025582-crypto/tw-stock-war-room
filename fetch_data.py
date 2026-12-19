@@ -130,7 +130,7 @@ STOCK_TO_TW_GROUP = {
     "ASX": "日月光投控、京元電子等先進封測族群"
 }
 
-ETF_CACHE_VERSION = "v2_strict_source"
+ETF_CACHE_VERSION = "v3_debug_no_backup_block"
 FTSE_BATCH_QUERY = "臺灣指數公司 富時 臺灣50 臺灣中型100 納入 刪除"
 
 ETF_TRACKED_TARGETS = [
@@ -224,7 +224,7 @@ ETF_TRACKED_TARGETS = [
     }
 ]
 
-SPECULATIVE_KEYWORDS = ["預測", "預估", "可能", "候補", "點名", "有望", "潛在", "搶先看", "猜測", "搶卡位", "有望納入"]
+SPECULATIVE_KEYWORDS = ["預測", "預估", "點名", "有望", "潛在", "搶先看", "猜測", "搶卡位", "有望納入"]
 
 def is_valid_num(val):
     try:
@@ -761,7 +761,7 @@ def get_tw_chips(existing_chips):
 
     tpex_foreign = tpex_trust = tpex_dealer = 0.0
     try:
-        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily§=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
+        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
         for tbl in res_tpex.get("tables", []):
             for row in tbl.get("data", []):
                 label, diff = str(row[0]), clean_num(row[-1]) / 1e8
@@ -1663,15 +1663,18 @@ def _strip_html(raw_html):
     txt = BeautifulSoup(raw_html, "html.parser").get_text(" ", strip=True)
     return re.sub(r"\s+", " ", txt).strip()[:280]
 
-def _fetch_google_news_rss(query, max_items=15):
+def _fetch_google_news_rss(query, max_items=15, debug_label=""):
     encoded_q = urllib.parse.quote(query)
     url = f"https://news.google.com/rss/search?q={encoded_q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
     items = []
+    raw_count = 0
     try:
         res = requests.get(url, headers=HEADERS, timeout=12)
         if res.status_code == 200 and res.text.strip():
             root = ET.fromstring(res.text)
-            for item in root.findall(".//item")[:max_items]:
+            all_nodes = root.findall(".//item")[:max_items]
+            raw_count = len(all_nodes)
+            for item in all_nodes:
                 title = (item.findtext("title") or "").strip()
                 pub = (item.findtext("pubDate") or "").strip()
                 link = (item.findtext("link") or "").strip()
@@ -1685,8 +1688,11 @@ def _fetch_google_news_rss(query, max_items=15):
                         "link": link,
                         "desc": desc
                     })
+        else:
+            print(f"[ETF Debug] RSS status={res.status_code} ({debug_label or query})")
     except Exception as e:
         print(f"Google News RSS error ({query}): {e}")
+    print(f"[ETF Debug] RSS {debug_label or query[:20]}: raw={raw_count}, kept={len(items)}")
     return items
 
 def _dedupe_rss_items(item_lists, limit=15):
@@ -1705,6 +1711,7 @@ def _dedupe_rss_items(item_lists, limit=15):
 def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key or not rss_items:
+        print(f"[ETF Debug] {target_info['id']}: skip AI (api_key={bool(api_key)}, items={len(rss_items)})")
         return None
 
     client = genai.Client(api_key=api_key)
@@ -1720,8 +1727,8 @@ def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
 
     【嚴格規則 — 寧缺勿濫】
     1. 必須是**明確對應「{target_info['code']}」或「{target_info['index_name']}」**的新聞才能採用；絕不可把別檔指數（如 0050）的調整名單錯套到 {target_info['code']}。
-    2. 若標題或摘要含有「預測、預估、可能、候補、點名、有望、潛在、猜測」，或僅提及權值股權重升降、大盤漲跌，而非確定的成分股進出名單，必須回傳 "confirmed": false。
-    3. **不要包含「候補名單／備取股」**，只抓確定正式「納入」與確定正式「刪除／剔除」的股票。
+    2. 即使新聞標題同時提到「候補名單」，只要它是在報導**已經正式公布的換股結果**，就請**直接忽略候補股**，只擷取確定正式「納入」與確定正式「刪除／剔除」的股票。
+    3. 若新聞是在事前「預測、預估、點名、有望、潛在、猜測」尚未正式公布的結果，或只談權值股權重升降而沒有確定增刪名單，必須回傳 "confirmed": false。
     4. 絕不可憑記憶編造或猜測未明確寫在新聞中的股票名稱（特別注意：不可把「聯發科」、「台積電」等既有權值股隨便誤判成剔除股）。
     5. 若 confirmed 為 true，必須同時回傳參考來源的編號 "source_index"。
 
@@ -1755,6 +1762,7 @@ def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
                         "source_title": src_item["title"],
                         "source_url": src_item["link"]
                     }
+            print(f"[ETF Debug] {target_info['id']} ({m_name}): confirmed=False")
             return None
         except Exception as e:
             print(f"ETF AI extract ({target_info['id']} / {m_name}) error: {e}")
@@ -1819,7 +1827,6 @@ def build_etf_rebalance_data(existing_etf=None):
     existing_etf = existing_etf if isinstance(existing_etf, dict) else {}
     cache_ver_ok = existing_etf.get("cache_version") == ETF_CACHE_VERSION
 
-    # 非早上 07:00 早報且快取版本一致時沿用既有資料
     if not IS_MORNING_BRIEF and cache_ver_ok and existing_etf.get("m1") and existing_etf.get("m2"):
         return existing_etf
 
@@ -1827,15 +1834,13 @@ def build_etf_rebalance_data(existing_etf=None):
     m1_y, m1_m = today.year, today.month
     m2_y, m2_m = (m1_y + 1, 1) if m1_m == 12 else (m1_y, m1_m + 1)
 
-    # 若快取版本已更新，清空舊快取以避免誤鎖名單殘留
     confirmed_cache = existing_etf.get("confirmed_cache", {}) if cache_ver_ok else {}
     if not isinstance(confirmed_cache, dict):
         confirmed_cache = {}
 
-    # 預先抓一次「臺灣指數公司」富時合併公告 RSS，供 0050/0051/0052/0056 共用
     ftse_batch_items = []
     if (IS_MORNING_BRIEF or not cache_ver_ok) and m1_m in (3, 6, 9, 12):
-        ftse_batch_items = _fetch_google_news_rss(f"{m1_m}月 {FTSE_BATCH_QUERY}", max_items=15)
+        ftse_batch_items = _fetch_google_news_rss(f"{m1_m}月 {FTSE_BATCH_QUERY}", max_items=15, debug_label="FTSE_BATCH")
 
     def build_month_block(year, month):
         ym_key = f"{year:04d}-{month:02d}"
@@ -1852,10 +1857,11 @@ def build_etf_rebalance_data(existing_etf=None):
                 source_title = cached_entry.get("source_title", "")
                 source_url = cached_entry.get("source_url", "")
                 confirmed = True
+                print(f"[ETF Debug] {t['id']}: hit cache")
             else:
                 added, removed, source_title, source_url, confirmed = [], [], "", "", False
                 if (year, month) == (m1_y, m1_m) and (IS_MORNING_BRIEF or not cache_ver_ok):
-                    single_items = _fetch_google_news_rss(f"{month}月 {t['query']}", max_items=12)
+                    single_items = _fetch_google_news_rss(f"{month}月 {t['query']}", max_items=12, debug_label=t["id"])
                     merged_items = _dedupe_rss_items(
                         [single_items, ftse_batch_items if t["category"] == "FTSE" else []],
                         limit=15
