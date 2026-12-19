@@ -130,6 +130,9 @@ STOCK_TO_TW_GROUP = {
     "ASX": "日月光投控、京元電子等先進封測族群"
 }
 
+ETF_CACHE_VERSION = "v2_strict_source"
+FTSE_BATCH_QUERY = "臺灣指數公司 富時 臺灣50 臺灣中型100 納入 刪除"
+
 ETF_TRACKED_TARGETS = [
     {
         "id": "MSCI",
@@ -137,7 +140,9 @@ ETF_TRACKED_TARGETS = [
         "index_name": "MSCI 台灣指數（標準型／小型型）",
         "category": "MSCI",
         "months": [2, 5, 8, 11],
-        "query": "MSCI 台灣指數 成分股 新增 剔除 正式",
+        "query": "MSCI 台灣指數 調整 新增 刪除",
+        "official_url": "https://www.msci.com/index-review",
+        "official_label": "MSCI 官方公告",
         "note": "生效日最後一盤（13:25）爆量"
     },
     {
@@ -146,7 +151,9 @@ ETF_TRACKED_TARGETS = [
         "index_name": "富時臺灣 50 指數",
         "category": "FTSE",
         "months": [3, 6, 9, 12],
-        "query": "0050 臺灣50 成分股 調整 納入 剔除 公告",
+        "query": "臺灣50 0050 成分股 納入 刪除",
+        "official_url": "https://www.taiwanindex.com.tw/news",
+        "official_label": "臺灣指數公司公告",
         "note": "首週五公告、第三週五盤後生效"
     },
     {
@@ -155,7 +162,9 @@ ETF_TRACKED_TARGETS = [
         "index_name": "富時臺灣中型 100 指數",
         "category": "FTSE",
         "months": [3, 6, 9, 12],
-        "query": "0051 臺灣中型100 成分股 調整 納入 剔除 公告",
+        "query": "臺灣中型100 0051 成分股 納入 刪除",
+        "official_url": "https://www.taiwanindex.com.tw/news",
+        "official_label": "臺灣指數公司公告",
         "note": "搭配 0050 觀察中大型股升降"
     },
     {
@@ -164,7 +173,9 @@ ETF_TRACKED_TARGETS = [
         "index_name": "富時臺灣資訊科技指數",
         "category": "FTSE",
         "months": [3, 6, 9, 12],
-        "query": "0052 富邦科技 臺灣資訊科技指數 成分股 納入 剔除",
+        "query": "臺灣資訊科技指數 0052 富邦科技 納入 刪除",
+        "official_url": "https://www.taiwanindex.com.tw/news",
+        "official_label": "臺灣指數公司公告",
         "note": "高度集中半導體與 AI 權值股"
     },
     {
@@ -173,7 +184,9 @@ ETF_TRACKED_TARGETS = [
         "index_name": "富時臺灣高股息指數",
         "category": "FTSE",
         "months": [6, 12],
-        "query": "0056 臺灣高股息 成分股 換股 納入 剔除 公告",
+        "query": "臺灣高股息 0056 成分股 納入 刪除",
+        "official_url": "https://www.taiwanindex.com.tw/news",
+        "official_label": "臺灣指數公司公告",
         "note": "5 天過渡期引發投信連續買賣超"
     },
     {
@@ -182,7 +195,9 @@ ETF_TRACKED_TARGETS = [
         "index_name": "MSCI 臺灣 ESG 永續高股息",
         "category": "HIGH_DIV",
         "months": [5, 11],
-        "query": "00878 國泰永續高股息 換股 成分股 納入 剔除",
+        "query": "00878 國泰永續高股息 換股 納入 刪除",
+        "official_url": "https://www.cathaysite.com.tw/ETF/detail/BP",
+        "official_label": "國泰投信官網",
         "note": "與 00919 等高息股重疊度高"
     },
     {
@@ -191,7 +206,9 @@ ETF_TRACKED_TARGETS = [
         "index_name": "臺灣精選高息指數",
         "category": "HIGH_DIV",
         "months": [5, 12],
-        "query": "00919 群益台灣精選高息 換股 成分股 納入 剔除",
+        "query": "00919 群益台灣精選高息 換股 納入 刪除",
+        "official_url": "https://www.capitalfund.com.tw/etf/product/detail/399/portfolio",
+        "official_label": "群益投信官網",
         "note": "對中小型高息股拉抬／調節明顯"
     },
     {
@@ -200,12 +217,14 @@ ETF_TRACKED_TARGETS = [
         "index_name": "特選臺灣科技優息指數",
         "category": "HIGH_DIV",
         "months": [6],
-        "query": "00929 復華台灣科技優息 換股 成分股 納入 剔除",
+        "query": "00929 復華台灣科技優息 換股 納入 刪除",
+        "official_url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF21",
+        "official_label": "復華投信官網",
         "note": "一年集中換股一次，衝擊電子股"
     }
 ]
 
-SPECULATIVE_KEYWORDS = ["預測", "預估", "可能", "候補", "點名", "有望", "潛在", "搶先看", "猜測"]
+SPECULATIVE_KEYWORDS = ["預測", "預估", "可能", "候補", "點名", "有望", "潛在", "搶先看", "猜測", "搶卡位", "有望納入"]
 
 def is_valid_num(val):
     try:
@@ -492,7 +511,6 @@ def get_us_market(existing_us_market=None):
                 m_item["name"] = "布蘭特原油"
         return out
 
-    # 計算美股應有的最新交易日（台灣時間週一/週日對應上週五，週六對應週五，其餘對應前一日）
     expected_us_date = (NOW - datetime.timedelta(days=1)).date()
     if NOW.weekday() == 0:
         expected_us_date = (NOW - datetime.timedelta(days=3)).date()
@@ -527,7 +545,6 @@ def get_us_market(existing_us_market=None):
                         item_date_str = hist_last_dt.strftime("%m/%d")
                         fetched = True
 
-                # 若日 K 延遲（早於應有交易日）或抓取失敗，改用 fast_info 補抓最新收盤價
                 if (not fetched) or (category != "macro" and hist_last_dt and hist_last_dt < expected_us_date):
                     try:
                         fi = tk.fast_info
@@ -744,7 +761,7 @@ def get_tw_chips(existing_chips):
 
     tpex_foreign = tpex_trust = tpex_dealer = 0.0
     try:
-        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
+        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily§=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
         for tbl in res_tpex.get("tables", []):
             for row in tbl.get("data", []):
                 label, diff = str(row[0]), clean_num(row[-1]) / 1e8
@@ -1512,7 +1529,6 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
                 "hot": True
             })
 
-        # MSCI 台灣指數調整生效日（2、5、8、11 月最後一個交易日）
         if d.month in (2, 5, 8, 11) and d == _get_last_trading_day(d.year, d.month):
             adj_type = "半年度調整" if d.month in (5, 11) else "季度調整"
             evs.append({
@@ -1522,7 +1538,6 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
                 "hot": True
             })
 
-        # 富時指數定期審核（3、6、9、12 月：首週五公告、第三週五生效）
         if d.month in (3, 6, 9, 12):
             ftse_announce = _get_first_friday(d.year, d.month)
             ftse_eff = _get_third_friday(d.year, d.month)
@@ -1642,7 +1657,13 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
 
     return calendar_weeks, upcoming_48h
 
-def _fetch_google_news_rss(query, max_items=6):
+def _strip_html(raw_html):
+    if not raw_html:
+        return ""
+    txt = BeautifulSoup(raw_html, "html.parser").get_text(" ", strip=True)
+    return re.sub(r"\s+", " ", txt).strip()[:280]
+
+def _fetch_google_news_rss(query, max_items=15):
     encoded_q = urllib.parse.quote(query)
     url = f"https://news.google.com/rss/search?q={encoded_q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
     items = []
@@ -1653,36 +1674,64 @@ def _fetch_google_news_rss(query, max_items=6):
             for item in root.findall(".//item")[:max_items]:
                 title = (item.findtext("title") or "").strip()
                 pub = (item.findtext("pubDate") or "").strip()
+                link = (item.findtext("link") or "").strip()
+                desc = _strip_html(item.findtext("description") or "")
                 if any(bad in title for bad in SPECULATIVE_KEYWORDS):
                     continue
                 if title:
-                    items.append(f"- {title} ({pub[:16]})")
+                    items.append({
+                        "title": title,
+                        "pub": pub[:16],
+                        "link": link,
+                        "desc": desc
+                    })
     except Exception as e:
         print(f"Google News RSS error ({query}): {e}")
     return items
 
-def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_lines):
+def _dedupe_rss_items(item_lists, limit=15):
+    seen = set()
+    out = []
+    for lst in item_lists:
+        for it in lst:
+            key = it["title"].strip()
+            if key not in seen:
+                seen.add(key)
+                out.append(it)
+            if len(out) >= limit:
+                return out
+    return out
+
+def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
     api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key or not rss_lines:
+    if not api_key or not rss_items:
         return None
 
     client = genai.Client(api_key=api_key)
-    news_text = "\n".join(rss_lines)
+    numbered_lines = []
+    for idx, it in enumerate(rss_items):
+        snippet = f"｜摘要：{it['desc']}" if it.get("desc") and it["desc"] != it["title"] else ""
+        numbered_lines.append(f"[{idx}] 標題：{it['title']} ({it['pub']}){snippet}")
+    news_text = "\n".join(numbered_lines)
+
     prompt = f"""
     你是一位極度嚴謹的台股資料驗證助理。
-    請判斷以下關於「{year}年{month}月 {target_info['code']}（{target_info['index_name']}）」的新聞標題，是否已經**官方正式公告**確定的成分股調整名單。
+    請判斷以下新聞是否**明確且官方已正式公告**了「{year}年{month}月 {target_info['code']}（{target_info['index_name']}）」的成分股**正式納入／正式刪除**名單。
 
-    【嚴格規則】
-    1. 只要新聞看起來像「預測、預估、可能、候補、點名、有望、潛在、搶先看、猜測」，或尚未正式確定名單，必須回傳 "confirmed": false。
-    2. 只有當新聞明確指出「已公告、公布、正式納入、確定剔除」**確切股票名稱/代號**時，才回傳 "confirmed": true。
-    3. 不可自行編造或憑記憶補上未出現在新聞標題中的股票。
+    【嚴格規則 — 寧缺勿濫】
+    1. 必須是**明確對應「{target_info['code']}」或「{target_info['index_name']}」**的新聞才能採用；絕不可把別檔指數（如 0050）的調整名單錯套到 {target_info['code']}。
+    2. 若標題或摘要含有「預測、預估、可能、候補、點名、有望、潛在、猜測」，或僅提及權值股權重升降、大盤漲跌，而非確定的成分股進出名單，必須回傳 "confirmed": false。
+    3. **不要包含「候補名單／備取股」**，只抓確定正式「納入」與確定正式「刪除／剔除」的股票。
+    4. 絕不可憑記憶編造或猜測未明確寫在新聞中的股票名稱（特別注意：不可把「聯發科」、「台積電」等既有權值股隨便誤判成剔除股）。
+    5. 若 confirmed 為 true，必須同時回傳參考來源的編號 "source_index"。
 
-    新聞標題列表：
+    新聞列表：
     {news_text}
 
-    請嚴格回傳純 JSON（不要 markdown 標記）：
+    請嚴格回傳純 JSON（不要包含 markdown 標記）：
     {{
       "confirmed": true 或 false,
+      "source_index": 0,
       "added": ["股票名稱(代號)", ...],
       "removed": ["股票名稱(代號)", ...]
     }}
@@ -1695,8 +1744,17 @@ def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_lines):
             if isinstance(parsed, dict) and parsed.get("confirmed") is True:
                 added = [str(x).strip() for x in parsed.get("added", []) if str(x).strip()]
                 removed = [str(x).strip() for x in parsed.get("removed", []) if str(x).strip()]
-                if added or removed:
-                    return {"added": added, "removed": removed}
+                src_idx = parsed.get("source_index", -1)
+                if not isinstance(src_idx, int) or src_idx < 0 or src_idx >= len(rss_items):
+                    src_idx = -1
+                if (added or removed) and src_idx >= 0:
+                    src_item = rss_items[src_idx]
+                    return {
+                        "added": added,
+                        "removed": removed,
+                        "source_title": src_item["title"],
+                        "source_url": src_item["link"]
+                    }
             return None
         except Exception as e:
             print(f"ETF AI extract ({target_info['id']} / {m_name}) error: {e}")
@@ -1759,16 +1817,25 @@ def _find_next_rebalance_hint(after_year, after_month):
 
 def build_etf_rebalance_data(existing_etf=None):
     existing_etf = existing_etf if isinstance(existing_etf, dict) else {}
-    if not IS_MORNING_BRIEF and existing_etf.get("m1") and existing_etf.get("m2"):
+    cache_ver_ok = existing_etf.get("cache_version") == ETF_CACHE_VERSION
+
+    # 非早上 07:00 早報且快取版本一致時沿用既有資料
+    if not IS_MORNING_BRIEF and cache_ver_ok and existing_etf.get("m1") and existing_etf.get("m2"):
         return existing_etf
 
     today = NOW.date()
     m1_y, m1_m = today.year, today.month
     m2_y, m2_m = (m1_y + 1, 1) if m1_m == 12 else (m1_y, m1_m + 1)
 
-    confirmed_cache = existing_etf.get("confirmed_cache", {})
+    # 若快取版本已更新，清空舊快取以避免誤鎖名單殘留
+    confirmed_cache = existing_etf.get("confirmed_cache", {}) if cache_ver_ok else {}
     if not isinstance(confirmed_cache, dict):
         confirmed_cache = {}
+
+    # 預先抓一次「臺灣指數公司」富時合併公告 RSS，供 0050/0051/0052/0056 共用
+    ftse_batch_items = []
+    if (IS_MORNING_BRIEF or not cache_ver_ok) and m1_m in (3, 6, 9, 12):
+        ftse_batch_items = _fetch_google_news_rss(f"{m1_m}月 {FTSE_BATCH_QUERY}", max_items=15)
 
     def build_month_block(year, month):
         ym_key = f"{year:04d}-{month:02d}"
@@ -1782,22 +1849,33 @@ def build_etf_rebalance_data(existing_etf=None):
             if isinstance(cached_entry, dict) and cached_entry.get("confirmed") is True:
                 added = cached_entry.get("added", [])
                 removed = cached_entry.get("removed", [])
+                source_title = cached_entry.get("source_title", "")
+                source_url = cached_entry.get("source_url", "")
                 confirmed = True
             else:
-                added, removed, confirmed = [], [], False
-                if (year, month) == (m1_y, m1_m) and IS_MORNING_BRIEF:
-                    rss_lines = _fetch_google_news_rss(f"{year}年{month}月 {t['query']}", max_items=6)
-                    extracted = _extract_confirmed_etf_changes_with_ai(t, year, month, rss_lines)
+                added, removed, source_title, source_url, confirmed = [], [], "", "", False
+                if (year, month) == (m1_y, m1_m) and (IS_MORNING_BRIEF or not cache_ver_ok):
+                    single_items = _fetch_google_news_rss(f"{month}月 {t['query']}", max_items=12)
+                    merged_items = _dedupe_rss_items(
+                        [single_items, ftse_batch_items if t["category"] == "FTSE" else []],
+                        limit=15
+                    )
+                    extracted = _extract_confirmed_etf_changes_with_ai(t, year, month, merged_items)
                     if extracted:
                         added = extracted["added"]
                         removed = extracted["removed"]
+                        source_title = extracted.get("source_title", "")
+                        source_url = extracted.get("source_url", "")
                         confirmed = True
                         confirmed_cache[cache_key] = {
                             "confirmed": True,
                             "added": added,
                             "removed": removed,
+                            "source_title": source_title,
+                            "source_url": source_url,
                             "locked_at": NOW.strftime("%Y/%m/%d")
                         }
+                        print(f"[ETF Confirmed] {t['id']} -> +{added} / -{removed} ({source_title[:30]})")
 
             items.append({
                 "id": t["id"],
@@ -1810,6 +1888,10 @@ def build_etf_rebalance_data(existing_etf=None):
                 "confirmed": confirmed,
                 "added": added,
                 "removed": removed,
+                "source_title": source_title,
+                "source_url": source_url,
+                "official_url": t["official_url"],
+                "official_label": t["official_label"],
                 "note": t["note"]
             })
 
@@ -1822,6 +1904,7 @@ def build_etf_rebalance_data(existing_etf=None):
         }
 
     return {
+        "cache_version": ETF_CACHE_VERSION,
         "updated_at": NOW.strftime("%Y/%m/%d %H:%M"),
         "m1": build_month_block(m1_y, m1_m),
         "m2": build_month_block(m2_y, m2_m),
