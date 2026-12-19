@@ -198,7 +198,7 @@ DEFAULT_EARNINGS_CHAIN = [
     }
 ]
 
-ETF_CACHE_VERSION = "v8_per_target_source_dispatch"
+ETF_CACHE_VERSION = "v8_per_target_source_dispatch_dates"
 FTSE_BATCH_QUERY = "臺灣指數公司 富時 臺灣50 臺灣中型100 納入 刪除"
 SPECULATIVE_KEYWORDS = ["預測", "預估", "點名", "有望", "潛在", "搶先看", "猜測", "搶卡位", "有望納入"]
 CODE_RE = re.compile(r"\b(\d{4,6}[A-Z]?)\b")
@@ -1568,7 +1568,7 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
 
     return calendar_weeks, upcoming_48h
 
-# ==================== ETF 換股資訊抓取（v8_per_target_source_dispatch） ====================
+# ==================== ETF 換股資訊抓取（v8_per_target_source_dispatch_dates） ====================
 
 def _safe_get(url, timeout=12, **kwargs):
     try:
@@ -1930,6 +1930,8 @@ def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
         "effective_date": parsed.get("effective_date"),
         "effective_time": "13:30" if parsed.get("effective_date") else None,
         "transition_days": parsed.get("transition_days"),
+        "transition_start": None,
+        "transition_end": None,
         "source_title": usable[idx]["title"],
         "source_url": usable[idx]["link"],
         "source_hash": usable[idx].get("source_hash", ""),
@@ -1949,6 +1951,60 @@ def _annotate_cross_index_transfers(items):
     add_51 = {key(x) for x in it_51.get("added", [])}
     it_50["removed"] = [f"{x}（轉入 0051）" if key(x) in add_51 and "轉入 0051" not in x else x for x in it_50.get("removed", [])]
     it_51["added"] = [f"{x}（自 0050 轉入）" if key(x) in rem_50 and "自 0050 轉入" not in x else x for x in it_51.get("added", [])]
+
+def _format_iso_md(iso_str):
+    if not iso_str or not re.match(r"^\d{4}-\d{2}-\d{2}$", str(iso_str)):
+        return ""
+    return f"{iso_str[5:7]}/{iso_str[8:10]}"
+
+def _apply_official_dates_to_schedule(schedule_str, status_code, status_label, info, today):
+    ann_iso = info.get("announce_date") or ""
+    eff_iso = info.get("effective_date") or ""
+    t_days = info.get("transition_days")
+    t_start_iso = info.get("transition_start") or ""
+    t_end_iso = info.get("transition_end") or ""
+
+    ann_md = _format_iso_md(ann_iso)
+    eff_md = _format_iso_md(eff_iso)
+    t_start_md = _format_iso_md(t_start_iso)
+    t_end_md = _format_iso_md(t_end_iso)
+
+    if ann_md or eff_md:
+        parts = []
+        if ann_md:
+            parts.append(f"公告 {ann_md}")
+        if eff_md:
+            parts.append(f"生效 {eff_md}")
+        if t_start_md and t_end_md:
+            parts.append(f"過渡期 {t_start_md}~{t_end_md}")
+        elif t_days:
+            parts.append(f"過渡期 {t_days} 交易日")
+        schedule_str = " → ".join(parts)
+
+    eff_dt = None
+    if eff_iso:
+        try:
+            eff_dt = datetime.date.fromisoformat(eff_iso)
+        except ValueError:
+            eff_dt = None
+
+    if eff_dt:
+        if t_days and isinstance(t_days, int) and t_days > 0:
+            _, calc_end = _get_next_n_trading_days_range(eff_dt, n=t_days)
+            if today <= calc_end:
+                status_code, status_label = "transition", "🔥 過渡期調整中"
+            else:
+                status_code, status_label = "effective", "✅ 已生效"
+        elif today > eff_dt:
+            status_code, status_label = "effective", "✅ 已生效"
+        elif today == eff_dt:
+            status_code, status_label = "transition", "🔥 今日生效"
+        else:
+            status_code, status_label = "announced", "📢 已公告待生效"
+    elif ann_iso:
+        status_code, status_label = "announced", "📢 已公告"
+
+    return schedule_str, status_code, status_label
 
 def _get_target_schedule_and_status(target_info, year, month, today):
     tid = target_info["id"]
@@ -2038,6 +2094,12 @@ def build_etf_rebalance_data(existing_etf=None):
             cache_key = f"{ym_key}_{t['id']}"
             schedule_str, status_code, status_label = _get_target_schedule_and_status(t, year, month, today)
 
+            announce_date = ""
+            effective_date = ""
+            transition_days = None
+            transition_start = ""
+            transition_end = ""
+
             cached_entry = confirmed_cache.get(cache_key)
             cached_hash = cached_entry.get("source_hash", "") if isinstance(cached_entry, dict) else ""
             cache_still_valid = (
@@ -2050,7 +2112,15 @@ def build_etf_rebalance_data(existing_etf=None):
                 removed = list(cached_entry.get("removed", []))
                 source_title = cached_entry.get("source_title", "")
                 source_url = cached_entry.get("source_url", "")
+                announce_date = cached_entry.get("announce_date", "")
+                effective_date = cached_entry.get("effective_date", "")
+                transition_days = cached_entry.get("transition_days")
+                transition_start = cached_entry.get("transition_start", "")
+                transition_end = cached_entry.get("transition_end", "")
                 confirmed = True
+                schedule_str, status_code, status_label = _apply_official_dates_to_schedule(
+                    schedule_str, status_code, status_label, cached_entry, today
+                )
             else:
                 added, removed, source_title, source_url, confirmed = [], [], "", "", False
                 if (year, month) == (m1_y, m1_m) and (IS_MORNING_BRIEF or not cache_ver_ok):
@@ -2072,11 +2142,24 @@ def build_etf_rebalance_data(existing_etf=None):
                         source_title = extracted.get("source_title", "")
                         source_url = extracted.get("source_url", "")
                         source_hash = extracted.get("source_hash", "")
+                        announce_date = extracted.get("announce_date") or ""
+                        effective_date = extracted.get("effective_date") or ""
+                        transition_days = extracted.get("transition_days")
+                        transition_start = extracted.get("transition_start") or ""
+                        transition_end = extracted.get("transition_end") or ""
                         confirmed = True
+                        schedule_str, status_code, status_label = _apply_official_dates_to_schedule(
+                            schedule_str, status_code, status_label, extracted, today
+                        )
                         confirmed_cache[cache_key] = {
                             "confirmed": True,
                             "added": added,
                             "removed": removed,
+                            "announce_date": announce_date,
+                            "effective_date": effective_date,
+                            "transition_days": transition_days,
+                            "transition_start": transition_start,
+                            "transition_end": transition_end,
                             "source_title": source_title,
                             "source_url": source_url,
                             "source_hash": source_hash,
@@ -2090,6 +2173,11 @@ def build_etf_rebalance_data(existing_etf=None):
                 "index_name": t["index_name"],
                 "category": t["category"],
                 "schedule": schedule_str,
+                "announce_date": announce_date,
+                "effective_date": effective_date,
+                "transition_days": transition_days,
+                "transition_start": transition_start,
+                "transition_end": transition_end,
                 "status_code": status_code,
                 "status_label": status_label,
                 "confirmed": confirmed,
