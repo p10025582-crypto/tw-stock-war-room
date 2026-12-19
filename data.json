@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/19 15:22",
+  "updated_at": "2026/12/19 15:43",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -867,8 +867,8 @@
     }
   ],
   "etf_rebalance": {
-    "cache_version": "v9_date_window_no_change_schedule",
-    "updated_at": "2026/12/19 15:22",
+    "cache_version": "v10_00878_5_11_00919_eff_date",
+    "updated_at": "2026/12/19 15:43",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -998,36 +998,13 @@
           "note": "生效日後 5 日過渡期引發投信連續調整"
         },
         {
-          "id": "00878",
-          "code": "00878",
-          "index_name": "MSCI 臺灣 ESG 永續高股息",
-          "category": "HIGH_DIV",
-          "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
-          "announce_date": "",
-          "effective_date": "",
-          "transition_days": null,
-          "transition_start": "",
-          "transition_end": "",
-          "status_code": "pending",
-          "status_label": "⏳ 待官方公告",
-          "confirmed": false,
-          "no_change": false,
-          "added": [],
-          "removed": [],
-          "source_title": "",
-          "source_url": "",
-          "official_url": "https://www.cathaysite.com.tw/ETF/detail/BP",
-          "official_label": "國泰投信官網",
-          "note": "與 00919 等高息股重疊度高"
-        },
-        {
           "id": "00919",
           "code": "00919",
           "index_name": "臺灣精選高息指數",
           "category": "HIGH_DIV",
-          "schedule": "公告 12/16 → 生效 12/16 → 過渡期 8 交易日",
+          "schedule": "公告 12/16 → 生效 12/17 → 過渡期 8 交易日",
           "announce_date": "2026-12-16",
-          "effective_date": "2026-12-16",
+          "effective_date": "2026-12-17",
           "transition_days": 8,
           "transition_start": "",
           "transition_end": "",
@@ -1115,7 +1092,7 @@
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
         "source_hash": "a7aba9ad2929daad",
-        "cache_key": "v9_date_window_no_change_schedule:0050:a7aba9ad2929daad",
+        "cache_key": "v10_00878_5_11_00919_eff_date:0050:a7aba9ad2929daad",
         "locked_at": "2026/12/19"
       },
       "2026-12_0051": {
@@ -1141,7 +1118,7 @@
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
         "source_hash": "a7aba9ad2929daad",
-        "cache_key": "v9_date_window_no_change_schedule:0051:a7aba9ad2929daad",
+        "cache_key": "v10_00878_5_11_00919_eff_date:0051:a7aba9ad2929daad",
         "locked_at": "2026/12/19"
       },
       "2026-12_0052": {
@@ -1162,7 +1139,7 @@
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
         "source_hash": "a7aba9ad2929daad",
-        "cache_key": "v9_date_window_no_change_schedule:0052:a7aba9ad2929daad",
+        "cache_key": "v10_00878_5_11_00919_eff_date:0052:a7aba9ad2929daad",
         "locked_at": "2026/12/19"
       },
       "2026-12_0056": {
@@ -1190,7 +1167,7 @@
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
         "source_hash": "a7aba9ad2929daad",
-        "cache_key": "v9_date_window_no_change_schedule:0056:a7aba9ad2929daad",
+        "cache_key": "v10_00878_5_11_00919_eff_date:0056:a7aba9ad2929daad",
         "locked_at": "2026/12/19"
       },
       "2026-12_00919": {
@@ -1217,14 +1194,14 @@
           "6890 來億-KY"
         ],
         "announce_date": "2026-12-16",
-        "effective_date": "2026-12-16",
+        "effective_date": "2026-12-17",
         "transition_days": 8,
         "transition_start": "",
         "transition_end": "",
         "source_title": "[臺灣指數公司] 「臺灣指數公司特選臺灣上市上櫃精選高息指數」成分股審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1369/tw",
         "source_hash": "3b0382bf2093ad32",
-        "cache_key": "v9_date_window_no_change_schedule:00919:3b0382bf2093ad32",
+        "cache_key": "v10_00878_5_11_00919_eff_date:00919:3b0382bf2093ad32",
         "locked_at": "2026/12/19"
       }
     }
