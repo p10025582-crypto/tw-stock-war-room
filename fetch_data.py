@@ -4,6 +4,8 @@ import csv
 import io
 import math
 import json
+import hashlib
+import logging
 import datetime
 import calendar
 import urllib.parse
@@ -19,9 +21,15 @@ except ImportError:
     YouTubeTranscriptApi = None
 
 try:
-    from googlenewsdecoder import new_decoderv1
+    from pypdf import PdfReader
 except ImportError:
-    new_decoderv1 = None
+    PdfReader = None
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s"
+)
+log = logging.getLogger(__name__)
 
 TW_TZ = datetime.timezone(datetime.timedelta(hours=8))
 NOW = datetime.datetime.now(TW_TZ)
@@ -38,8 +46,12 @@ CORE_STOCK_KEYWORDS = [
 ]
 
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "application/json, text/html, application/xml, */*"
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json, text/html, application/xml, */*",
+    "Accept-Language": "zh-TW,zh;q=0.9"
 }
 
 RAW_65D_PE_SERIES = [
@@ -135,8 +147,11 @@ STOCK_TO_TW_GROUP = {
     "ASX": "日月光投控、京元電子等先進封測族群"
 }
 
-ETF_CACHE_VERSION = "v5_tip_official_and_gnews"
+ETF_CACHE_VERSION = "v6_tip_pdf_first"
 FTSE_BATCH_QUERY = "臺灣指數公司 富時 臺灣50 臺灣中型100 納入 刪除"
+SPECULATIVE_KEYWORDS = ["預測", "預估", "點名", "有望", "潛在", "搶先看", "猜測", "搶卡位", "有望納入"]
+CODE_RE = re.compile(r"\b(\d{4,6}[A-Z]?)\b")
+_DATE = r"(\d{4})年\s*(\d{1,2})月\s*(\d{1,2})日"
 
 ETF_TRACKED_TARGETS = [
     {
@@ -229,13 +244,11 @@ ETF_TRACKED_TARGETS = [
     }
 ]
 
-SPECULATIVE_KEYWORDS = ["預測", "預估", "點名", "有望", "潛在", "搶先看", "猜測", "搶卡位", "有望納入"]
-
 def is_valid_num(val):
     try:
         f = float(val)
         return not (math.isnan(f) or math.isinf(f))
-    except:
+    except Exception:
         return False
 
 def clean_num(val_str):
@@ -247,7 +260,7 @@ def clean_num(val_str):
             s = "-" + s
         f = float(s)
         return f if is_valid_num(f) else 0.0
-    except:
+    except Exception:
         return 0.0
 
 def safe_get_json(url, params=None, timeout=15):
@@ -283,15 +296,6 @@ def _get_last_trading_day(year, month):
     while d.weekday() >= 5:
         d -= datetime.timedelta(days=1)
     return d
-
-def _get_prev_n_trading_days_range(end_date, n=5):
-    days = []
-    d = end_date
-    while len(days) < n:
-        if d.weekday() < 5:
-            days.append(d)
-        d -= datetime.timedelta(days=1)
-    return days[-1], days[0]
 
 def _get_next_n_trading_days_range(start_date, n=5):
     days = []
@@ -559,21 +563,6 @@ def get_us_market(existing_us_market=None):
                         item_date_str = hist_last_dt.strftime("%m/%d")
                         fetched = True
 
-                if (not fetched) or (category != "macro" and hist_last_dt and hist_last_dt < expected_us_date):
-                    try:
-                        fi = tk.fast_info
-                        fi_last = float(getattr(fi, "last_price", 0) or 0)
-                        fi_prev = float(getattr(fi, "previous_close", 0) or 0)
-                        if is_valid_num(fi_last) and is_valid_num(fi_prev) and fi_last > 0 and fi_prev > 0:
-                            if (not fetched) or abs(fi_last - price_val) > 1e-4:
-                                price_val = fi_last
-                                pct_val = ((fi_last - fi_prev) / fi_prev) * 100
-                                item_date_str = expected_us_date.strftime("%m/%d")
-                                fetched = True
-                                print(f"[US FastInfo] {symbol} 補抓更新: {price_val:.2f} ({pct_val:+.2f}%)")
-                    except Exception as fe:
-                        print(f"fast_info fallback error ({symbol}): {fe}")
-
                 if fetched and is_valid_num(price_val) and is_valid_num(pct_val):
                     result[category].append({
                         "symbol": symbol,
@@ -775,7 +764,7 @@ def get_tw_chips(existing_chips):
 
     tpex_foreign = tpex_trust = tpex_dealer = 0.0
     try:
-        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily§=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
+        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
         for tbl in res_tpex.get("tables", []):
             for row in tbl.get("data", []):
                 label, diff = str(row[0]), clean_num(row[-1]) / 1e8
@@ -1248,7 +1237,6 @@ def _score_channel_entry(entry, target_date_str=""):
 
     has_after_hours = 1 if any(kw in title for kw in AFTER_HOURS_EXACT_KEYWORDS) else 0
     kw_hits = sum(1 for kw in CORE_STOCK_KEYWORDS if (kw in title) or (kw.lower() in t_lower))
-
     return (date_match, has_after_hours, kw_hits, pub_raw)
 
 def _fetch_latest_channel_video():
@@ -1273,9 +1261,7 @@ def _fetch_latest_channel_video():
                     vid = vid_el.text.strip()
                     title = title_el.text.strip() if (title_el is not None and title_el.text) else "小綾談世界財經"
                     pub_raw = pub_el.text.strip() if (pub_el is not None and pub_el.text) else ""
-                    pub_md = ""
-                    if len(pub_raw) >= 10:
-                        pub_md = f"{pub_raw[5:7]}/{pub_raw[8:10]}"
+                    pub_md = f"{pub_raw[5:7]}/{pub_raw[8:10]}" if len(pub_raw) >= 10 else ""
                     desc = desc_el.text.strip() if (desc_el is not None and desc_el.text) else ""
                     parsed_entries.append({
                         "video_id": vid,
@@ -1285,27 +1271,13 @@ def _fetch_latest_channel_video():
                         "url": f"https://www.youtube.com/watch?v={vid}",
                         "description": desc
                     })
-
             if parsed_entries:
-                scored = []
-                for item in parsed_entries:
-                    sc = _score_channel_entry(item, target_date_str=target_date_str)
-                    scored.append((sc, item))
-                    print(
-                        f"[Channel Candidate] id={item['video_id']} | date={item['published_md']} "
-                        f"| score={sc[:3]} | title={item['title']}"
-                    )
-
+                scored = [(_score_channel_entry(item, target_date_str=target_date_str), item) for item in parsed_entries]
                 matched = [pair for pair in scored if (pair[0][1] > 0) or (pair[0][2] > 0)]
                 if matched:
                     matched.sort(key=lambda pair: pair[0], reverse=True)
-                    chosen = matched[0][1]
-                    print(f"[Channel Selected] {chosen['video_id']} | {chosen['published_md']} | {chosen['title']}")
-                    return chosen
-
-                fallback = parsed_entries[0]
-                print(f"[Channel Fallback Latest] {fallback['video_id']} | {fallback['published_md']} | {fallback['title']}")
-                return fallback
+                    return matched[0][1]
+                return parsed_entries[0]
     except Exception as e:
         print(f"RSS fetch error: {e}")
 
@@ -1315,18 +1287,15 @@ def _fetch_latest_channel_video():
             matches = re.findall(r'"videoId":"([a-zA-Z0-9_-]{11})".*?"title":\{"runs":\[\{"text":"([^"]+)"\}\]', res_html.text)
             if matches:
                 vid, t = matches[0]
-                print(f"[Channel Debug] HTML latest video: {vid} | {t}")
                 return {
                     "video_id": vid,
                     "title": t,
-                    "published_raw": NOW.strftime("%Y-%m-%d"),
                     "published_md": NOW.strftime("%m/%d"),
                     "url": f"https://www.youtube.com/watch?v={vid}",
                     "description": ""
                 }
     except Exception as e:
         print(f"Channel HTML fallback error: {e}")
-
     return None
 
 def _fetch_video_transcript_text(video_id):
@@ -1339,113 +1308,69 @@ def _fetch_video_transcript_text(video_id):
         api = YouTubeTranscriptApi()
         fetched = api.fetch(video_id, languages=["zh-TW", "zh-Hant", "zh", "en"])
         snippets = getattr(fetched, "snippets", None) or list(fetched)
-        parts = []
-        for s in snippets:
-            txt = getattr(s, "text", None) if not isinstance(s, dict) else s.get("text")
-            if txt:
-                parts.append(str(txt).strip())
-        return " ".join(parts)[:9000]
+        parts = [str(getattr(s, "text", None) if not isinstance(s, dict) else s.get("text") or "").strip() for s in snippets]
+        return " ".join([p for p in parts if p])[:9000]
     except Exception as e:
         print(f"Transcript fetch error ({video_id}): {e}")
         return ""
 
-def _build_metadata_fallback_fields(latest_vid, existing_brief, vid_changed):
-    title = latest_vid.get("title", "小綾談世界財經")
-    desc_text = (latest_vid.get("description") or "").strip()
-    cleaned_lines = [
-        line.strip()
-        for line in desc_text.splitlines()
-        if line.strip() and not line.strip().startswith("http") and not line.strip().startswith("#")
-    ]
-    summary_excerpt = " ".join(cleaned_lines[:5])[:220] if cleaned_lines else ""
-
-    market_group = summary_excerpt if summary_excerpt else f"最新解盤主題：{title}"
-    news_chips = (
-        f"影片：{title}（雲端暫無法直接取得完整逐字稿，已依說明欄與標題整理重點，詳情可點擊連結觀看）。"
-        if not vid_changed or summary_excerpt
-        else "影片最新上架，已依據標題與說明欄提供初步重點，完整逐字稿可點擊上方連結查看。"
-    )
-    watch_points = existing_brief.get("watch_points") if (not vid_changed and existing_brief.get("watch_points")) else "可點擊上方影片連結前往 YouTube 查看最新盤後與籌碼解析。"
-
-    return {
-        "video_id": latest_vid["video_id"],
-        "title": title,
-        "published_md": latest_vid.get("published_md", ""),
-        "url": latest_vid["url"],
-        "market_group": market_group,
-        "news_chips": news_chips,
-        "watch_points": watch_points
-    }
-
 def generate_channel_brief(existing_brief):
     existing_brief = existing_brief if isinstance(existing_brief, dict) and existing_brief.get("market_group") else DEFAULT_CHANNEL_BRIEF
-
     if not IS_MORNING_BRIEF:
         return existing_brief
-
-    is_fallback_content = (
-        "將於每日 07:00 更新任務自動擷取" in str(existing_brief.get("news_chips", ""))
-        or "尚未取得最新影片摘要" in str(existing_brief.get("market_group", ""))
-        or "影片尚無字幕或說明文字" in str(existing_brief.get("market_group", ""))
-    )
 
     latest_vid = _fetch_latest_channel_video()
     if not latest_vid:
         return existing_brief
 
     vid_changed = existing_brief.get("video_id") != latest_vid["video_id"]
-    if not vid_changed and not is_fallback_content:
+    is_fallback = "尚未取得最新影片摘要" in str(existing_brief.get("market_group", ""))
+    if not vid_changed and not is_fallback:
         return existing_brief
 
     transcript = _fetch_video_transcript_text(latest_vid["video_id"])
     desc_text = (latest_vid.get("description") or "").strip()
-    cleaned_desc = re.sub(r"https?://\S+", "", desc_text).strip()
-
-    if len(transcript) > 100:
-        source_text = transcript
-    else:
-        parts = [f"影片標題：{latest_vid['title']}"]
-        if cleaned_desc:
-            parts.append(f"影片說明與章節：\n{cleaned_desc[:2500]}")
-        source_text = "\n\n".join(parts)
+    source_text = transcript if len(transcript) > 100 else desc_text
 
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key or not source_text:
-        return _build_metadata_fallback_fields(latest_vid, existing_brief, vid_changed)
+        return {
+            "video_id": latest_vid["video_id"],
+            "title": latest_vid["title"],
+            "published_md": latest_vid.get("published_md", ""),
+            "url": latest_vid["url"],
+            "market_group": desc_text[:140] if desc_text else existing_brief["market_group"],
+            "news_chips": existing_brief["news_chips"],
+            "watch_points": existing_brief["watch_points"]
+        }
 
     prompt = f"""
-    你是專業的財經摘要助手。請根據以下「小綾談世界財經」盤後解盤影片標題與內容素材（若無逐字稿，請以影片標題與說明欄章節為準，勿捏造未提及的數字），整理成繁體中文 3 點重點摘錄：
+    你是專業的財經摘要助手。請根據以下「小綾談世界財經」最新影片標題與內容素材，整理成繁體中文 3 點重點摘錄：
     影片標題：{latest_vid['title']}
-    內容素材：
-    {source_text}
-
-    請嚴格回傳純 JSON 格式（不要包含 markdown 標記），包含 3 個欄位（每欄 1～2 句、精簡客觀、完整句子不截斷）：
-1. "market_group": 盤面與族群重點（大盤/櫃買走勢、強弱族群或受壓供應鏈）
-2. "news_chips": 消息與籌碼重點（關鍵消息面解讀、法人/融資動向或市場預期心理）
-3. "watch_points": 後續觀察點（接下來交易日或本週重要時程與觀察指標）
+    內容素材：{source_text}
+    請嚴格回傳純 JSON（不要 markdown 標記）：
+    {{"market_group": "...", "news_chips": "...", "watch_points": "..."}}
     """
-
     client = genai.Client(api_key=api_key)
     for m_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]:
-        for attempt in range(2):
-            try:
-                resp = client.models.generate_content(model=m_name, contents=prompt)
-                raw_txt = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
-                parsed = json.loads(raw_txt)
-                if parsed.get("market_group") and parsed.get("news_chips") and parsed.get("watch_points"):
-                    return {
-                        "video_id": latest_vid["video_id"],
-                        "title": latest_vid["title"],
-                        "published_md": latest_vid.get("published_md", ""),
-                        "url": latest_vid["url"],
-                        "market_group": str(parsed["market_group"]).strip(),
-                        "news_chips": str(parsed["news_chips"]).strip(),
-                        "watch_points": str(parsed["watch_points"]).strip()
-                    }
-            except Exception as e:
-                print(f"Channel brief model {m_name} (try {attempt + 1}) failed: {e}")
+        try:
+            resp = client.models.generate_content(model=m_name, contents=prompt)
+            raw_txt = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
+            parsed = json.loads(raw_txt)
+            if parsed.get("market_group") and parsed.get("news_chips") and parsed.get("watch_points"):
+                return {
+                    "video_id": latest_vid["video_id"],
+                    "title": latest_vid["title"],
+                    "published_md": latest_vid.get("published_md", ""),
+                    "url": latest_vid["url"],
+                    "market_group": str(parsed["market_group"]).strip(),
+                    "news_chips": str(parsed["news_chips"]).strip(),
+                    "watch_points": str(parsed["watch_points"]).strip()
+                }
+        except Exception as e:
+            print(f"Channel brief model {m_name} failed: {e}")
 
-    return _build_metadata_fallback_fields(latest_vid, existing_brief, vid_changed)
+    return existing_brief
 
 def _get_us_quad_witching_dates(start_date, end_date):
     us_holidays = {
@@ -1454,11 +1379,9 @@ def _get_us_quad_witching_dates(start_date, end_date):
         datetime.date(2028, 6, 19),
     }
     quad_dates = set()
-    years = set(range(start_date.year - 1, end_date.year + 2))
-    for y in years:
+    for y in range(start_date.year - 1, end_date.year + 2):
         for m in (3, 6, 9, 12):
-            third_fri = _get_third_friday(y, m)
-            d_eff = third_fri
+            d_eff = _get_third_friday(y, m)
             while d_eff in us_holidays or d_eff.weekday() >= 5:
                 d_eff -= datetime.timedelta(days=1)
             if start_date <= d_eff <= end_date:
@@ -1468,44 +1391,27 @@ def _get_us_quad_witching_dates(start_date, end_date):
 def fetch_upcoming_corporate_earnings(start_date, end_date):
     events_by_iso = {}
     for comp in TRACKED_EARNINGS_COMPANIES:
-        sym = comp["symbol"]
-        cname = comp["name"]
-        mkt = comp["market"]
-        is_hot = comp["hot"]
+        sym, cname, mkt, is_hot = comp["symbol"], comp["name"], comp["market"], comp["hot"]
         try:
-            tk = yf.Ticker(sym)
-            cal = tk.calendar
+            cal = yf.Ticker(sym).calendar
             target_dt = None
-
             if isinstance(cal, dict):
                 ed_list = cal.get("Earnings Date")
-                if isinstance(ed_list, list) and len(ed_list) > 0:
+                if isinstance(ed_list, list) and ed_list:
                     first_ed = ed_list[0]
-                    if isinstance(first_ed, datetime.datetime):
-                        target_dt = first_ed.date()
-                    elif isinstance(first_ed, datetime.date):
-                        target_dt = first_ed
-
+                    target_dt = first_ed.date() if isinstance(first_ed, datetime.datetime) else (first_ed if isinstance(first_ed, datetime.date) else None)
             if target_dt:
                 tw_event_date = target_dt + datetime.timedelta(days=1) if mkt == "US" else target_dt
                 if start_date <= tw_event_date <= end_date:
                     iso_str = tw_event_date.strftime("%Y-%m-%d")
-                    events_by_iso.setdefault(iso_str, [])
-                    if mkt == "US":
-                        title = f"{'🔥 ' if is_hot else ''}{cname} ({sym}) 盤後財報公布（台灣時間清晨）"
-                        ev_time = "05:00"
-                    else:
-                        title = f"{'🔥 ' if is_hot else ''}🇹🇼 {cname} 財報 / 法說會重點日"
-                        ev_time = "14:00"
-                    events_by_iso[iso_str].append({
-                        "time": ev_time,
+                    events_by_iso.setdefault(iso_str, []).append({
+                        "time": "05:00" if mkt == "US" else "14:00",
                         "type": "EARNINGS",
-                        "title": title,
+                        "title": f"{'🔥 ' if is_hot else ''}{cname} 財報 / 法說重點",
                         "hot": is_hot
                     })
         except Exception as e:
             print(f"Earnings date check skipped for {sym}: {e}")
-
     return events_by_iso
 
 def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
@@ -1526,104 +1432,19 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
     def get_events_for_date(d):
         iso_key = d.strftime("%Y-%m-%d")
         evs = []
-
         if iso_key in CENTRAL_BANK_EVENTS:
-            for item in CENTRAL_BANK_EVENTS[iso_key]:
-                evs.append(dict(item))
-
+            evs.extend(dict(x) for x in CENTRAL_BANK_EVENTS[iso_key])
         if iso_key in corp_earnings_map:
-            for item in corp_earnings_map[iso_key]:
-                evs.append(dict(item))
-
+            evs.extend(dict(x) for x in corp_earnings_map[iso_key])
         if d in quad_witching_dates:
-            evs.append({
-                "time": "尾盤",
-                "type": "MACRO",
-                "title": "🔥 美股四巫日結算（注意美股尾盤震盪）",
-                "hot": True
-            })
-
+            evs.append({"time": "尾盤", "type": "MACRO", "title": "🔥 美股四巫日結算", "hot": True})
         if d.month in (2, 5, 8, 11) and d == _get_last_trading_day(d.year, d.month):
-            adj_type = "半年度調整" if d.month in (5, 11) else "季度調整"
-            evs.append({
-                "time": "13:30",
-                "type": "MACRO",
-                "title": f"🔥 MSCI 台灣指數{adj_type}盤後生效（尾盤 13:25 爆量撮合）",
-                "hot": True
-            })
-
+            evs.append({"time": "13:30", "type": "MACRO", "title": "🔥 MSCI 台灣指數盤後生效", "hot": True})
         if d.month in (3, 6, 9, 12):
-            ftse_announce = _get_first_friday(d.year, d.month)
-            ftse_eff = _get_third_friday(d.year, d.month)
-            ftse_desc = "0050/006208、0051、0052、0056" if d.month in (6, 12) else "0050/006208、0051、0052"
-            if d == ftse_announce:
-                evs.append({
-                    "time": "17:00",
-                    "type": "MACRO",
-                    "title": f"🔄 富時指數定期審核公告日（{ftse_desc} 進出名單公布）",
-                    "hot": False
-                })
-            if d == ftse_eff:
-                evs.append({
-                    "time": "13:30",
-                    "type": "MACRO",
-                    "title": f"🔥 富時指數定期審核盤後生效（{ftse_desc} 換股生效）",
-                    "hot": True
-                })
-
-        if d.day == 10:
-            evs.append({
-                "time": "17:00",
-                "type": "EARNINGS",
-                "title": "🇹🇼 台股上月合併營收公布截止日（追蹤台積電/鴻海/聯發科/台達電/台光電）",
-                "hot": False
-            })
-        elif d.day in (7, 8, 9) and d.weekday() == 0:
-            evs.append({
-                "time": "14:00",
-                "type": "EARNINGS",
-                "title": "🇹🇼 台股月營收密集公布期（留意台積電/鴻海/聯發科/台達電/台光電）",
-                "hot": False
-            })
-
-        if d.month in (2, 5, 8, 11) and 10 <= d.day <= 12 and d.weekday() < 5:
-            evs.append({
-                "time": "14:30",
-                "type": "EARNINGS",
-                "title": "🔥 台積電 (2330) 季度董事會預警（留意季度配息與資本支出 CapEx 決議）",
-                "hot": True
-            })
-
-        if d.month == 4 and 20 <= d.day <= 24 and d.weekday() < 5:
-            evs.append({
-                "time": "10:00",
-                "type": "MACRO",
-                "title": "台積電技術論壇檔期預警（留意官方確切日程與先進製程／封裝藍圖）",
-                "hot": False
-            })
-        if d.month == 5 and 25 <= d.day <= 29 and d.weekday() < 5:
-            evs.append({
-                "time": "10:00",
-                "type": "MACRO",
-                "title": "COMPUTEX 台北國際電腦展前夕預警（留意 AI 伺服器、PC 與供應鏈發表會）",
-                "hot": False
-            })
-        if d.month == 10 and 5 <= d.day <= 9 and d.weekday() < 5:
-            evs.append({
-                "time": "10:00",
-                "type": "MACRO",
-                "title": "鴻海科技日 HHTD 檔期預警（留意官方確切日程與 AI／電動車／機器人合作案）",
-                "hot": False
-            })
-
-        if d.weekday() == 2 and (15 <= d.day <= 21):
-            evs.append({
-                "time": "13:30",
-                "type": "MACRO",
-                "title": "🔥 台指期與月選擇權結算日（留意尾盤波動）",
-                "hot": True
-            })
-
+            if d == _get_first_friday(d.year, d.month):
+                evs.append({"time": "17:00", "type": "MACRO", "title": "🔄 富時指數定期審核公告日", "hot": False})
+            if d == _get_third_friday(d.year, d.month):
+                evs.append({"time": "13:30", "type": "MACRO", "title": "🔥 富時指數定期審核盤後生效", "hot": True})
         evs.sort(key=lambda x: str(x.get("time", "99:99")).zfill(5))
         return evs
 
@@ -1640,10 +1461,7 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
                 "is_past": (d < today),
                 "events": get_events_for_date(d)
             })
-        return {
-            "week_label": f"{label_prefix} ({mon_date.strftime('%m/%d')} - {fri_date.strftime('%m/%d')})",
-            "days": days_list
-        }
+        return {"week_label": f"{label_prefix} ({mon_date.strftime('%m/%d')} - {fri_date.strftime('%m/%d')})", "days": days_list}
 
     calendar_weeks = [
         build_week(w1_mon, "本週重點時程 (W1)"),
@@ -1657,10 +1475,9 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
             continue
         day_label = "今日" if offset == 0 else ("明日" if offset == 1 else f"{weekday_names[d.weekday()]} ({d.strftime('%m/%d')})")
         for ev in get_events_for_date(d):
-            tag_name = "央行/決戰" if ev.get("hot") else ("美台財報" if ev.get("type") == "EARNINGS" else "總經/結算")
             upcoming_48h.append({
                 "time": f"{day_label} {ev['time']}",
-                "tag": tag_name,
+                "tag": "央行/決戰" if ev.get("hot") else "總經/財報",
                 "title": ev["title"],
                 "hot": bool(ev.get("hot", False))
             })
@@ -1671,17 +1488,23 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
 
     return calendar_weeks, upcoming_48h
 
-def _strip_html(raw_html):
-    if not raw_html:
-        return ""
-    txt = BeautifulSoup(raw_html, "html.parser").get_text(" ", strip=True)
-    return re.sub(r"\s+", " ", txt).strip()[:280]
+# ==================== ETF 換股資訊抓取（v6_tip_pdf_first） ====================
+
+def _safe_get(url, timeout=12, **kwargs):
+    try:
+        res = requests.get(url, headers=HEADERS, timeout=timeout, **kwargs)
+    except requests.RequestException as e:
+        log.warning("GET 失敗 %s: %s", url, e)
+        return None
+    if res.status_code != 200 or not res.content:
+        log.warning("GET 非 200 %s: status=%s", url, res.status_code)
+        return None
+    return res
 
 def _extract_readable_body_and_tables(html, max_chars=3500):
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup(["script", "style", "noscript", "header", "footer", "nav", "aside"]):
         tag.decompose()
-
     article = soup.find("article") or soup.find("main") or soup
     chunks = []
     for el in article.find_all(["h1", "h2", "h3", "p", "li", "tr"]):
@@ -1694,153 +1517,147 @@ def _extract_readable_body_and_tables(html, max_chars=3500):
             txt = re.sub(r"\s+", " ", el.get_text(" ", strip=True)).strip()
             if len(txt) >= 8:
                 chunks.append(txt)
-
-    deduped = []
-    seen = set()
+    deduped, seen = [], set()
     for ch in chunks:
         if ch not in seen:
             seen.add(ch)
             deduped.append(ch)
     return "\n".join(deduped)[:max_chars]
 
-def _fetch_tip_official_news_items(max_items=4):
-    """直接抓取臺灣指數公司官方最新消息頁中的定期審核公告與內文表格"""
-    base_url = "https://www.taiwanindex.com.tw"
-    list_url = f"{base_url}/news"
-    items = []
+def _pdf_text(content, max_chars=8000):
+    if PdfReader is None or not content:
+        return ""
     try:
-        res = requests.get(list_url, headers=HEADERS, timeout=12)
-        if res.status_code != 200 or not res.text:
-            print(f"[ETF Debug] TIP news status={res.status_code}")
-            return items
+        reader = PdfReader(io.BytesIO(content))
+        text = "\n".join((page.extract_text() or "") for page in reader.pages)
+    except Exception as e:
+        log.warning("PDF 解析失敗: %s", e)
+        return ""
+    return re.sub(r"[ \t]+", " ", text).strip()[:max_chars]
 
+def _fetch_tip_official_news_items(max_items=4):
+    base_url = "https://www.taiwanindex.com.tw"
+    items, seen_href = [], set()
+    keywords = ["定期審核", "臺灣50", "臺灣中型", "資訊科技", "臺灣高股息", "富時", "成分股", "Technical Notice", "Index Review"]
+
+    for path in ("/downloads/technical_notice", "/news"):
+        res = _safe_get(f"{base_url}{path}")
+        if res is None:
+            continue
         soup = BeautifulSoup(res.text, "html.parser")
-        candidates = []
-        seen_href = set()
         for a in soup.find_all("a", href=True):
             title = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).strip()
             href = a["href"].strip()
-            if not title or len(title) < 6:
+            full_url = urllib.parse.urljoin(base_url, href)
+            is_download = "downloadFile" in full_url or full_url.lower().endswith(".pdf")
+            if full_url in seen_href:
                 continue
-            if any(kw in title for kw in ["定期審核", "臺灣50", "臺灣中型", "資訊科技", "臺灣高股息", "富時", "成分股"]):
-                full_url = urllib.parse.urljoin(base_url, href)
-                if full_url not in seen_href:
-                    seen_href.add(full_url)
-                    candidates.append((title, full_url))
-
-        for title, full_url in candidates[:max_items]:
-            body = ""
-            try:
-                r_detail = requests.get(full_url, headers=HEADERS, timeout=12)
-                if r_detail.status_code == 200 and r_detail.text:
-                    body = _extract_readable_body_and_tables(r_detail.text, max_chars=4500)
-            except Exception as de:
-                print(f"[ETF Debug] TIP detail error ({full_url[:50]}): {de}")
+            if not (is_download or (title and len(title) >= 6 and any(kw in title for kw in keywords))):
+                continue
+            seen_href.add(full_url)
+            detail = _safe_get(full_url)
+            if detail is None:
+                continue
+            ctype = (detail.headers.get("Content-Type") or "").lower()
+            body = _pdf_text(detail.content, max_chars=8000) if ("pdf" in ctype or detail.content[:4] == b"%PDF") else _extract_readable_body_and_tables(detail.text, max_chars=4500)
+            if not body:
+                log.info("官方公告無內文，略過 %s", full_url)
+                continue
             items.append({
-                "title": f"[臺灣指數公司] {title}",
+                "title": f"[臺灣指數公司] {title or '官方公告'}",
                 "pub": "官方公告",
                 "link": full_url,
                 "desc": title,
-                "body": body
+                "body": body,
+                "source_hash": hashlib.sha256(detail.content).hexdigest()[:16],
             })
-    except Exception as e:
-        print(f"[ETF Debug] TIP official news error: {e}")
-
-    print(f"[ETF Debug] TIP official items={len(items)}, body_lens={[len(x['body']) for x in items]}")
+            if len(items) >= max_items:
+                log.info("官方公告抓到 %d 筆", len(items))
+                return items
+    log.info("官方公告抓到 %d 筆", len(items))
     return items
 
+def _parse_official_notice(text):
+    if not text:
+        return None
+    flat = re.sub(r"\s+", " ", text)
+
+    def _names(segment):
+        pairs = re.findall(r"(\d{4,6}[A-Z]?)\s*([^\d、,，:：()（）]{1,16})", segment)
+        out = []
+        for code, name in pairs:
+            clean_name = name.strip(" *：:、,，")
+            if clean_name:
+                out.append(f"{code} {clean_name}")
+        return out
+
+    added, removed = [], []
+    m = re.search(r"成分股納入(?:（\d+）)?\s*[:：](.*?)(?=成分股刪除|候補|註|$)", flat)
+    if m:
+        added = _names(m.group(1))
+    m = re.search(r"成分股刪除(?:（\d+）)?\s*[:：](.*?)(?=候補|註|\*註|$)", flat)
+    if m:
+        removed = _names(m.group(1))
+    if not added and not removed:
+        return None
+
+    def _d(m_obj):
+        return f"{m_obj.group(1)}-{int(m_obj.group(2)):02d}-{int(m_obj.group(3)):02d}" if m_obj else None
+
+    announce = _d(re.search(_DATE + r"\s*臺灣指數公司公布", flat)) or _d(re.search(_DATE, flat))
+    effective = _d(re.search(r"自\s*" + _DATE + r"[^。]{0,20}交易結束後生效", flat))
+    trans = re.search(r"(\d+)\s*個交易日[^。]{0,10}過渡期", flat)
+    return {
+        "added": added,
+        "removed": removed,
+        "announce_date": announce,
+        "effective_date": effective,
+        "effective_time": "13:30" if effective else None,
+        "transition_days": int(trans.group(1)) if trans else None,
+    }
+
 def _fetch_article_text_from_url(url, timeout=8, max_chars=3000):
-    if not url:
+    if not url or "news.google.com" in url:
         return ""
-    try:
-        target_url = url
-        if "news.google.com" in url and new_decoderv1 is not None:
-            try:
-                decoded = new_decoderv1(url, interval=0.5)
-                if isinstance(decoded, dict) and decoded.get("status") and decoded.get("decoded_url"):
-                    target_url = decoded["decoded_url"]
-            except Exception as dec_e:
-                print(f"[ETF Debug] gnews decode failed: {dec_e}")
-
-        sess = requests.Session()
-        res = sess.get(target_url, headers=HEADERS, timeout=timeout, allow_redirects=True)
-        if res.status_code != 200 or not res.text:
-            return ""
-
-        final_url = res.url or target_url
-        html = res.text
-
-        if "news.google.com" in final_url:
-            soup_g = BeautifulSoup(html, "html.parser")
-            target_href = ""
-            for meta in soup_g.find_all("meta"):
-                if str(meta.get("http-equiv", "")).lower() == "refresh":
-                    m_u = re.search(r"url=(.+)", str(meta.get("content", "")), re.IGNORECASE)
-                    if m_u:
-                        target_href = m_u.group(1).strip().strip("'\"")
-                        break
-            if not target_href:
-                return ""
-            res2 = sess.get(target_href, headers=HEADERS, timeout=timeout, allow_redirects=True)
-            if res2.status_code != 200 or not res2.text:
-                return ""
-            html = res2.text
-
-        return _extract_readable_body_and_tables(html, max_chars=max_chars)
-    except Exception as e:
-        print(f"[ETF Debug] article fetch skipped ({url[:45]}): {e}")
+    res = _safe_get(url, timeout=timeout, allow_redirects=True)
+    if res is None:
         return ""
-
-def _score_rss_item_for_article_fetch(item, target_info):
-    title = item.get("title", "")
-    score = 0
-    if "[臺灣指數公司]" in title:
-        score += 10
-    if target_info["id"] in title:
-        score += 5
-    for kw in ["納入", "刪除", "剔除", "換股", "成分股", "調整", "公告", "生效"]:
-        if kw in title:
-            score += 2
-    if any(m in title for m in ["TVBS", "經濟日報", "工商時報", "鉅亨", "中央社", "自由", "聯合", "Yahoo", "ETtoday", "MoneyDJ"]):
-        score += 1
-    return score
+    ctype = (res.headers.get("Content-Type") or "").lower()
+    if "pdf" in ctype or res.content[:4] == b"%PDF":
+        return _pdf_text(res.content, max_chars=max_chars)
+    return _extract_readable_body_and_tables(res.text, max_chars=max_chars)
 
 def _fetch_google_news_rss(query, max_items=15, debug_label=""):
     encoded_q = urllib.parse.quote(query)
     url = f"https://news.google.com/rss/search?q={encoded_q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
     items = []
-    raw_count = 0
+    res = _safe_get(url)
+    if res is None:
+        return items
     try:
-        res = requests.get(url, headers=HEADERS, timeout=12)
-        if res.status_code == 200 and res.text.strip():
-            root = ET.fromstring(res.text)
-            all_nodes = root.findall(".//item")[:max_items]
-            raw_count = len(all_nodes)
-            for item in all_nodes:
-                title = (item.findtext("title") or "").strip()
-                pub = (item.findtext("pubDate") or "").strip()
-                link = (item.findtext("link") or "").strip()
-                desc = _strip_html(item.findtext("description") or "")
-                if any(bad in title for bad in SPECULATIVE_KEYWORDS):
-                    continue
-                if title:
-                    items.append({
-                        "title": title,
-                        "pub": pub[:16],
-                        "link": link,
-                        "desc": desc,
-                        "body": ""
-                    })
-        else:
-            print(f"[ETF Debug] RSS status={res.status_code} ({debug_label or query})")
-    except Exception as e:
-        print(f"Google News RSS error ({query}): {e}")
-    print(f"[ETF Debug] RSS {debug_label or query[:20]}: raw={raw_count}, kept={len(items)}")
+        root = ET.fromstring(res.text)
+    except ET.ParseError as e:
+        log.warning("RSS 解析失敗 %s: %s", debug_label, e)
+        return items
+    for item in root.findall(".//item")[:max_items]:
+        title = (item.findtext("title") or "").strip()
+        pub_raw = (item.findtext("pubDate") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        desc = re.sub(r"\s+", " ", BeautifulSoup(item.findtext("description") or "", "html.parser").get_text(" ", strip=True)).strip()[:280]
+        if not title or any(bad in title for bad in SPECULATIVE_KEYWORDS):
+            continue
+        if any(bad in desc for bad in SPECULATIVE_KEYWORDS):
+            continue
+        try:
+            pub = datetime.datetime.strptime(pub_raw, "%a, %d %b %Y %H:%M:%S %Z").strftime("%Y-%m-%d")
+        except ValueError:
+            pub = pub_raw[:16]
+        items.append({"title": title, "pub": pub, "link": link, "desc": desc, "body": ""})
+    log.info("RSS %s 抓到 %d 筆", debug_label or query, len(items))
     return items
 
 def _dedupe_rss_items(item_lists, limit=15):
-    seen = set()
-    out = []
+    seen, out = set(), []
     for lst in item_lists:
         for it in lst:
             key = it["title"].strip()
@@ -1854,117 +1671,125 @@ def _dedupe_rss_items(item_lists, limit=15):
 def _enrich_top_articles_with_body(rss_items, target_info, top_n=2):
     ranked = sorted(
         range(len(rss_items)),
-        key=lambda i: _score_rss_item_for_article_fetch(rss_items[i], target_info),
+        key=lambda i: (
+            (10 if "[臺灣指數公司]" in rss_items[i]["title"] else 0)
+            + (5 if target_info["id"] in rss_items[i]["title"] else 0)
+            + sum(2 for kw in ["納入", "刪除", "剔除", "換股", "成分股", "調整", "公告", "生效"] if kw in rss_items[i]["title"])
+        ),
         reverse=True
     )
-    fetched_lens = []
     for i in ranked[:top_n]:
-        if rss_items[i].get("body"):
-            fetched_lens.append(len(rss_items[i]["body"]))
-            continue
-        body_txt = _fetch_article_text_from_url(rss_items[i].get("link", ""), timeout=8, max_chars=3000)
-        if body_txt:
-            rss_items[i]["body"] = body_txt
-        fetched_lens.append(len(body_txt))
-    print(f"[ETF Debug] {target_info['id']} article body_lens={fetched_lens}")
+        if not rss_items[i].get("body"):
+            body_txt = _fetch_article_text_from_url(rss_items[i].get("link", ""), timeout=8, max_chars=3000)
+            if body_txt:
+                rss_items[i]["body"] = body_txt
+    log.info("body 非空 %d/%d 筆", sum(1 for it in rss_items if it.get("body")), len(rss_items))
 
 def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
+    for it in rss_items:
+        if "[臺灣指數公司]" in it["title"] and it.get("body"):
+            if target_info["index_name"].replace("富時", "") not in it["body"] and target_info["id"] not in it["body"]:
+                continue
+            parsed = _parse_official_notice(it["body"])
+            if parsed:
+                return {
+                    "added": parsed["added"],
+                    "removed": parsed["removed"],
+                    "announce_date": parsed["announce_date"],
+                    "effective_date": parsed["effective_date"],
+                    "effective_time": parsed["effective_time"],
+                    "transition_days": parsed["transition_days"],
+                    "source_title": it["title"],
+                    "source_url": it["link"],
+                }
+
     api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key or not rss_items:
-        print(f"[ETF Debug] {target_info['id']}: skip AI (api_key={bool(api_key)}, items={len(rss_items)})")
+    usable = [it for it in rss_items if it.get("body") or it.get("desc")]
+    if not api_key or not usable:
+        log.info("AI 備援跳過：api_key=%s usable=%d", bool(api_key), len(usable))
+        return None
+    try:
+        client = genai.Client(api_key=api_key)
+    except Exception as e:
+        log.warning("Gemini client 建立失敗: %s", e)
         return None
 
-    client = genai.Client(api_key=api_key)
-    numbered_lines = []
-    for idx, it in enumerate(rss_items):
-        parts = [f"[{idx}] 標題：{it['title']} ({it['pub']})"]
-        if it.get("desc") and it["desc"] != it["title"]:
-            parts.append(f"摘要：{it['desc']}")
-        if it.get("body"):
-            parts.append(f"內文與表格摘錄：\n{it['body']}")
-        numbered_lines.append("｜".join(parts[:2]) + (f"\n{parts[2]}" if len(parts) > 2 else ""))
-    news_text = "\n\n".join(numbered_lines)
-
+    news_text = "\n\n".join(
+        f"[{i}] 標題：{it['title']} ({it['pub']})"
+        + (f"\n內文與表格摘錄：\n{it['body']}" if it.get("body") else f"\n摘要：{it.get('desc', '')}")
+        for i, it in enumerate(usable)
+    )
     prompt = f"""
-    你是一位極度嚴謹的台股資料驗證助理。
-    請判斷以下資料（含官方公告與新聞）是否**明確且官方已正式公告**了「{year}年{month}月 {target_info['code']}（{target_info['index_name']}）」的成分股**正式納入／正式刪除**名單。
-
-    【嚴格規則 — 寧缺勿濫】
-    1. 必須是**明確對應「{target_info['code']}」或「{target_info['index_name']}」**的區段或公告才能採用；絕不可把別檔指數（如 0050）的調整名單錯套到 {target_info['code']}。
-    2. 即使文章同時提到「候補名單／備取股」，只要是在報導**已經正式公布的換股結果**，就請**直接忽略候補股**，只擷取確定正式「納入」與確定正式「刪除／剔除」的股票。
-    3. 若文章只是事前「預測、預估、點名、有望、潛在、猜測」尚未正式公布的結果，或只談權值股權重升降而沒有確定增刪名單，必須回傳 "confirmed": false。
-    4. 絕不可憑記憶編造或猜測未明確寫在資料中的股票名稱。
-    5. 若 confirmed 為 true，請盡量寫出完整「股票名稱(代號)」，並回傳參考來源的編號 "source_index"。
-
-    資料列表：
+    判斷以下資料是否明確且官方已正式公告「{year}年{month}月 {target_info['code']}（{target_info['index_name']}）」的正式納入／刪除名單。
+    規則：不可跨指數誤套、忽略候補名單、排除預測／預估、不編造。日期抓不到就填 null，不要推算。
+    只回傳 JSON，不要其他文字:
+    {{"confirmed": true/false, "source_index": 0, "added": ["股號 股名"], "removed": ["股號 股名"], "announce_date": "YYYY-MM-DD 或 null", "effective_date": "YYYY-MM-DD 或 null", "transition_days": 數字或 null}}
+    資料：
     {news_text}
-
-    請嚴格回傳純 JSON（不要包含 markdown 標記）：
-    {{
-      "confirmed": true 或 false,
-      "source_index": 0,
-      "added": ["股票名稱(代號)", ...],
-      "removed": ["股票名稱(代號)", ...]
-    }}
     """
-    for m_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]:
-        try:
-            resp = client.models.generate_content(model=m_name, contents=prompt)
-            raw_txt = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
-            parsed = json.loads(raw_txt)
-            if isinstance(parsed, dict) and parsed.get("confirmed") is True:
-                added = [str(x).strip() for x in parsed.get("added", []) if str(x).strip()]
-                removed = [str(x).strip() for x in parsed.get("removed", []) if str(x).strip()]
-                src_idx = parsed.get("source_index", -1)
-                if not isinstance(src_idx, int) or src_idx < 0 or src_idx >= len(rss_items):
-                    src_idx = -1
-                if (added or removed) and src_idx >= 0:
-                    src_item = rss_items[src_idx]
-                    return {
-                        "added": added,
-                        "removed": removed,
-                        "source_title": src_item["title"],
-                        "source_url": src_item["link"]
-                    }
-            print(f"[ETF Debug] {target_info['id']} ({m_name}): confirmed=False")
-            return None
-        except Exception as e:
-            print(f"ETF AI extract ({target_info['id']} / {m_name}) error: {e}")
-    return None
+    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    try:
+        resp = client.models.generate_content(model=model, contents=prompt)
+        raw = (resp.text or "").strip()
+    except Exception as e:
+        log.warning("Gemini 呼叫失敗 model=%s: %s", model, e)
+        return None
 
-def _stock_match_key(stock_str):
-    s = str(stock_str or "").strip()
-    m_code = re.search(r"\d{4}", s)
-    if m_code:
-        return m_code.group(0)
-    return re.sub(r"[\s（）()]", "", s).replace("電子", "").replace("工業", "").replace("投控", "")
+    m = re.search(r"\{.*\}", raw, re.S)
+    if not m:
+        return None
+    try:
+        parsed = json.loads(m.group(0))
+    except json.JSONDecodeError:
+        return None
+
+    if not (isinstance(parsed, dict) and parsed.get("confirmed") is True):
+        return None
+    idx = parsed.get("source_index", -1)
+    if not (isinstance(idx, int) and 0 <= idx < len(usable)):
+        return None
+
+    source_text = usable[idx]["title"] + usable[idx].get("desc", "") + usable[idx].get("body", "")
+
+    def _verified(names):
+        out = []
+        for x in names or []:
+            x = str(x).strip()
+            code = CODE_RE.search(x)
+            if x and code and code.group(1) in source_text:
+                out.append(x)
+            elif x:
+                log.info("AI 名單驗證不過，丟棄 %s", x)
+        return out
+
+    added, removed = _verified(parsed.get("added")), _verified(parsed.get("removed"))
+    if not added and not removed:
+        return None
+    return {
+        "added": added,
+        "removed": removed,
+        "announce_date": parsed.get("announce_date"),
+        "effective_date": parsed.get("effective_date"),
+        "effective_time": "13:30" if parsed.get("effective_date") else None,
+        "transition_days": parsed.get("transition_days"),
+        "source_title": usable[idx]["title"],
+        "source_url": usable[idx]["link"],
+    }
 
 def _annotate_cross_index_transfers(items):
-    """比對同一期的 0050 與 0051 進出名單，自動標註轉入／升格"""
     by_id = {it.get("id"): it for it in items if isinstance(it, dict)}
-    it_50 = by_id.get("0050")
-    it_51 = by_id.get("0051")
+    it_50, it_51 = by_id.get("0050"), by_id.get("0051")
     if not (it_50 and it_51 and it_50.get("confirmed") and it_51.get("confirmed")):
         return
 
-    keys_50_add = {_stock_match_key(x) for x in it_50.get("added", [])}
-    keys_50_rem = {_stock_match_key(x) for x in it_50.get("removed", [])}
-    keys_51_add = {_stock_match_key(x) for x in it_51.get("added", [])}
-    keys_51_rem = {_stock_match_key(x) for x in it_51.get("removed", [])}
+    def key(s):
+        m = CODE_RE.search(str(s))
+        return m.group(1) if m else str(s).strip()
 
-    def tag_list(lst, match_keys, suffix):
-        out = []
-        for s in lst:
-            if suffix not in s and _stock_match_key(s) in match_keys:
-                out.append(f"{s}（{suffix}）")
-            else:
-                out.append(s)
-        return out
-
-    it_50["removed"] = tag_list(it_50.get("removed", []), keys_51_add, "轉入 0051")
-    it_51["added"] = tag_list(it_51.get("added", []), keys_50_rem, "自 0050 轉入")
-    it_51["removed"] = tag_list(it_51.get("removed", []), keys_50_add, "升格 0050")
-    it_50["added"] = tag_list(it_50.get("added", []), keys_51_rem, "自 0051 升格")
+    rem_50 = {key(x) for x in it_50.get("removed", [])}
+    add_51 = {key(x) for x in it_51.get("added", [])}
+    it_50["removed"] = [f"{x}（轉入 0051）" if key(x) in add_51 and "轉入 0051" not in x else x for x in it_50.get("removed", [])]
+    it_51["added"] = [f"{x}（自 0050 轉入）" if key(x) in rem_50 and "自 0050 轉入" not in x else x for x in it_51.get("added", [])]
 
 def _get_target_schedule_and_status(target_info, year, month, today):
     tid = target_info["id"]
@@ -2010,12 +1835,7 @@ def _get_target_schedule_and_status(target_info, year, month, today):
         return schedule_str, status_code, status_label
 
     schedule_str = f"預計 {month} 月中下旬公告 → 生效日依投信公告"
-    if (year, month) < (today.year, today.month):
-        status_code, status_label = "effective", "✅ 已生效"
-    elif (year, month) == (today.year, today.month) and today.day >= 15:
-        status_code, status_label = "transition", "🔥 換股確認期"
-    else:
-        status_code, status_label = "pending", "⏳ 待官方公告"
+    status_code, status_label = ("effective", "✅ 已生效") if (year, month) < (today.year, today.month) else ("pending", "⏳ 待官方公告")
     return schedule_str, status_code, status_label
 
 def _find_next_rebalance_hint(after_year, after_month):
@@ -2023,14 +1843,10 @@ def _find_next_rebalance_hint(after_year, after_month):
     for _ in range(1, 13):
         m += 1
         if m > 12:
-            m = 1
-            y += 1
+            m, y = 1, y + 1
         matched = [t["code"] for t in ETF_TRACKED_TARGETS if m in t["months"]]
         if matched:
-            return {
-                "ym_label": f"{y} 年 {m} 月",
-                "targets_str": "、".join(matched)
-            }
+            return {"ym_label": f"{y} 年 {m} 月", "targets_str": "、".join(matched)}
     return {"ym_label": "下一季", "targets_str": "依官方公告"}
 
 def build_etf_rebalance_data(existing_etf=None):
@@ -2048,8 +1864,7 @@ def build_etf_rebalance_data(existing_etf=None):
     if not isinstance(confirmed_cache, dict):
         confirmed_cache = {}
 
-    tip_official_items = []
-    ftse_batch_items = []
+    tip_official_items, ftse_batch_items = [], []
     if (IS_MORNING_BRIEF or not cache_ver_ok) and m1_m in (3, 6, 9, 12):
         tip_official_items = _fetch_tip_official_news_items(max_items=4)
         ftse_batch_items = _fetch_google_news_rss(f"{m1_m}月 {FTSE_BATCH_QUERY}", max_items=15, debug_label="FTSE_BATCH")
@@ -2069,7 +1884,6 @@ def build_etf_rebalance_data(existing_etf=None):
                 source_title = cached_entry.get("source_title", "")
                 source_url = cached_entry.get("source_url", "")
                 confirmed = True
-                print(f"[ETF Debug] {t['id']}: hit cache")
             else:
                 added, removed, source_title, source_url, confirmed = [], [], "", "", False
                 if (year, month) == (m1_y, m1_m) and (IS_MORNING_BRIEF or not cache_ver_ok):
@@ -2098,7 +1912,6 @@ def build_etf_rebalance_data(existing_etf=None):
                             "source_url": source_url,
                             "locked_at": NOW.strftime("%Y/%m/%d")
                         }
-                        print(f"[ETF Confirmed] {t['id']} -> +{added} / -{removed} ({source_title[:30]})")
 
             items.append({
                 "id": t["id"],
@@ -2119,7 +1932,6 @@ def build_etf_rebalance_data(existing_etf=None):
             })
 
         _annotate_cross_index_transfers(items)
-
         return {
             "ym": f"{year:04d}/{month:02d}",
             "title": f"{year} 年 {month} 月",
@@ -2139,11 +1951,9 @@ def build_etf_rebalance_data(existing_etf=None):
 def detect_analysis_mode(market_data):
     indices = {x.get("symbol", ""): x for x in market_data.get("indices", [])}
     adr = {x.get("symbol", ""): x for x in market_data.get("adr", [])}
-
     ixic_pct = float(indices.get("^IXIC", {}).get("change_pct", 0.0))
     sox_pct = float(indices.get("^SOX", {}).get("change_pct", 0.0))
     tsm_pct = float(adr.get("TSM", {}).get("change_pct", 0.0))
-
     triggers = []
     if abs(ixic_pct) >= 1.5:
         triggers.append(f"那斯達克 ({ixic_pct:+.2f}%)")
@@ -2151,159 +1961,64 @@ def detect_analysis_mode(market_data):
         triggers.append(f"費城半導體 ({sox_pct:+.2f}%)")
     if abs(tsm_pct) >= 2.5:
         triggers.append(f"台積電ADR ({tsm_pct:+.2f}%)")
-
     all_movers = market_data.get("mag7", []) + market_data.get("semi", []) + market_data.get("adr", [])
     top_mover = max(all_movers, key=lambda x: abs(float(x.get("change_pct", 0.0)))) if all_movers else None
-
-    if len(triggers) > 0:
-        return "STYLE_1", triggers, top_mover
-    return "STYLE_2", [], top_mover
+    return ("STYLE_1", triggers, top_mover) if triggers else ("STYLE_2", [], top_mover)
 
 def build_rule_based_brief(market_data, tw_chips, upcoming_48h):
     mode, triggers, top_mover = detect_analysis_mode(market_data)
     indices = {x.get("symbol", ""): x for x in market_data.get("indices", [])}
-    macro = {x.get("symbol", ""): x for x in market_data.get("macro", [])}
-    tx = next((x for x in market_data.get("indices", []) if "台指期" in x.get("name", "")), {})
-
-    tx_is_valid = (tx.get("price", 0) > 0) and (not tx.get("is_stale", False))
     ixic_pct = float(indices.get("^IXIC", {}).get("change_pct", 0.0))
     sox_pct = float(indices.get("^SOX", {}).get("change_pct", 0.0))
-    tx_price = int(tx.get("price", 0))
-    tx_diff = int(tx.get("diff_pts", 0))
-    tx_pct = float(tx.get("change_pct", 0.0))
-    tx_date = tx.get("trade_date", "")
-
     inst = tw_chips.get("institutional", {})
-    margin = tw_chips.get("margin", {})
     foreign_val = float(inst.get("foreign", 0.0))
     trust_val = float(inst.get("trust", 0.0))
-    twse_diff = float(margin.get("twse_diff", 0.0))
-    tpex_diff = float(margin.get("tpex_diff", 0.0))
-    twd_price = macro.get("TWD=X", {}).get("price", 0)
-    vix_pct = float(macro.get("^VIX", {}).get("change_pct", 0.0))
-
     if mode == "STYLE_1":
         lead_str = "、".join(triggers[:2])
-        is_bull = (sox_pct + ixic_pct) >= 0
-        if is_bull:
-            one_liner = f"{lead_str}強勢表態，電子權值與題材族群迎跳空攻勢"
-        else:
-            one_liner = f"{lead_str}明顯回檔，開盤留意電子權值與跳空缺口防守"
-
         mover_sym = top_mover.get("symbol", "NVDA") if top_mover else "NVDA"
         mover_name = top_mover.get("name", "指標股") if top_mover else "指標股"
         mover_pct = float(top_mover.get("change_pct", 0.0)) if top_mover else 0.0
-        tw_group = STOCK_TO_TW_GROUP.get(mover_sym, "台股電子權值與 AI 供應鏈")
-
-        points = [
-            {
-                "title": f"{mover_name}領軍族群風向",
-                "desc": f"{mover_name} ({mover_sym}) 單日波動 {mover_pct:+.2f}%，直接牽動{tw_group}表現。"
-            },
-            {
-                "title": "夜盤抗跌與開盤力道",
-                "desc": f"{tx_date}夜盤收 {tx_price:,} 點（{tx_diff:+d} 點 / {tx_pct:+.2f}%），觀察開盤後缺口支撐強弱。" if tx_is_valid else f"費半 {sox_pct:+.2f}%、那指 {ixic_pct:+.2f}%，留意開盤電子權值跳空壓力。"
-            },
-            {
-                "title": "外資現貨順勢追價觀察",
-                "desc": f"前日外資 {foreign_val:+.1f} 億、投信 {trust_val:+.1f} 億，觀察外資今日現貨是否順勢擴大買賣超。"
-            }
+        return {
+            "one_liner": f"{lead_str}表態，留意權值與供應鏈節奏",
+            "points": [
+                {"title": f"{mover_name}風向", "desc": f"{mover_name} ({mover_sym}) {mover_pct:+.2f}%，牽動{STOCK_TO_TW_GROUP.get(mover_sym, '台股權值鏈')}。"},
+                {"title": "夜盤與開盤", "desc": f"費半 {sox_pct:+.2f}%、那指 {ixic_pct:+.2f}%，觀察開盤缺口防守。"},
+                {"title": "法人追價", "desc": f"前日外資 {foreign_val:+.1f} 億、投信 {trust_val:+.1f} 億。"}
+            ]
+        }
+    next_ev = upcoming_48h[0] if upcoming_48h else {"time": "近期", "title": "重要事件"}
+    return {
+        "one_liner": f"美股震盪（那指{ixic_pct:+.2f}%），聚焦籌碼與事件",
+        "points": [
+            {"title": "內外資籌碼", "desc": f"外資 {foreign_val:+.1f} 億、投信 {trust_val:+.1f} 億。"},
+            {"title": "事件避險", "desc": f"留意 {next_ev['time']} {next_ev['title'][:18]}。"},
+            {"title": "節奏控管", "desc": "區間操作、不盲目追高。"}
         ]
-        return {"one_liner": one_liner, "points": points}
-
-    else:
-        next_ev = upcoming_48h[0] if upcoming_48h else {"time": "近期", "title": "重要總經數據公布"}
-        one_liner = f"美股區間震盪（那指{ixic_pct:+.2f}%），盤面聚焦內資籌碼與事件節奏"
-
-        points = [
-            {
-                "title": "內資籌碼與融資風向",
-                "desc": f"前日投信 {trust_val:+.1f} 億、外資 {foreign_val:+.1f} 億，上市融資 {twse_diff:+.1f} 億、上櫃 {tpex_diff:+.1f} 億，留意中小型股輪動。"
-            },
-            {
-                "title": "重大事件前夕避險節奏",
-                "desc": f"緊盯「{next_ev['time']} {next_ev['title'][:18]}」，事件揭曉前資金傾向控管部位、區間操作。"
-            },
-            {
-                "title": "匯率與波動率防禦指標",
-                "desc": f"台幣匯率 {twd_price}、VIX 變動 {vix_pct:+.2f}%，{tx_date}夜盤 {tx_diff:+d} 點，留意大型權值股穩盤力道。" if (twd_price and tx_is_valid) else f"台幣匯率 {twd_price}、VIX 變動 {vix_pct:+.2f}%，建議高出低進不盲目追高。"
-            }
-        ]
-        return {"one_liner": one_liner, "points": points}
+    }
 
 def generate_ai_brief(market_data, tw_chips, upcoming_48h, existing_brief=None):
     if not IS_MORNING_BRIEF and isinstance(existing_brief, dict) and existing_brief.get("one_liner") and existing_brief.get("points"):
         return existing_brief
-
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         return build_rule_based_brief(market_data, tw_chips, upcoming_48h)
-
-    mode, triggers, top_mover = detect_analysis_mode(market_data)
-    is_us_closed = market_data.get("market_status", {}).get("is_closed", False)
     client = genai.Client(api_key=api_key)
-
-    clean_indices = []
-    for idx_item in market_data.get("indices", []):
-        if "台指期" in idx_item.get("name", "") and idx_item.get("is_stale"):
-            clean_indices.append({"name": "台指期夜盤", "status": "最新夜盤數據尚未結算或維護中，請勿引用舊夜盤漲跌"})
-        else:
-            clean_indices.append(idx_item)
-
-    if mode == "STYLE_1":
-        style_instruction = f"""
-        【當前啟用模式：風格 1 — 盤勢與族群連動派】（觸發條件：{', '.join(triggers)}）
-- 寫作要求：昨晚美股科技／半導體指標出現顯著波動，台股開盤將由權值與供應鏈族群主導方向。
-- one_liner（22字內）：明確點出領漲或領跌指數／ADR 與台指期夜盤氣勢。
-- points（3個重點，每個標題 4-7 字、內文 35 字內）：
-          第 1 點：必須點名昨晚波動最劇烈的 1～2 檔美股個股（例如 {top_mover.get('name') if top_mover else '半導體龍頭'}）及其漲跌幅，直接點出今日台股對應的受惠或受壓族群。
-          第 2 點：結合台指期夜盤（05:00收盤）點數與漲跌（以日盤平盤參考價為基準計算），分析開盤跳空支撐或壓力。
-          第 3 點：觀察外資現貨（前日數據）今日是否順勢追價或調節電子權值。
-        """
-    else:
-        style_instruction = f"""
-        【當前啟用模式：風格 2 — 籌碼與事件避險派】（美股區間震盪：那指未達 ±1.5%、費半未達 ±2.0%、TSM ADR 未達 ±2.5%）
-- 寫作要求：昨晚美股處於區間震盪、無單邊強趨勢，今日台股重心轉向內資籌碼與重大事件前的避險節奏。禁止寫出空泛的「留意權值股表現」。
-- one_liner（22字內）：點出美股震盪格局與內資／事件觀望重心。
-- points（3個重點，每個標題 4-7 字、內文 35 字內）：
-          第 1 點：具體分析「外資、投信買賣超」與「上市／上櫃融資餘額增減」，判斷內資中小型股熱度或散戶槓桿動向。
-          第 2 點：點名「未來 48 小時即將發生的重大財經事件」（參考：{json.dumps(upcoming_48h[:2], ensure_ascii=False)}），提醒事件前夕的資金避險或押寶節奏。
-          第 3 點：結合台幣匯率、美債殖利率或 VIX 變化，給出偏多進攻、區間震盪或減碼觀望的具體節奏建議。
-        """
-
     prompt = f"""
-    你是一位專業的台股與美股戰情分析師。請根據以下最新數據與指定模式產出繁體中文盤前摘要：
-    {style_instruction}
-
-    【最新市場數據】
-- 美股是否休市：{"是（昨晚美股休市，聚焦台股內資與事件節奏）" if is_us_closed else "否（正常交易）"}
-- 四大指數與台指期夜盤：{json.dumps(clean_indices, ensure_ascii=False)}
-- 科技七巨頭：{json.dumps(market_data.get('mag7', []), ensure_ascii=False)}
-- 半導體指標股：{json.dumps(market_data.get('semi', []), ensure_ascii=False)}
-- 台灣 ADR：{json.dumps(market_data.get('adr', []), ensure_ascii=False)}
-- 宏觀與匯率：{json.dumps(market_data.get('macro', []), ensure_ascii=False)}
-- 台股籌碼與融資：{json.dumps(tw_chips, ensure_ascii=False)}
-
-    請嚴格回傳純 JSON 格式（不要包含 markdown 標記），包含兩個欄位：
-1. "one_liner": 字串（不超過 22 字）
-2. "points": 陣列（包含 3 個物件，每個物件只有 "title" 與 "desc" 兩個字串欄位）
+    請依以下最新市場數據產出繁體中文盤前摘要，嚴格回傳純 JSON：
+    {{"one_liner": "22字內", "points": [{{"title": "...", "desc": "..."}}, {{"title": "...", "desc": "..."}}, {{"title": "...", "desc": "..."}}]}}
+    指數：{json.dumps(market_data.get('indices', []), ensure_ascii=False)}
+    籌碼：{json.dumps(tw_chips, ensure_ascii=False)}
+    事件：{json.dumps(upcoming_48h[:2], ensure_ascii=False)}
     """
-
-    candidate_models = [
-        "gemini-3.5-flash-lite",
-        "gemini-2.5-flash",
-        "gemini-2.5-flash-lite"
-    ]
-    for m_name in candidate_models:
+    for m_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"]:
         try:
-            response = client.models.generate_content(model=m_name, contents=prompt)
-            text = response.text.strip().removeprefix("```json").removesuffix("```").strip()
+            resp = client.models.generate_content(model=m_name, contents=prompt)
+            text = resp.text.strip().removeprefix("```json").removesuffix("```").strip()
             parsed = json.loads(text)
             if parsed.get("one_liner") and isinstance(parsed.get("points"), list) and len(parsed["points"]) >= 3:
                 return parsed
         except Exception as e:
             print(f"模型 {m_name} 呼叫失敗: {e}")
-
     return build_rule_based_brief(market_data, tw_chips, upcoming_48h)
 
 def sanitize_json_obj(obj):
