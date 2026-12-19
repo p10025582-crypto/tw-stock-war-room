@@ -91,8 +91,8 @@
         <button onclick="switchTab('valuation', this)" id="btn-valuation" class="tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
           📈 上市本益比與外資持股比例
         </button>
-        <button onclick="switchTab('earnings', this)" id="btn-earnings" class="tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
-          🔗 財報與台股供應鏈
+        <button onclick="switchTab('etf', this)" id="btn-etf" class="tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
+          🔄 重量級指數/ETF變動資訊
         </button>
         <button onclick="switchTab('guide', this)" id="btn-guide" class="tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
           ℹ️ 儀表板功能簡介
@@ -227,7 +227,7 @@
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-xl sm:text-2xl font-black text-white">雙週財經重要行事曆（當週 W1 ＋ 下週 W2）</h2>
-          <p class="text-[15px] sm:text-base text-slate-300 mt-1">所有時間皆已自動換算為「台灣時間 (24小時制)」，依時間先後由上往下排列。</p>
+          <p class="text-[15px] sm:text-base text-slate-300 mt-1">所有時間皆已自動換算為「台灣時間 (24小時制)」，並已納入 MSCI／富時換股公告與生效日。</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="filterCalendar('all', this)" class="cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950">全部顯示</button>
@@ -292,10 +292,10 @@
           </div>
           <div class="flex items-center gap-2.5 flex-wrap">
             <button onclick="switchValChart('pe', this)" id="val-btn-pe" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">
-1. 上市本益比 (P/E)
+              1. 上市本益比 (P/E)
             </button>
             <button onclick="switchValChart('foreign_pct', this)" id="val-btn-foreign_pct" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
-2. 外資持股比例 (%)
+              2. 外資持股比例 (%)
             </button>
           </div>
         </div>
@@ -327,12 +327,61 @@
       </div>
     </section>
 
-    <section id="tab-earnings" class="hidden space-y-5">
-      <div class="card-bg rounded-2xl p-4 sm:p-5">
-        <h2 class="text-xl sm:text-2xl font-black text-white">美股關鍵財報與台股供應鏈連動對照</h2>
-        <p class="text-[15px] sm:text-base text-slate-300 mt-1">點擊卡片可展開或收合受惠族群與台股代表性標的。</p>
+    <section id="tab-etf" class="hidden space-y-5">
+      <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-bold">雙月滾動視窗</span>
+              <h2 class="text-xl sm:text-2xl font-black text-white">🔄 重量級指數/ETF變動資訊</h2>
+            </div>
+            <p class="text-[14px] sm:text-[15px] text-slate-300 mt-1">
+              每月 1 日自動滾動翻頁（當月＋次月）；每日 07:00 偵測官方公告，<strong class="text-amber-300">僅顯示已確認名單</strong>（不列市場猜測或候補名單）。
+            </p>
+          </div>
+          <span id="etf-window-badge" class="text-xs sm:text-sm px-3 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 font-mono-num shrink-0">
+            當前視窗：-- ＋ --
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-800/80">
+          <button onclick="filterEtf('all', this)" class="etf-filter px-3.5 py-1.5 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 transition">全部顯示</button>
+          <button onclick="filterEtf('active', this)" class="etf-filter px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">🔥 只看進行中/已公告</button>
+          <button onclick="filterEtf('MSCI', this)" class="etf-filter px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">外資 MSCI</button>
+          <button onclick="filterEtf('FTSE_HD', this)" class="etf-filter px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition">富時 / 高股息</button>
+        </div>
       </div>
-      <div id="earnings-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <div id="etf-dual-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+
+      <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-lg font-black text-amber-400">📋 8 組核心標的換股月份速查表</h3>
+          <span class="text-xs text-slate-400">常駐參考（不含預測名單）</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-700 text-amber-300">
+                <th class="py-2 pr-3 whitespace-nowrap">追蹤標的</th>
+                <th class="py-2 px-3 whitespace-nowrap">對應指數</th>
+                <th class="py-2 px-3 whitespace-nowrap">例行換股月份</th>
+                <th class="py-2 pl-3">盤勢節奏特色</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/80 text-slate-200">
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">MSCI 台灣指數</td><td class="py-2.5 px-3">MSCI 台灣指數</td><td class="py-2.5 px-3 font-mono-num text-amber-300">2、5、8、11 月</td><td class="py-2.5 pl-3">生效日最後一盤（13:25）爆量</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0050 / 006208</td><td class="py-2.5 px-3">富時臺灣 50</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td><td class="py-2.5 pl-3">首週五公告、第三週五盤後生效</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0051</td><td class="py-2.5 px-3">富時臺灣中型 100</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td><td class="py-2.5 pl-3">搭配 0050 觀察中大型股升降</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0052</td><td class="py-2.5 px-3">富時臺灣資訊科技</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td><td class="py-2.5 pl-3">高度集中半導體與 AI 權值股</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0056</td><td class="py-2.5 px-3">富時臺灣高股息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">6、12 月</td><td class="py-2.5 pl-3">5 天過渡期引發投信連續買賣超</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">00878</td><td class="py-2.5 px-3">MSCI 臺灣 ESG 永續高股息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">5、11 月</td><td class="py-2.5 pl-3">與 00919 等高息股重疊度高</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">00919</td><td class="py-2.5 px-3">臺灣精選高息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">5、12 月</td><td class="py-2.5 pl-3">對中小型高息股拉抬／調節明顯</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">00929</td><td class="py-2.5 px-3">特選臺灣科技優息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">6 月</td><td class="py-2.5 pl-3">一年集中換股一次，衝擊電子股</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <section id="tab-guide" class="hidden space-y-5">
@@ -357,21 +406,21 @@
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 1 分頁</div>
                   <div class="font-bold text-white mt-0.5">📊 每日盤前早報</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日兩次更新（ <strong>07:00 盤前早報版</strong> 與 <strong>15:30 盤後籌碼更新版</strong>）</td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日兩次更新（<strong>07:00 盤前早報版</strong> 與 <strong>15:30 盤後籌碼更新版</strong>）</td>
               </tr>
               <tr>
                 <td class="py-3 pr-4 whitespace-nowrap align-top">
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 2 分頁</div>
                   <div class="font-bold text-white mt-0.5">📅 雙週財經行事曆</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日隨日期推進狀態，<strong>每週日 20:00</strong> 跨週滾動更新</td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日隨日期推進狀態，<strong>每週日 20:00</strong> 跨週滾動（已含 MSCI／富時換股日）</td>
               </tr>
               <tr>
                 <td class="py-3 pr-4 whitespace-nowrap align-top">
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 3 分頁</div>
                   <div class="font-bold text-white mt-0.5">🖼️ 台股盤後資訊</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日 17:40 產出並同步最新圖卡</td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日 <strong>17:40</strong> 產出並同步最新圖卡</td>
               </tr>
               <tr>
                 <td class="py-3 pr-4 whitespace-nowrap align-top">
@@ -383,9 +432,9 @@
               <tr>
                 <td class="py-3 pr-4 whitespace-nowrap align-top">
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 5 分頁</div>
-                  <div class="font-bold text-white mt-0.5">🔗 財報與台股供應鏈</div>
+                  <div class="font-bold text-white mt-0.5">🔄 重量級指數/ETF變動資訊</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top"><strong>靜態參考，不會每日自動變動</strong></td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日 <strong>07:00</strong> 自動偵測公告，每月 <strong>1 日</strong>跨月滾動</td>
               </tr>
             </tbody>
           </table>
@@ -395,7 +444,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
           <div class="text-base sm:text-[17px] font-black text-amber-400">第 1 分頁｜📊 每日盤前早報</div>
-          <p class="text-sm text-slate-300 font-mono-num">更新：每日兩次更新（ 07:00 盤前早報版 與 15:30 盤後籌碼更新版）</p>
+          <p class="text-sm text-slate-300 font-mono-num">更新：每日兩次更新（07:00 盤前早報版 與 15:30 盤後籌碼更新版）</p>
           <ul class="text-[15px] text-slate-200 space-y-1.5 leading-relaxed pt-1">
             <li>1. 07:00 早報時段：彙整凌晨美股、台指期夜盤、宏觀風向、未來 48 小時重要事件倒數、AI 盤勢定調與看盤重點，並附上「小綾談世界財經」重點摘錄。</li>
             <li>2. 15:30 盤後時段更新：台股三大法人買賣超。</li>
@@ -406,7 +455,7 @@
           <div class="text-base sm:text-[17px] font-black text-amber-400">第 2 分頁｜📅 雙週財經行事曆</div>
           <p class="text-sm text-slate-300 font-mono-num">更新：每日推進狀態，每週日 20:00 跨週滾動</p>
           <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
-            呈現當週（W1）與下週（W2）財經時程，支援全部、決戰日與財報／營收篩選。
+            呈現當週（W1）與下週（W2）重要經濟數據與事件，並自動納入 <strong>MSCI 台灣指數調整生效日</strong>及<strong>富時指數（0050／0051／0052／0056）公告與生效日</strong>。
           </p>
         </div>
 
@@ -427,10 +476,13 @@
         </div>
 
         <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2 md:col-span-2">
-          <div class="text-base sm:text-[17px] font-black text-amber-400">第 5 分頁｜🔗 財報與台股供應鏈</div>
-          <p class="text-sm text-slate-300 font-mono-num">更新：靜態參考，不會每日自動變動</p>
+          <div class="text-base sm:text-[17px] font-black text-amber-400">第 5 分頁｜🔄 重量級指數/ETF變動資訊</div>
+          <p class="text-sm text-slate-300 font-mono-num">更新：每日 07:00 自動偵測公告，每月 1 日跨月滾動</p>
           <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
-            整理美股關鍵財報與指標公司對應的台股受惠族群，點擊卡片可展開或收合連動標的。
+            採「當月＋次月」雙月滾動視窗，追蹤 MSCI 台灣指數及 7 組核心 ETF（0050/006208、0051、0052、0056、00878、00919、00929）。未到公告日前顯示「待官方公告」，不採納市場猜測或候補名單。
+          </p>
+          <p class="text-sm text-amber-300/90 leading-relaxed pt-1 border-t border-slate-800/80">
+            💡 籌碼解讀提醒：換股過渡期間，投信買賣超與生效日尾盤（13:25）量能可能因被動調整而放大，判讀籌碼時建議搭配本頁時程對照。
           </p>
         </div>
       </div>
@@ -468,8 +520,8 @@
     }
 
     const FALLBACK_DATA = {
-      updated_at: "2026/12/10 15:32",
-      version_label: "盤後籌碼更新版",
+      updated_at: "2026/12/19 07:00",
+      version_label: "盤前早報版",
       ai_brief: {
         one_liner: "費半狂飆3.29%帶動夜盤走高，台股半導體供應鏈蓄勢待發",
         points: [
@@ -479,39 +531,34 @@
         ]
       },
       channel_brief: {
-        title: "外資連 4 天賣超 1,126 億、成交量縮到 5,395 億｜明天 Fed、博通、...",
-        published_md: "12/09",
-        url: "http://www.youtube.com/watch?v=vDE7GYbajTw",
-        market_group: "台股加權指數下跌 343 點收在 38,633 點，成交量縮至近兩個月少見的 5,395 億元；電子權值股遭逢賣壓，資金轉向網通、資安及 11 月營收亮眼個股。",
-        news_chips: "外資連續 4 天累計賣超 1,126 億元且賣幅擴大，台指期淨空單逼近 10 萬口；市場一度傳出 AI 伺服器出貨可能因美方審查延遲，隨後遭經濟部澄清。",
-        watch_points: "明（10）日將迎來 Fed 利率決策、博通財報、輝達 10-Q 季報及台積電除息等超級星期四關鍵事件，消息公布前宜保守不追高。"
+        title: "等待每日 07:00 自動同步最新一集",
+        published_md: "",
+        url: "https://www.youtube.com/channel/UC0SDKT4nH1JRYfPsAJV02yQ",
+        market_group: "尚未取得最新影片摘要。",
+        news_chips: "將於每日 07:00 更新任務自動擷取最新一集重點。",
+        watch_points: "可點擊上方頻道連結前往 YouTube 查看最新解析。"
       },
       us_market: {
         market_status: { is_closed: false, last_trade_date: "", label: "" },
-        indices: [
-          { symbol: "^DJI", name: "道瓊指數", price: 50774.94, change_pct: 0.22 },
-          { symbol: "^GSPC", name: "S&P 500", price: 7297.49, change_pct: 0.19 },
-          { symbol: "^IXIC", name: "那斯達克", price: 24129.50, change_pct: 0.31 },
-          { symbol: "^SOX", name: "費城半導體", price: 9186.71, change_pct: 3.29 },
-          { symbol: "TXN · 夜盤", name: "台指期夜盤", price: 39695, change_pct: 2.77, diff_pts: 1071 }
-        ],
-        mag7: [], semi: [], adr: [],
-        macro: [
-          { name: "布蘭特原油", price: 71.20, change_pct: 0.35 }
-        ]
+        indices: [], mag7: [], semi: [], adr: [], macro: []
       },
       tw_chips: {
-        date: "12/10", is_closed: false, status_label: "12/10 盤後結算",
-        institutional: { foreign: -83.0, trust: 12.6, dealer: -4.6, total: -75.0 },
-        margin: { date: "12/09", status_label: "12/09 數據 (當日約 21:30 公布)", twse_balance: 4292, twse_diff: 1.1, tpex_balance: 1335.7, tpex_diff: 12.9 }
+        date: "12/18", is_closed: false, status_label: "12/18 盤後結算",
+        institutional: { foreign: 0.0, trust: 0.0, dealer: 0.0, total: 0.0 },
+        margin: { date: "12/18", status_label: "最新結算", twse_balance: 0, twse_diff: 0, tpex_balance: 0, tpex_diff: 0 }
       },
       market_valuation: {
-        updated_date: "12/09",
+        updated_date: "12/18",
         foreign_holding: { current: 54.11, diff: -0.04, min60: 54.11, max60: 55.98, trillion_ntd: 54.17 },
         pe: { current: 18.75, diff: 0.51, min60: 16.02, max60: 22.04 },
-        history: [{ date: "2026-12-09", md: "12/09", foreign_pct: 54.11, foreign_trillion: 54.17, pe: 18.75 }]
+        history: [{ date: "2026-12-18", md: "12/18", foreign_pct: 54.11, foreign_trillion: 54.17, pe: 18.75 }]
       },
-      upcoming_48h: [], calendar_weeks: [], earnings_chain: []
+      upcoming_48h: [],
+      calendar_weeks: [],
+      etf_rebalance: {
+        m1: { ym: "2026/12", title: "2026 年 12 月", is_current: true, items: [], next_hint: { ym_label: "2027 年 2 月", targets_str: "MSCI 台灣指數" } },
+        m2: { ym: "2027/01", title: "2027 年 1 月", is_current: false, items: [], next_hint: { ym_label: "2027 年 2 月", targets_str: "MSCI 台灣指數" } }
+      }
     };
 
     function safeNum(val, fallback = 0) {
@@ -567,6 +614,113 @@
           </li>
         `).join("");
       }
+    }
+
+    let currentEtfFilter = 'all';
+
+    function renderEtfTab(etfData, filterType = 'all') {
+      const data = (etfData && etfData.m1 && etfData.m2) ? etfData : FALLBACK_DATA.etf_rebalance;
+      const badge = document.getElementById("etf-window-badge");
+      if (badge) {
+        badge.textContent = `當前視窗：${data.m1.ym} (當月) ＋ ${data.m2.ym} (次月)`;
+      }
+
+      const container = document.getElementById("etf-dual-grid");
+      if (!container) return;
+
+      const statusBadgeCls = (code) => {
+        if (code === 'effective') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        if (code === 'transition') return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+        if (code === 'announced') return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+        return 'bg-slate-800 text-slate-300 border-slate-700';
+      };
+
+      const renderMonthColumn = (block) => {
+        const rawItems = Array.isArray(block.items) ? block.items : [];
+        const filtered = rawItems.filter(it => {
+          if (filterType === 'active') return it.status_code !== 'pending' || it.confirmed;
+          if (filterType === 'MSCI') return it.category === 'MSCI';
+          if (filterType === 'FTSE_HD') return it.category === 'FTSE' || it.category === 'HIGH_DIV';
+          return true;
+        });
+
+        let bodyHtml = "";
+        if (rawItems.length === 0) {
+          const hint = block.next_hint || { ym_label: "下一季", targets_str: "依官方公告" };
+          bodyHtml = `
+            <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 space-y-3 text-center">
+              <div class="text-base font-bold text-slate-200">本月無例行換股排程</div>
+              <p class="text-sm text-slate-400">追蹤的 1 指數 ＋ 7 組核心 ETF 於本月皆無例行定期審核。</p>
+              <div class="pt-3 border-t border-slate-800/80 text-sm text-left">
+                <div class="text-amber-400 font-bold mb-1">⏭ 下一波換股預告：${hint.ym_label}</div>
+                <div class="text-slate-300">${hint.targets_str}</div>
+              </div>
+            </div>
+          `;
+        } else if (filtered.length === 0) {
+          bodyHtml = `<div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 text-sm text-slate-400 text-center">此篩選條件下無符合標的。</div>`;
+        } else {
+          bodyHtml = filtered.map(it => {
+            const addedHtml = it.confirmed && it.added && it.added.length > 0
+              ? it.added.map(s => `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-medium">${s}</span>`).join("")
+              : `<span class="text-xs text-slate-400 italic">尚未公告（待官方公布）</span>`;
+            const removedHtml = it.confirmed && it.removed && it.removed.length > 0
+              ? it.removed.map(s => `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-medium">${s}</span>`).join("")
+              : `<span class="text-xs text-slate-400 italic">尚未公告（待官方公布）</span>`;
+
+            return `
+              <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-base sm:text-[17px] font-black text-white">${it.code}</div>
+                    <div class="text-xs text-slate-400">${it.index_name}</div>
+                  </div>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full border font-bold shrink-0 ${statusBadgeCls(it.status_code)}">${it.status_label}</span>
+                </div>
+                <div class="text-xs sm:text-sm font-mono-num text-amber-300/95 bg-slate-950/60 border border-slate-800/80 rounded-lg px-2.5 py-1.5">
+                  ${it.schedule}
+                </div>
+                <div class="space-y-1.5 pt-1 text-sm">
+                  <div class="flex items-start gap-2 flex-wrap">
+                    <span class="text-xs font-bold text-rose-400 shrink-0 mt-0.5">➕ 正式納入：</span>
+                    <div class="flex flex-wrap gap-1.5">${addedHtml}</div>
+                  </div>
+                  <div class="flex items-start gap-2 flex-wrap">
+                    <span class="text-xs font-bold text-emerald-400 shrink-0 mt-0.5">➖ 正式剔除：</span>
+                    <div class="flex flex-wrap gap-1.5">${removedHtml}</div>
+                  </div>
+                </div>
+                ${it.note ? `<div class="text-xs text-slate-400 pt-1 border-t border-slate-800/70">📌 ${it.note}</div>` : ''}
+              </div>
+            `;
+          }).join("");
+        }
+
+        return `
+          <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-3.5 ${block.is_current ? 'border-amber-500/40' : ''}">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+              <h3 class="text-lg font-black ${block.is_current ? 'text-amber-400' : 'text-slate-200'}">
+                📅 ${block.title}（${block.is_current ? '當月' : '次月'}）
+              </h3>
+              <span class="text-xs font-mono-num px-2 py-0.5 rounded bg-slate-800 text-slate-300">${rawItems.length} 組排程</span>
+            </div>
+            <div class="space-y-3">${bodyHtml}</div>
+          </div>
+        `;
+      };
+
+      container.innerHTML = renderMonthColumn(data.m1) + renderMonthColumn(data.m2);
+    }
+
+    function filterEtf(type, btnEl) {
+      currentEtfFilter = type;
+      document.querySelectorAll('.etf-filter').forEach(btn => {
+        btn.className = "etf-filter px-3.5 py-1.5 rounded-xl text-sm font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition";
+      });
+      if (btnEl) {
+        btnEl.className = "etf-filter px-3.5 py-1.5 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 transition";
+      }
+      renderEtfTab(currentData.etf_rebalance || FALLBACK_DATA.etf_rebalance, type);
     }
 
     function renderDashboard(data) {
@@ -718,27 +872,9 @@
       `).join("");
 
       renderChannelBrief(data.channel_brief);
-
       renderCalendar(pickList(data.calendar_weeks, FALLBACK_DATA.calendar_weeks), 'all');
-
-      const chains = pickList(data.earnings_chain, FALLBACK_DATA.earnings_chain);
-      document.getElementById("earnings-list").innerHTML = chains.map((c, idx) => `
-        <div class="card-bg rounded-2xl p-4 sm:p-5 cursor-pointer hover:border-amber-500/50 transition" onclick="toggleChain(${idx})">
-          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
-            <h3 class="text-lg font-black text-white">${c.us_stock || c.company || ''}</h3>
-            <span class="text-xs sm:text-sm font-mono-num px-2.5 py-0.5 rounded bg-slate-800 text-amber-400">${c.schedule || c.time || ''}</span>
-          </div>
-          <p class="text-[15px] text-slate-200 leading-relaxed mb-3.5">${c.focus || ''}</p>
-          <div id="chain-detail-${idx}" class="bg-slate-900/95 border border-slate-800 rounded-xl p-3.5">
-            <div class="text-sm font-bold text-amber-400 mb-2.5">↳ 連動台股族群：</div>
-            <div class="flex flex-wrap gap-2">
-              ${(c.tw_stocks || c.stocks || []).map(s => `<span class="px-3 py-1 rounded-lg bg-slate-800 text-slate-100 text-sm font-medium">${s}</span>`).join("")}
-            </div>
-          </div>
-        </div>
-      `).join("");
-
       renderValuationTab(data.market_valuation || FALLBACK_DATA.market_valuation);
+      renderEtfTab(data.etf_rebalance || FALLBACK_DATA.etf_rebalance, currentEtfFilter);
     }
 
     let activeValMetric = 'pe';
@@ -1039,13 +1175,8 @@
       renderCalendar(pickList(currentData.calendar_weeks, FALLBACK_DATA.calendar_weeks), type);
     }
 
-    function toggleChain(idx) {
-      const el = document.getElementById(`chain-detail-${idx}`);
-      if (el) el.classList.toggle('hidden');
-    }
-
     function switchTab(tab, btnEl) {
-      ['brief', 'calendar', 'afterhours', 'valuation', 'earnings', 'guide'].forEach(t => {
+      ['brief', 'calendar', 'afterhours', 'valuation', 'etf', 'guide'].forEach(t => {
         const panel = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`btn-${t}`);
         if (panel) panel.classList.add('hidden');
@@ -1061,6 +1192,9 @@
       }
       if (tab === 'valuation') {
         renderValSvgChart(activeValMetric);
+      }
+      if (tab === 'etf') {
+        renderEtfTab(currentData.etf_rebalance || FALLBACK_DATA.etf_rebalance, currentEtfFilter);
       }
     }
 
