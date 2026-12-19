@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/19 13:40",
+  "updated_at": "2026/12/19 13:53",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -867,8 +867,8 @@
     }
   ],
   "etf_rebalance": {
-    "cache_version": "v5_force_retry",
-    "updated_at": "2026/12/19 12:09",
+    "cache_version": "v5_tip_official_and_gnews",
+    "updated_at": "2026/12/19 13:53",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -884,13 +884,13 @@
           "status_label": "✅ 已生效",
           "confirmed": true,
           "added": [
-            "台塑"
+            "台塑(1301)"
           ],
           "removed": [
-            "京元電"
+            "京元電(2449)"
           ],
-          "source_title": "0050換股了！增台塑、刪京元電 0056五進五出、12/18生效 - TVBS新聞",
-          "source_url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB3RkpPN3lWdW1JT1A5RGJHMlNzLUF1M0tpUkg4Y2hnZV9RUFhJbUNJc1MxY0tqa3c2dXVlVTh1eldrOU9paWI3b3doRmJJYjg?oc=5",
+          "source_title": "台灣高股息指數成分股刪除聯發科！ 台灣50指數新增台塑、剔除京元電 - 知新聞",
+          "source_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5WemVheURpdlRWbGh2dC1sWG5kM0JJSnI1bUxPSjhIalNlS2hjZ2FZbDJUeC04VVJ6MFYwYWFhY3ZtMnNuN29VV3ZJNWJsQnp4V1luajRla1BUeTdGSW1oeU1CWEpmUm1WRC11X251MA?oc=5",
           "official_url": "https://www.taiwanindex.com.tw/news",
           "official_label": "臺灣指數公司公告",
           "note": "首週五公告、第三週五盤後生效"
@@ -980,13 +980,13 @@
       "2026-12_0050": {
         "confirmed": true,
         "added": [
-          "台塑"
+          "台塑(1301)"
         ],
         "removed": [
-          "京元電"
+          "京元電(2449)"
         ],
-        "source_title": "0050換股了！增台塑、刪京元電 0056五進五出、12/18生效 - TVBS新聞",
-        "source_url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB3RkpPN3lWdW1JT1A5RGJHMlNzLUF1M0tpUkg4Y2hnZV9RUFhJbUNJc1MxY0tqa3c2dXVlVTh1eldrOU9paWI3b3doRmJJYjg?oc=5",
+        "source_title": "台灣高股息指數成分股刪除聯發科！ 台灣50指數新增台塑、剔除京元電 - 知新聞",
+        "source_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5WemVheURpdlRWbGh2dC1sWG5kM0JJSnI1bUxPSjhIalNlS2hjZ2FZbDJUeC04VVJ6MFYwYWFhY3ZtMnNuN29VV3ZJNWJsQnp4V1luajRla1BUeTdGSW1oeU1CWEpmUm1WRC11X251MA?oc=5",
         "locked_at": "2026/12/19"
       }
     }
