@@ -336,7 +336,7 @@
               <h2 class="text-xl sm:text-2xl font-black text-white">🔄 重量級指數/ETF變動資訊</h2>
             </div>
             <p class="text-[14px] sm:text-[15px] text-slate-300 mt-1">
-              每月 1 日自動滾動翻頁（當月＋次月）；每日 07:00 偵測官方公告，<strong class="text-amber-300">僅顯示已確認名單</strong>（不列市場猜測或候補名單）。
+              每月 1 日自動滾動翻頁（當月＋次月）；每日 07:00 偵測官方公告，<strong class="text-amber-300">僅顯示已確認名單</strong>（不放候補名單，附上來源連結供核對）。
             </p>
           </div>
           <span id="etf-window-badge" class="text-xs sm:text-sm px-3 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 font-mono-num shrink-0">
@@ -357,7 +357,7 @@
       <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h3 class="text-lg font-black text-amber-400">📋 8 組核心標的換股月份速查表</h3>
-          <span class="text-xs text-slate-400">常駐參考（不含預測名單）</span>
+          <span class="text-xs text-slate-400">常駐參考（不含候補／預測名單）</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-sm">
@@ -479,7 +479,7 @@
           <div class="text-base sm:text-[17px] font-black text-amber-400">第 5 分頁｜🔄 重量級指數/ETF變動資訊</div>
           <p class="text-sm text-slate-300 font-mono-num">更新：每日 07:00 自動偵測公告，每月 1 日跨月滾動</p>
           <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
-            採「當月＋次月」雙月滾動視窗，追蹤 MSCI 台灣指數及 7 組核心 ETF（0050/006208、0051、0052、0056、00878、00919、00929）。未到公告日前顯示「待官方公告」，不採納市場猜測或候補名單。
+            採「當月＋次月」雙月滾動視窗，追蹤 MSCI 台灣指數及 7 組核心 ETF（0050/006208、0051、0052、0056、00878、00919、00929）。僅顯示官方已確認的增刪名單（不放候補名單），並附新聞來源連結與官方查詢入口供核對。
           </p>
           <p class="text-sm text-amber-300/90 leading-relaxed pt-1 border-t border-slate-800/80">
             💡 籌碼解讀提醒：換股過渡期間，投信買賣超與生效日尾盤（13:25）量能可能因被動調整而放大，判讀籌碼時建議搭配本頁時程對照。
@@ -661,12 +661,24 @@
           bodyHtml = `<div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 text-sm text-slate-400 text-center">此篩選條件下無符合標的。</div>`;
         } else {
           bodyHtml = filtered.map(it => {
+            const emptyText = (it.status_code === 'pending')
+              ? '尚未公告（待官方公布）'
+              : '已過公告日／已生效，自動擷取暫無完整明細（請點右下角查閱）';
+
             const addedHtml = it.confirmed && it.added && it.added.length > 0
               ? it.added.map(s => `<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-medium">${s}</span>`).join("")
-              : `<span class="text-xs text-slate-400 italic">尚未公告（待官方公布）</span>`;
+              : `<span class="text-xs text-slate-400 italic">${emptyText}</span>`;
             const removedHtml = it.confirmed && it.removed && it.removed.length > 0
               ? it.removed.map(s => `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-medium">${s}</span>`).join("")
-              : `<span class="text-xs text-slate-400 italic">尚未公告（待官方公布）</span>`;
+              : `<span class="text-xs text-slate-400 italic">${it.status_code === 'pending' ? '尚未公告（待官方公布）' : '請點右下角官方入口核對'}</span>`;
+
+            const sourceHtml = (it.confirmed && it.source_url && it.source_title)
+              ? `<a href="${it.source_url}" target="_blank" rel="noopener noreferrer" class="text-xs text-sky-400 hover:text-sky-300 underline truncate block max-w-full">📰 來源：${it.source_title}</a>`
+              : '';
+
+            const officialHtml = it.official_url
+              ? `<a href="${it.official_url}" target="_blank" rel="noopener noreferrer" class="text-xs text-amber-300 hover:text-amber-200 underline shrink-0 whitespace-nowrap">${it.official_label || '官方公告'} →</a>`
+              : '';
 
             return `
               <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-4 space-y-2.5">
@@ -690,7 +702,11 @@
                     <div class="flex flex-wrap gap-1.5">${removedHtml}</div>
                   </div>
                 </div>
-                ${it.note ? `<div class="text-xs text-slate-400 pt-1 border-t border-slate-800/70">📌 ${it.note}</div>` : ''}
+                ${sourceHtml}
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/70">
+                  <span class="text-xs text-slate-400 truncate">📌 ${it.note || ''}</span>
+                  ${officialHtml}
+                </div>
               </div>
             `;
           }).join("");
