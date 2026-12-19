@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/19 13:53",
+  "updated_at": "2026/12/19 14:14",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -867,8 +867,8 @@
     }
   ],
   "etf_rebalance": {
-    "cache_version": "v5_tip_official_and_gnews",
-    "updated_at": "2026/12/19 13:53",
+    "cache_version": "v6_tip_pdf_first",
+    "updated_at": "2026/12/19 14:14",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -882,15 +882,11 @@
           "schedule": "公告 12/04 → 生效 12/18 13:30",
           "status_code": "effective",
           "status_label": "✅ 已生效",
-          "confirmed": true,
-          "added": [
-            "台塑(1301)"
-          ],
-          "removed": [
-            "京元電(2449)"
-          ],
-          "source_title": "台灣高股息指數成分股刪除聯發科！ 台灣50指數新增台塑、剔除京元電 - 知新聞",
-          "source_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5WemVheURpdlRWbGh2dC1sWG5kM0JJSnI1bUxPSjhIalNlS2hjZ2FZbDJUeC04VVJ6MFYwYWFhY3ZtMnNuN29VV3ZJNWJsQnp4V1luajRla1BUeTdGSW1oeU1CWEpmUm1WRC11X251MA?oc=5",
+          "confirmed": false,
+          "added": [],
+          "removed": [],
+          "source_title": "",
+          "source_url": "",
           "official_url": "https://www.taiwanindex.com.tw/news",
           "official_label": "臺灣指數公司公告",
           "note": "首週五公告、第三週五盤後生效"
@@ -952,8 +948,8 @@
           "index_name": "臺灣精選高息指數",
           "category": "HIGH_DIV",
           "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
-          "status_code": "transition",
-          "status_label": "🔥 換股確認期",
+          "status_code": "pending",
+          "status_label": "⏳ 待官方公告",
           "confirmed": false,
           "added": [],
           "removed": [],
@@ -976,19 +972,6 @@
         "targets_str": "MSCI 台灣指數"
       }
     },
-    "confirmed_cache": {
-      "2026-12_0050": {
-        "confirmed": true,
-        "added": [
-          "台塑(1301)"
-        ],
-        "removed": [
-          "京元電(2449)"
-        ],
-        "source_title": "台灣高股息指數成分股刪除聯發科！ 台灣50指數新增台塑、剔除京元電 - 知新聞",
-        "source_url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5WemVheURpdlRWbGh2dC1sWG5kM0JJSnI1bUxPSjhIalNlS2hjZ2FZbDJUeC04VVJ6MFYwYWFhY3ZtMnNuN29VV3ZJNWJsQnp4V1luajRla1BUeTdGSW1oeU1CWEpmUm1WRC11X251MA?oc=5",
-        "locked_at": "2026/12/19"
-      }
-    }
+    "confirmed_cache": {}
   }
 }
