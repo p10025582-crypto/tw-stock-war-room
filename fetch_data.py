@@ -198,7 +198,7 @@ DEFAULT_EARNINGS_CHAIN = [
     }
 ]
 
-ETF_CACHE_VERSION = "v9_date_window_no_change_schedule"
+ETF_CACHE_VERSION = "v10_00878_5_11_00919_eff_date"
 FTSE_BATCH_QUERY = "臺灣指數公司 富時 臺灣50 臺灣中型100 納入 刪除"
 SPECULATIVE_KEYWORDS = ["預測", "預估", "點名", "有望", "潛在", "搶先看", "猜測", "搶卡位", "有望納入"]
 CODE_RE = re.compile(r"\b(\d{4,6}[A-Z]?)\b")
@@ -278,7 +278,7 @@ ETF_TRACKED_TARGETS = [
         "code": "00878",
         "index_name": "MSCI 臺灣 ESG 永續高股息",
         "category": "HIGH_DIV",
-        "months": [5, 6, 11, 12],
+        "months": [5, 11],
         "query": "00878 國泰永續高股息 換股 納入 刪除",
         "official_url": "https://www.cathaysite.com.tw/ETF/detail/BP",
         "official_label": "國泰投信官網",
@@ -1569,7 +1569,7 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
 
     return calendar_weeks, upcoming_48h
 
-# ==================== ETF 換股資訊抓取（v9_date_window_no_change_schedule） ====================
+# ==================== ETF 換股資訊抓取（v10_00878_5_11_00919_eff_date） ====================
 
 def _safe_get(url, timeout=12, **kwargs):
     try:
@@ -1726,11 +1726,15 @@ def _parse_official_notice(text, index_name=None):
         return f"{m_obj.group(1)}-{int(m_obj.group(2)):02d}-{int(m_obj.group(3)):02d}" if m_obj else None
 
     announce = _d(re.search(_DATE + r"\s*臺灣指數公司公布", flat)) or _d(re.search(_DATE, flat))
-    m_eff = re.search(r"自\s*" + _DATE + r"[^。]{0,20}交易結束後生效", flat)
-    effective = _d(m_eff)
-    effective_time = "13:30" if effective else None
-    if not effective:
-        effective = _d(re.search(r"自\s*" + _DATE + r"起生效", flat))
+
+    # 優先抓「亦即自 YYYY年M月D日起生效」或「自 YYYY年M月D日起生效」（如 00919 公告），
+    # 再退回「自 YYYY年M月D日交易結束後生效」
+    m_eff_also = re.search(r"亦即自\s*" + _DATE + r"\s*(?:\([^)]*\))?\s*起生效", flat)
+    m_eff_start = re.search(r"自\s*" + _DATE + r"\s*(?:\([^)]*\))?\s*起生效", flat)
+    m_eff_end = re.search(r"自\s*" + _DATE + r"[^。]{0,20}交易結束後生效", flat)
+
+    effective = _d(m_eff_also) or _d(m_eff_start) or _d(m_eff_end)
+    effective_time = None if (m_eff_also or m_eff_start) else ("13:30" if effective else None)
 
     transition_days, transition_start, transition_end = None, None, None
     subj = re.search(r"([\u4e00-\u9fff0-9]{2,20}指數)自指數審核生效日起之連續", flat)
