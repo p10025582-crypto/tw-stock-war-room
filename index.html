@@ -136,7 +136,7 @@
                 <span class="px-2.5 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30 text-xs sm:text-sm font-bold">主力</span>
                 <h3 class="text-lg sm:text-[19px] font-black text-white">美股科技七巨頭</h3>
               </div>
-              <span class="text-sm text-slate-400">隔夜漲跌幅</span>
+              <span id="mag7-date-label" class="text-sm text-slate-400">隔夜漲跌幅</span>
             </div>
             <div id="us-mag7" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3"></div>
           </div>
@@ -147,7 +147,7 @@
                 <span class="px-2.5 py-0.5 rounded bg-purple-500/20 text-purple-400 border border-purple-500/30 text-xs sm:text-sm font-bold">焦點</span>
                 <h3 class="text-lg sm:text-[19px] font-black text-white">AI 晶片與半導體關鍵股</h3>
               </div>
-              <span class="text-sm text-slate-400">牽動電子權值</span>
+              <span id="semi-date-label" class="text-sm text-slate-400">牽動電子權值</span>
             </div>
             <div id="us-semi" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3"></div>
           </div>
@@ -158,7 +158,7 @@
                 <span class="px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs sm:text-sm font-bold">連動</span>
                 <h3 class="text-lg sm:text-[19px] font-black text-white">台灣 ADR 表現</h3>
               </div>
-              <span class="text-sm text-slate-400">開盤風向球</span>
+              <span id="adr-date-label" class="text-sm text-slate-400">開盤風向球</span>
             </div>
             <div id="us-adr" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3"></div>
           </div>
@@ -734,6 +734,16 @@
         usBadge.classList.remove("hidden");
       } else {
         usBadge.classList.add("hidden");
+      }
+
+      const usTradeDate = (usStatus && usStatus.last_trade_date) ? `${usStatus.last_trade_date} 收盤` : "";
+      if (usTradeDate) {
+        const mLabel = document.getElementById("mag7-date-label");
+        const sLabel = document.getElementById("semi-date-label");
+        const aLabel = document.getElementById("adr-date-label");
+        if (mLabel) mLabel.textContent = `${usTradeDate} · 隔夜漲跌幅`;
+        if (sLabel) sLabel.textContent = `${usTradeDate} · 牽動電子權值`;
+        if (aLabel) aLabel.textContent = `${usTradeDate} · 開盤風向球`;
       }
 
       const upcoming = pickList(data.upcoming_48h, FALLBACK_DATA.upcoming_48h);
