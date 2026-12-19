@@ -1615,9 +1615,10 @@ def _pdf_text(content, max_chars=8000):
         return ""
     return re.sub(r"[ \t]+", " ", text).strip()[:max_chars]
 
-def _fetch_tip_official_news_items(max_items=4, max_pages=6):
+def _fetch_tip_official_news_items(max_items=20, max_pages=6):
     base_url = "https://www.taiwanindex.com.tw"
     items, seen_href = [], set()
+    max_items = max(max_items, 20)
 
     for page in range(1, max_pages + 1):
         res = _safe_get(f"{base_url}/downloads/technical_notice?page={page}")
@@ -1663,9 +1664,6 @@ def _fetch_tip_official_news_items(max_items=4, max_pages=6):
             if len(items) >= max_items:
                 log.info("官方公告抓到 %d 筆（掃到第 %d 頁）", len(items), page)
                 return items
-        if any(("富時" in it["title"] or "臺灣指數系列" in it["title"]) and "審核結果" in it["title"] for it in items):
-            log.info("官方公告抓到 %d 筆（第 %d 頁已有富時定審結果，不再翻頁）", len(items), page)
-            return items
     log.info("官方公告抓到 %d 筆（掃了 %d 頁）", len(items), max_pages)
     return items
 
@@ -2008,7 +2006,7 @@ def build_etf_rebalance_data(existing_etf=None):
 
     tip_official_items, ftse_batch_items = [], []
     if (IS_MORNING_BRIEF or not cache_ver_ok) and m1_m in (3, 6, 9, 12):
-        tip_official_items = _fetch_tip_official_news_items(max_items=4, max_pages=6)
+        tip_official_items = _fetch_tip_official_news_items(max_items=20, max_pages=6)
         ftse_batch_items = _fetch_google_news_rss(f"{m1_m}月 {FTSE_BATCH_QUERY}", max_items=15, debug_label="FTSE_BATCH")
 
     def build_month_block(year, month):
