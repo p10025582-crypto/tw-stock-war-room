@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/19 11:12",
+  "updated_at": "2026/12/19 11:35",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -719,19 +719,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "那指勁揚推升夜盤大漲，科技權值引領今日台股開盤氣勢",
+    "one_liner": "那指勁揚推升夜盤大漲，科技權值引領台股開盤強勢表態。",
     "points": [
       {
-        "title": "美光重挫與記憶體壓力",
-        "desc": "美光昨晚重挫 6.22%，恐對台股記憶體族群與相關供應鏈帶來短線壓抑與調節壓力。"
+        "title": "美光重挫與個股波動",
+        "desc": "美光昨晚大跌 6.22%，恐壓抑今日記憶體族群表現，但特斯拉大漲 4.6% 帶動電動車供應鏈受惠。"
       },
       {
-        "title": "夜盤大漲與跳空支撐",
-        "desc": "台指期夜盤強勢大漲 842.0 點（+2.17%）收在 39571 點，今日開盤具備強勁的跳空支撐表現。"
+        "title": "夜盤大漲跳空支撐",
+        "desc": "台指期夜盤勁揚 842 點收在 39571 點（+2.17%），今日開盤預期強勢跳空，短線聚焦強力支撐表現。"
       },
       {
-        "title": "外資續站買方力道",
-        "desc": "外資前日現貨買超 207.7 億元，今日須觀察其是否順勢追價電子權值股以鞏固多方攻勢。"
+        "title": "外資動向與權值追價",
+        "desc": "外資前日買超 207.7 億元，今日須觀察能否順勢追價電子權值股，延續多方主流氣勢。"
       }
     ]
   },
@@ -867,8 +867,8 @@
     }
   ],
   "etf_rebalance": {
-    "cache_version": "v2_strict_source",
-    "updated_at": "2026/12/19 11:12",
+    "cache_version": "v3_debug_no_backup_block",
+    "updated_at": "2026/12/19 11:35",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -882,11 +882,15 @@
           "schedule": "公告 12/04 → 過渡期 12/14~12/18 → 生效 12/18 13:30",
           "status_code": "effective",
           "status_label": "✅ 已生效",
-          "confirmed": false,
-          "added": [],
-          "removed": [],
-          "source_title": "",
-          "source_url": "",
+          "confirmed": true,
+          "added": [
+            "台塑(1301)"
+          ],
+          "removed": [
+            "京元電子(2449)"
+          ],
+          "source_title": "0050換股了！增台塑、刪京元電 0056五進五出、12/18生效 - TVBS新聞",
+          "source_url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB3RkpPN3lWdW1JT1A5RGJHMlNzLUF1M0tpUkg4Y2hnZV9RUFhJbUNJc1MxY0tqa3c2dXVlVTh1eldrOU9paWI3b3doRmJJYjg?oc=5",
           "official_url": "https://www.taiwanindex.com.tw/news",
           "official_label": "臺灣指數公司公告",
           "note": "首週五公告、第三週五盤後生效"
@@ -950,11 +954,16 @@
           "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
           "status_code": "transition",
           "status_label": "🔥 換股確認期",
-          "confirmed": false,
-          "added": [],
-          "removed": [],
-          "source_title": "",
-          "source_url": "",
+          "confirmed": true,
+          "added": [
+            "威剛",
+            "技嘉"
+          ],
+          "removed": [
+            "中信金"
+          ],
+          "source_title": "00919換股出爐！8進8出 納入威剛、技嘉、踢除中信金 - 壹蘋新聞網",
+          "source_url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNNDIwTV9lVFREYVM3WjFta2tnWURSRS1TWTBNLVBTQVNYTktNTFU2VkhnaXF1U0RxTVJZeFBhRllGRmhzLTBQM0NiT1NqMWQwc3Nfc0dqNTNSSFU4aC01UUNpcWVDbDJWa3ptSEhhUHRCVUNQMHZaVTB5cTJFWEMtOHFn?oc=5",
           "official_url": "https://www.capitalfund.com.tw/etf/product/detail/399/portfolio",
           "official_label": "群益投信官網",
           "note": "對中小型高息股拉抬／調節明顯"
@@ -972,6 +981,32 @@
         "targets_str": "MSCI 台灣指數"
       }
     },
-    "confirmed_cache": {}
+    "confirmed_cache": {
+      "2026-12_0050": {
+        "confirmed": true,
+        "added": [
+          "台塑(1301)"
+        ],
+        "removed": [
+          "京元電子(2449)"
+        ],
+        "source_title": "0050換股了！增台塑、刪京元電 0056五進五出、12/18生效 - TVBS新聞",
+        "source_url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB3RkpPN3lWdW1JT1A5RGJHMlNzLUF1M0tpUkg4Y2hnZV9RUFhJbUNJc1MxY0tqa3c2dXVlVTh1eldrOU9paWI3b3doRmJJYjg?oc=5",
+        "locked_at": "2026/12/19"
+      },
+      "2026-12_00919": {
+        "confirmed": true,
+        "added": [
+          "威剛",
+          "技嘉"
+        ],
+        "removed": [
+          "中信金"
+        ],
+        "source_title": "00919換股出爐！8進8出 納入威剛、技嘉、踢除中信金 - 壹蘋新聞網",
+        "source_url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNNDIwTV9lVFREYVM3WjFta2tnWURSRS1TWTBNLVBTQVNYTktNTFU2VkhnaXF1U0RxTVJZeFBhRllGRmhzLTBQM0NiT1NqMWQwc3Nfc0dqNTNSSFU4aC01UUNpcWVDbDJWa3ptSEhhUHRCVUNQMHZaVTB5cTJFWEMtOHFn?oc=5",
+        "locked_at": "2026/12/19"
+      }
+    }
   }
 }
