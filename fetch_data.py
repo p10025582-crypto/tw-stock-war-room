@@ -198,7 +198,7 @@ DEFAULT_EARNINGS_CHAIN = [
     }
 ]
 
-ETF_CACHE_VERSION = "v7_tip_table_filter_layout_pdf"
+ETF_CACHE_VERSION = "v8_per_target_source_dispatch"
 FTSE_BATCH_QUERY = "臺灣指數公司 富時 臺灣50 臺灣中型100 納入 刪除"
 SPECULATIVE_KEYWORDS = ["預測", "預估", "點名", "有望", "潛在", "搶先看", "猜測", "搶卡位", "有望納入"]
 CODE_RE = re.compile(r"\b(\d{4,6}[A-Z]?)\b")
@@ -207,11 +207,14 @@ _CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7,
 _TIP_TITLE_KEYWORDS = [
     "富時", "臺灣指數系列", "臺灣50", "臺灣中型100", "臺灣資訊科技",
     "臺灣高股息", "精選高息", "科技優息", "定期審核日程表",
+    "上市上櫃精選高息", "上市上櫃科技優息",
 ]
 _INDEX_ALIASES = {
     "00919": "精選高息",
     "00929": "科技優息",
+    "00878": "ESG永續高股息精選30",
 }
+_TIP_TARGET_IDS = {"0050", "0051", "0052", "0056", "00919", "00929"}
 
 ETF_TRACKED_TARGETS = [
     {
@@ -296,7 +299,7 @@ ETF_TRACKED_TARGETS = [
         "code": "00929",
         "index_name": "特選臺灣科技優息指數",
         "category": "HIGH_DIV",
-        "months": [6],
+        "months": [6, 12],
         "query": "00929 復華台灣科技優息 換股 納入 刪除",
         "official_url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF21",
         "official_label": "復華投信官網",
@@ -1565,7 +1568,7 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
 
     return calendar_weeks, upcoming_48h
 
-# ==================== ETF 換股資訊抓取（v7_tip_table_filter_layout_pdf） ====================
+# ==================== ETF 換股資訊抓取（v8_per_target_source_dispatch） ====================
 
 def _safe_get(url, timeout=12, **kwargs):
     try:
@@ -1819,12 +1822,26 @@ def _enrich_top_articles_with_body(rss_items, target_info, top_n=2):
                 rss_items[i]["body"] = body_txt
     log.info("body 非空 %d/%d 筆", sum(1 for it in rss_items if it.get("body")), len(rss_items))
 
+def _official_items_for_target(target_info, tip_items):
+    if target_info["id"] in _TIP_TARGET_IDS:
+        return tip_items
+    log.info("[%s] 非 TIP 編製，跳過臺灣指數公司公告，改走備援來源", target_info["id"])
+    return []
+
+def _cache_key(target_info, source_hash=""):
+    return f"{ETF_CACHE_VERSION}:{target_info['id']}:{source_hash or 'pending'}"
+
 def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
-    for it in rss_items:
+    official = [it for it in rss_items if "[臺灣指數公司]" in it["title"]]
+    official = _official_items_for_target(target_info, official)
+    log.info("[%s] 官方公告 %d 筆、其他來源 %d 筆", target_info["id"], len(official), len(rss_items) - len(official))
+
+    for it in official:
         if "[臺灣指數公司]" in it["title"] and it.get("body"):
             alias = _INDEX_ALIASES.get(target_info["id"])
             key = alias or _norm_index_name(target_info["index_name"])
             if key not in re.sub(r"\s+", "", it["body"]):
+                log.info("[%s] 官方公告未命中指數名 %s：%s", target_info["id"], key, it["title"])
                 continue
             parsed = _parse_official_notice(it["body"], index_name=alias or target_info["index_name"])
             if parsed:
@@ -1839,6 +1856,7 @@ def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
                     "transition_end": parsed.get("transition_end"),
                     "source_title": it["title"],
                     "source_url": it["link"],
+                    "source_hash": it.get("source_hash", ""),
                 }
 
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -1914,6 +1932,7 @@ def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
         "transition_days": parsed.get("transition_days"),
         "source_title": usable[idx]["title"],
         "source_url": usable[idx]["link"],
+        "source_hash": usable[idx].get("source_hash", ""),
     }
 
 def _annotate_cross_index_transfers(items):
@@ -2009,6 +2028,8 @@ def build_etf_rebalance_data(existing_etf=None):
         tip_official_items = _fetch_tip_official_news_items(max_items=20, max_pages=6)
         ftse_batch_items = _fetch_google_news_rss(f"{m1_m}月 {FTSE_BATCH_QUERY}", max_items=15, debug_label="FTSE_BATCH")
 
+    latest_tip_hashes = {it.get("source_hash", "") for it in tip_official_items if it.get("source_hash")}
+
     def build_month_block(year, month):
         ym_key = f"{year:04d}-{month:02d}"
         month_targets = [t for t in ETF_TRACKED_TARGETS if month in t["months"]]
@@ -2018,7 +2039,13 @@ def build_etf_rebalance_data(existing_etf=None):
             schedule_str, status_code, status_label = _get_target_schedule_and_status(t, year, month, today)
 
             cached_entry = confirmed_cache.get(cache_key)
-            if isinstance(cached_entry, dict) and cached_entry.get("confirmed") is True:
+            cached_hash = cached_entry.get("source_hash", "") if isinstance(cached_entry, dict) else ""
+            cache_still_valid = (
+                isinstance(cached_entry, dict)
+                and cached_entry.get("confirmed") is True
+                and (not latest_tip_hashes or not cached_hash or cached_hash in latest_tip_hashes)
+            )
+            if cache_still_valid:
                 added = list(cached_entry.get("added", []))
                 removed = list(cached_entry.get("removed", []))
                 source_title = cached_entry.get("source_title", "")
@@ -2028,9 +2055,10 @@ def build_etf_rebalance_data(existing_etf=None):
                 added, removed, source_title, source_url, confirmed = [], [], "", "", False
                 if (year, month) == (m1_y, m1_m) and (IS_MORNING_BRIEF or not cache_ver_ok):
                     single_items = _fetch_google_news_rss(f"{month}月 {t['query']}", max_items=12, debug_label=t["id"])
+                    target_tip_items = _official_items_for_target(t, tip_official_items)
                     merged_items = _dedupe_rss_items(
                         [
-                            tip_official_items if t["category"] == "FTSE" else [],
+                            target_tip_items,
                             single_items,
                             ftse_batch_items if t["category"] == "FTSE" else []
                         ],
@@ -2043,6 +2071,7 @@ def build_etf_rebalance_data(existing_etf=None):
                         removed = extracted["removed"]
                         source_title = extracted.get("source_title", "")
                         source_url = extracted.get("source_url", "")
+                        source_hash = extracted.get("source_hash", "")
                         confirmed = True
                         confirmed_cache[cache_key] = {
                             "confirmed": True,
@@ -2050,6 +2079,8 @@ def build_etf_rebalance_data(existing_etf=None):
                             "removed": removed,
                             "source_title": source_title,
                             "source_url": source_url,
+                            "source_hash": source_hash,
+                            "cache_key": _cache_key(t, source_hash),
                             "locked_at": NOW.strftime("%Y/%m/%d")
                         }
 
