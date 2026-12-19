@@ -198,7 +198,7 @@ DEFAULT_EARNINGS_CHAIN = [
     }
 ]
 
-ETF_CACHE_VERSION = "v8_per_target_source_dispatch_dates"
+ETF_CACHE_VERSION = "v9_date_window_no_change_schedule"
 FTSE_BATCH_QUERY = "臺灣指數公司 富時 臺灣50 臺灣中型100 納入 刪除"
 SPECULATIVE_KEYWORDS = ["預測", "預估", "點名", "有望", "潛在", "搶先看", "猜測", "搶卡位", "有望納入"]
 CODE_RE = re.compile(r"\b(\d{4,6}[A-Z]?)\b")
@@ -215,6 +215,7 @@ _INDEX_ALIASES = {
     "00878": "ESG永續高股息精選30",
 }
 _TIP_TARGET_IDS = {"0050", "0051", "0052", "0056", "00919", "00929"}
+_TIP_CACHE = {"at": None, "items": None}
 
 ETF_TRACKED_TARGETS = [
     {
@@ -277,7 +278,7 @@ ETF_TRACKED_TARGETS = [
         "code": "00878",
         "index_name": "MSCI 臺灣 ESG 永續高股息",
         "category": "HIGH_DIV",
-        "months": [5, 11],
+        "months": [5, 6, 11, 12],
         "query": "00878 國泰永續高股息 換股 納入 刪除",
         "official_url": "https://www.cathaysite.com.tw/ETF/detail/BP",
         "official_label": "國泰投信官網",
@@ -1568,7 +1569,7 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
 
     return calendar_weeks, upcoming_48h
 
-# ==================== ETF 換股資訊抓取（v8_per_target_source_dispatch_dates） ====================
+# ==================== ETF 換股資訊抓取（v9_date_window_no_change_schedule） ====================
 
 def _safe_get(url, timeout=12, **kwargs):
     try:
@@ -1623,6 +1624,12 @@ def _fetch_tip_official_news_items(max_items=20, max_pages=6):
     items, seen_href = [], set()
     max_items = max(max_items, 20)
 
+    now = datetime.datetime.now()
+    if (_TIP_CACHE["items"] is not None and _TIP_CACHE["at"] is not None
+            and (now - _TIP_CACHE["at"]).total_seconds() < 1800):
+        log.info("官方公告用本次執行快取 %d 筆，不重掃下載區", len(_TIP_CACHE["items"]))
+        return list(_TIP_CACHE["items"])
+
     for page in range(1, max_pages + 1):
         res = _safe_get(f"{base_url}/downloads/technical_notice?page={page}")
         if res is None:
@@ -1666,8 +1673,11 @@ def _fetch_tip_official_news_items(max_items=20, max_pages=6):
             log.info("官方公告命中 %s %s", pub, title)
             if len(items) >= max_items:
                 log.info("官方公告抓到 %d 筆（掃到第 %d 頁）", len(items), page)
+                _TIP_CACHE.update(at=datetime.datetime.now(), items=list(items))
                 return items
     log.info("官方公告抓到 %d 筆（掃了 %d 頁）", len(items), max_pages)
+    if items:
+        _TIP_CACHE.update(at=datetime.datetime.now(), items=list(items))
     return items
 
 def _norm_index_name(name):
@@ -1702,13 +1712,14 @@ def _parse_official_notice(text, index_name=None):
             return None
 
     added, removed = [], []
-    m = re.search(r"成分股納入(?:（\d+）)?\s*[:：](.*?)(?=成分股刪除|成分股候補|候補|註|$)", scope)
-    if m:
-        added = _names(m.group(1))
-    m = re.search(r"成分股刪除(?:（\d+）)?\s*[:：](.*?)(?=成分股候補|候補|註|\*註|$)", scope)
-    if m:
-        removed = _names(m.group(1))
-    if not added and not removed:
+    m_add = re.search(r"成分股納入(?:（(\d+)）)?\s*[:：](.*?)(?=成分股刪除|成分股候補|候補|註|$)", scope)
+    if m_add:
+        added = _names(m_add.group(2))
+    m_rem = re.search(r"成分股刪除(?:（(\d+)）)?\s*[:：](.*?)(?=成分股候補|候補|註|\*註|$)", scope)
+    if m_rem:
+        removed = _names(m_rem.group(2))
+    explicit_no_change = bool(m_add and m_rem and m_add.group(1) == "0" and m_rem.group(1) == "0")
+    if not added and not removed and not explicit_no_change:
         return None
 
     def _d(m_obj):
@@ -1729,6 +1740,7 @@ def _parse_official_notice(text, index_name=None):
             "added": added, "removed": removed, "announce_date": announce,
             "effective_date": effective, "effective_time": effective_time,
             "transition_days": None, "transition_start": None, "transition_end": None,
+            "no_change": explicit_no_change,
         }
     m = re.search(r"連續([一二三四五六七八九十\d]+)個交易日[^。]{0,30}過渡期", flat)
     if m:
@@ -1751,6 +1763,7 @@ def _parse_official_notice(text, index_name=None):
         "transition_days": transition_days,
         "transition_start": transition_start,
         "transition_end": transition_end,
+        "no_change": explicit_no_change,
     }
 
 def _fetch_article_text_from_url(url, timeout=8, max_chars=3000):
@@ -1831,13 +1844,39 @@ def _official_items_for_target(target_info, tip_items):
 def _cache_key(target_info, source_hash=""):
     return f"{ETF_CACHE_VERSION}:{target_info['id']}:{source_hash or 'pending'}"
 
+def _expected_schedule(target_info, tip_items, year, month):
+    alias = _INDEX_ALIASES.get(target_info["id"])
+    key = alias or _norm_index_name(target_info["index_name"])
+    for it in tip_items:
+        if "日程表" not in it.get("title", "") or not it.get("body"):
+            continue
+        flat = re.sub(r"\s+", " ", it["body"])
+        for m in re.finditer(re.escape(key) + r"[^0-9]{0,12}(\d{4})/(\d{1,2})/(\d{1,2})"
+                             r"\s+(\d{4})/(\d{1,2})/(\d{1,2})", flat):
+            announce = f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+            if announce[:7] == f"{year:04d}-{month:02d}":
+                effective = f"{m.group(4)}-{int(m.group(5)):02d}-{int(m.group(6)):02d}"
+                return {"announce_date": announce, "effective_date": effective}
+    return None
+
 def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
     official = [it for it in rss_items if "[臺灣指數公司]" in it["title"]]
     official = _official_items_for_target(target_info, official)
     log.info("[%s] 官方公告 %d 筆、其他來源 %d 筆", target_info["id"], len(official), len(rss_items) - len(official))
 
+    expected = _expected_schedule(target_info, official, year, month)
+    if expected:
+        log.info("[%s] 官方日程表：本期預計 %s 公告、%s 生效",
+                 target_info["id"], expected["announce_date"], expected["effective_date"])
+
     for it in official:
+        if "日程表" in it["title"]:
+            continue
         if "[臺灣指數公司]" in it["title"] and it.get("body"):
+            pub = it.get("pub") or ""
+            if re.match(r"\d{4}-\d{2}-\d{2}", pub) and pub[:7] != f"{year:04d}-{month:02d}":
+                log.info("[%s] 跳過非本期官方公告 %s：%s", target_info["id"], pub, it["title"])
+                continue
             alias = _INDEX_ALIASES.get(target_info["id"])
             key = alias or _norm_index_name(target_info["index_name"])
             if key not in re.sub(r"\s+", "", it["body"]):
@@ -1854,13 +1893,30 @@ def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
                     "transition_days": parsed["transition_days"],
                     "transition_start": parsed.get("transition_start"),
                     "transition_end": parsed.get("transition_end"),
+                    "confirmed": True,
+                    "no_change": bool(parsed.get("no_change")),
                     "source_title": it["title"],
                     "source_url": it["link"],
                     "source_hash": it.get("source_hash", ""),
                 }
 
     api_key = os.environ.get("GEMINI_API_KEY")
-    usable = [it for it in rss_items if it.get("body") or it.get("desc")]
+    usable = []
+    for it in rss_items:
+        if not (it.get("body") or it.get("desc")):
+            continue
+        if "[臺灣指數公司]" in it.get("title", ""):
+            if target_info["id"] not in _TIP_TARGET_IDS or "日程表" in it["title"]:
+                continue
+            pub = it.get("pub") or ""
+            if re.match(r"\d{4}-\d{2}-\d{2}", pub) and pub[:7] != f"{year:04d}-{month:02d}":
+                continue
+            alias = _INDEX_ALIASES.get(target_info["id"])
+            key = alias or _norm_index_name(target_info["index_name"])
+            if key not in re.sub(r"\s+", "", it.get("body") or ""):
+                continue
+        usable.append(it)
+
     if not api_key or not usable:
         log.info("AI 備援跳過：api_key=%s usable=%d", bool(api_key), len(usable))
         return None
@@ -1932,6 +1988,8 @@ def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
         "transition_days": parsed.get("transition_days"),
         "transition_start": None,
         "transition_end": None,
+        "confirmed": True,
+        "no_change": False,
         "source_title": usable[idx]["title"],
         "source_url": usable[idx]["link"],
         "source_hash": usable[idx].get("source_hash", ""),
@@ -2099,6 +2157,7 @@ def build_etf_rebalance_data(existing_etf=None):
             transition_days = None
             transition_start = ""
             transition_end = ""
+            no_change = False
 
             cached_entry = confirmed_cache.get(cache_key)
             cached_hash = cached_entry.get("source_hash", "") if isinstance(cached_entry, dict) else ""
@@ -2117,6 +2176,7 @@ def build_etf_rebalance_data(existing_etf=None):
                 transition_days = cached_entry.get("transition_days")
                 transition_start = cached_entry.get("transition_start", "")
                 transition_end = cached_entry.get("transition_end", "")
+                no_change = bool(cached_entry.get("no_change"))
                 confirmed = True
                 schedule_str, status_code, status_label = _apply_official_dates_to_schedule(
                     schedule_str, status_code, status_label, cached_entry, today
@@ -2147,12 +2207,14 @@ def build_etf_rebalance_data(existing_etf=None):
                         transition_days = extracted.get("transition_days")
                         transition_start = extracted.get("transition_start") or ""
                         transition_end = extracted.get("transition_end") or ""
+                        no_change = bool(extracted.get("no_change"))
                         confirmed = True
                         schedule_str, status_code, status_label = _apply_official_dates_to_schedule(
                             schedule_str, status_code, status_label, extracted, today
                         )
                         confirmed_cache[cache_key] = {
                             "confirmed": True,
+                            "no_change": no_change,
                             "added": added,
                             "removed": removed,
                             "announce_date": announce_date,
@@ -2181,6 +2243,7 @@ def build_etf_rebalance_data(existing_etf=None):
                 "status_code": status_code,
                 "status_label": status_label,
                 "confirmed": confirmed,
+                "no_change": no_change,
                 "added": added,
                 "removed": removed,
                 "source_title": source_title,
