@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/19 10:04",
+  "updated_at": "2026/12/19 10:41",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -7,25 +7,29 @@
         "symbol": "^DJI",
         "name": "道瓊指數",
         "price": 49574.63,
-        "change_pct": 1.23
+        "change_pct": 1.23,
+        "trade_date": "12/18"
       },
       {
         "symbol": "^GSPC",
         "name": "S&P 500",
         "price": 7301.33,
-        "change_pct": 1.46
+        "change_pct": 1.46,
+        "trade_date": "12/18"
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
         "price": 24888.18,
-        "change_pct": 1.92
+        "change_pct": 1.92,
+        "trade_date": "12/18"
       },
       {
         "symbol": "^SOX",
         "name": "費城半導體",
         "price": 10194.41,
-        "change_pct": 0.14
+        "change_pct": 0.14,
+        "trade_date": "12/18"
       },
       {
         "symbol": "TXN · 12/18夜盤",
@@ -41,102 +45,118 @@
       {
         "symbol": "AAPL",
         "name": "Apple",
-        "price": 328.73,
-        "change_pct": 0.66
+        "price": 337.76,
+        "change_pct": 2.75,
+        "trade_date": "12/18"
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
-        "price": 439.2,
-        "change_pct": 4.0
+        "price": 452.15,
+        "change_pct": 2.95,
+        "trade_date": "12/18"
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
-        "price": 137.77,
-        "change_pct": 11.75
+        "price": 141.22,
+        "change_pct": 2.5,
+        "trade_date": "12/18"
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
-        "price": 279.92,
-        "change_pct": 5.23
+        "price": 282.49,
+        "change_pct": 0.92,
+        "trade_date": "12/18"
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
-        "price": 259.43,
-        "change_pct": 3.65
+        "price": 264.38,
+        "change_pct": 1.91,
+        "trade_date": "12/18"
       },
       {
         "symbol": "META",
         "name": "Meta",
-        "price": 703.8,
-        "change_pct": 3.82
+        "price": 712.46,
+        "change_pct": 1.23,
+        "trade_date": "12/18"
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
-        "price": 376.03,
-        "change_pct": 3.43
+        "price": 393.33,
+        "change_pct": 4.6,
+        "trade_date": "12/18"
       }
     ],
     "semi": [
       {
         "symbol": "AMD",
         "name": "AMD",
-        "price": 507.18,
-        "change_pct": 11.6
+        "price": 512.84,
+        "change_pct": 1.12,
+        "trade_date": "12/18"
       },
       {
         "symbol": "MU",
         "name": "美光",
-        "price": 859.81,
-        "change_pct": 7.24
+        "price": 806.37,
+        "change_pct": -6.22,
+        "trade_date": "12/18"
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
-        "price": 58.59,
-        "change_pct": 9.21
+        "price": 58.8,
+        "change_pct": 0.36,
+        "trade_date": "12/18"
       },
       {
         "symbol": "AVGO",
         "name": "博通",
-        "price": 389.05,
-        "change_pct": 7.87
+        "price": 391.05,
+        "change_pct": 0.51,
+        "trade_date": "12/18"
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
-        "price": 176.69,
-        "change_pct": 11.02
+        "price": 175.2,
+        "change_pct": -0.84,
+        "trade_date": "12/18"
       }
     ],
     "adr": [
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 357.07,
-        "change_pct": 7.1
+        "price": 355.06,
+        "change_pct": -0.56,
+        "trade_date": "12/18"
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
-        "price": 33.84,
-        "change_pct": 8.74
+        "price": 33.46,
+        "change_pct": -1.12,
+        "trade_date": "12/18"
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 13.68,
-        "change_pct": 7.29
+        "price": 13.38,
+        "change_pct": -2.19,
+        "trade_date": "12/18"
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 52.11,
-        "change_pct": -0.52
+        "price": 52.4,
+        "change_pct": 0.56,
+        "trade_date": "12/18"
       }
     ],
     "macro": [
@@ -144,31 +164,36 @@
         "symbol": "^TNX",
         "name": "美債10年期",
         "price": 4.98,
-        "change_pct": 0.16
+        "change_pct": 0.16,
+        "trade_date": "12/18"
       },
       {
         "symbol": "BZ=F",
         "name": "布蘭特原油",
         "price": 88.23,
-        "change_pct": -1.59
+        "change_pct": -1.59,
+        "trade_date": "12/18"
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
         "price": 17.39,
-        "change_pct": -14.67
+        "change_pct": -14.67,
+        "trade_date": "12/18"
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
         "price": 106.44,
-        "change_pct": 0.37
+        "change_pct": 0.37,
+        "trade_date": "12/18"
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
         "price": 33.071,
-        "change_pct": -0.08
+        "change_pct": -0.08,
+        "trade_date": "12/19"
       }
     ],
     "market_status": {
@@ -694,19 +719,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "那斯達克飆漲1.92%與台積電ADR狂飆7.10%，夜盤大漲842點氣勢強勁。",
+    "one_liner": "那指勁揚激勵夜盤大漲，權值供應鏈主導盤勢",
     "points": [
       {
-        "title": "NVIDIA強勢狂飆",
-        "desc": "NVIDIA大漲11.75%、AMD飆升11.6%，帶動今日台股AI伺服器與半導體供應鏈全面強勢噴發。"
+        "title": "美光重挫與族群分化",
+        "desc": "美光大跌6.22%，費半漲幅受限，記憶體族群今日恐面臨修正壓力，但科技巨頭強勢有助支撐電子盤面。"
       },
       {
-        "title": "夜盤大漲跳空撐盤",
-        "desc": "台指期夜盤勁揚842點收在39,571點，顯示多方氣勢如虹，今日開盤將直接呈現強勢跳空格局。"
+        "title": "夜盤大漲跳空支撐",
+        "desc": "台指期夜盤大漲842點（+2.17%）收在39571點，今日開盤具備強勁跳空氣勢，留意高檔追價力道。"
       },
       {
-        "title": "外資動向順勢追價",
-        "desc": "外資前日現貨買超207.7億元，在美股科技股狂飆助威下，今日有望順勢大舉追價台積電等電子權值股。"
+        "title": "外資續航與權值動向",
+        "desc": "前日外資買超207.7億元，今日須觀察外資是否順勢追價電子權值股，推升指數維持強勢格局。"
       }
     ]
   },
@@ -842,7 +867,7 @@
     }
   ],
   "etf_rebalance": {
-    "updated_at": "2026/12/19 10:04",
+    "updated_at": "2026/12/19 10:41",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
