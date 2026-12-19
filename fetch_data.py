@@ -130,7 +130,7 @@ STOCK_TO_TW_GROUP = {
     "ASX": "日月光投控、京元電子等先進封測族群"
 }
 
-ETF_CACHE_VERSION = "v3_debug_no_backup_block"
+ETF_CACHE_VERSION = "v4_article_content"
 FTSE_BATCH_QUERY = "臺灣指數公司 富時 臺灣50 臺灣中型100 納入 刪除"
 
 ETF_TRACKED_TARGETS = [
@@ -761,7 +761,7 @@ def get_tw_chips(existing_chips):
 
     tpex_foreign = tpex_trust = tpex_dealer = 0.0
     try:
-        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
+        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily§=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
         for tbl in res_tpex.get("tables", []):
             for row in tbl.get("data", []):
                 label, diff = str(row[0]), clean_num(row[-1]) / 1e8
@@ -1663,6 +1663,72 @@ def _strip_html(raw_html):
     txt = BeautifulSoup(raw_html, "html.parser").get_text(" ", strip=True)
     return re.sub(r"\s+", " ", txt).strip()[:280]
 
+def _fetch_article_text_from_url(url, timeout=8, max_chars=2500):
+    if not url:
+        return ""
+    try:
+        sess = requests.Session()
+        res = sess.get(url, headers=HEADERS, timeout=timeout, allow_redirects=True)
+        if res.status_code != 200 or not res.text:
+            return ""
+
+        final_url = res.url or url
+        html = res.text
+
+        # 若仍停留在 news.google.com，嘗試抓取頁面內的跳轉連結
+        if "news.google.com" in final_url:
+            soup_g = BeautifulSoup(html, "html.parser")
+            target_href = ""
+            for meta in soup_g.find_all("meta"):
+                he = str(meta.get("http-equiv", "")).lower()
+                if he == "refresh":
+                    content = str(meta.get("content", ""))
+                    m_u = re.search(r"url=(.+)", content, re.IGNORECASE)
+                    if m_u:
+                        target_href = m_u.group(1).strip().strip("'\"")
+                        break
+            if not target_href:
+                for a in soup_g.find_all("a", href=True):
+                    h = a["href"]
+                    if h.startswith("http") and "google.com" not in h:
+                        target_href = h
+                        break
+            if not target_href:
+                return ""
+            res2 = sess.get(target_href, headers=HEADERS, timeout=timeout, allow_redirects=True)
+            if res2.status_code != 200 or not res2.text:
+                return ""
+            html = res2.text
+
+        soup = BeautifulSoup(html, "html.parser")
+        for tag in soup(["script", "style", "noscript", "header", "footer", "nav", "aside"]):
+            tag.decompose()
+
+        article = soup.find("article") or soup.find("main") or soup
+        paragraphs = []
+        for el in article.find_all(["p", "li"]):
+            txt = re.sub(r"\s+", " ", el.get_text(" ", strip=True)).strip()
+            if len(txt) >= 12:
+                paragraphs.append(txt)
+
+        joined = "\n".join(paragraphs)
+        return joined[:max_chars]
+    except Exception as e:
+        print(f"[ETF Debug] article fetch skipped ({url[:45]}): {e}")
+        return ""
+
+def _score_rss_item_for_article_fetch(item, target_info):
+    title = item.get("title", "")
+    score = 0
+    if target_info["id"] in title:
+        score += 5
+    for kw in ["納入", "刪除", "剔除", "換股", "成分股", "調整", "公告", "生效"]:
+        if kw in title:
+            score += 2
+    if any(m in title for m in ["TVBS", "經濟日報", "工商時報", "鉅亨", "中央社", "自由", "聯合", "Yahoo", "ETtoday", "MoneyDJ"]):
+        score += 1
+    return score
+
 def _fetch_google_news_rss(query, max_items=15, debug_label=""):
     encoded_q = urllib.parse.quote(query)
     url = f"https://news.google.com/rss/search?q={encoded_q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
@@ -1686,7 +1752,8 @@ def _fetch_google_news_rss(query, max_items=15, debug_label=""):
                         "title": title,
                         "pub": pub[:16],
                         "link": link,
-                        "desc": desc
+                        "desc": desc,
+                        "body": ""
                     })
         else:
             print(f"[ETF Debug] RSS status={res.status_code} ({debug_label or query})")
@@ -1708,6 +1775,20 @@ def _dedupe_rss_items(item_lists, limit=15):
                 return out
     return out
 
+def _enrich_top_articles_with_body(rss_items, target_info, top_n=2):
+    ranked = sorted(
+        range(len(rss_items)),
+        key=lambda i: _score_rss_item_for_article_fetch(rss_items[i], target_info),
+        reverse=True
+    )
+    fetched_lens = []
+    for i in ranked[:top_n]:
+        body_txt = _fetch_article_text_from_url(rss_items[i].get("link", ""), timeout=8, max_chars=2500)
+        if body_txt:
+            rss_items[i]["body"] = body_txt
+        fetched_lens.append(len(body_txt))
+    print(f"[ETF Debug] {target_info['id']} article body_lens={fetched_lens}")
+
 def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key or not rss_items:
@@ -1717,9 +1798,13 @@ def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
     client = genai.Client(api_key=api_key)
     numbered_lines = []
     for idx, it in enumerate(rss_items):
-        snippet = f"｜摘要：{it['desc']}" if it.get("desc") and it["desc"] != it["title"] else ""
-        numbered_lines.append(f"[{idx}] 標題：{it['title']} ({it['pub']}){snippet}")
-    news_text = "\n".join(numbered_lines)
+        parts = [f"[{idx}] 標題：{it['title']} ({it['pub']})"]
+        if it.get("desc") and it["desc"] != it["title"]:
+            parts.append(f"摘要：{it['desc']}")
+        if it.get("body"):
+            parts.append(f"內文摘錄：\n{it['body']}")
+        numbered_lines.append("｜".join(parts[:2]) + (f"\n{parts[2]}" if len(parts) > 2 else ""))
+    news_text = "\n\n".join(numbered_lines)
 
     prompt = f"""
     你是一位極度嚴謹的台股資料驗證助理。
@@ -1727,10 +1812,10 @@ def _extract_confirmed_etf_changes_with_ai(target_info, year, month, rss_items):
 
     【嚴格規則 — 寧缺勿濫】
     1. 必須是**明確對應「{target_info['code']}」或「{target_info['index_name']}」**的新聞才能採用；絕不可把別檔指數（如 0050）的調整名單錯套到 {target_info['code']}。
-    2. 即使新聞標題同時提到「候補名單」，只要它是在報導**已經正式公布的換股結果**，就請**直接忽略候補股**，只擷取確定正式「納入」與確定正式「刪除／剔除」的股票。
+    2. 即使新聞標題或內文同時提到「候補名單」，只要它是在報導**已經正式公布的換股結果**，就請**直接忽略候補股**，只擷取確定正式「納入」與確定正式「刪除／剔除」的股票。
     3. 若新聞是在事前「預測、預估、點名、有望、潛在、猜測」尚未正式公布的結果，或只談權值股權重升降而沒有確定增刪名單，必須回傳 "confirmed": false。
     4. 絕不可憑記憶編造或猜測未明確寫在新聞中的股票名稱（特別注意：不可把「聯發科」、「台積電」等既有權值股隨便誤判成剔除股）。
-    5. 若 confirmed 為 true，必須同時回傳參考來源的編號 "source_index"。
+    5. 若 confirmed 為 true，必須同時回傳參考來源的編號 "source_index"，並盡可能完整列出所有明確提及的納入與剔除股。
 
     新聞列表：
     {news_text}
@@ -1866,6 +1951,7 @@ def build_etf_rebalance_data(existing_etf=None):
                         [single_items, ftse_batch_items if t["category"] == "FTSE" else []],
                         limit=15
                     )
+                    _enrich_top_articles_with_body(merged_items, t, top_n=2)
                     extracted = _extract_confirmed_etf_changes_with_ai(t, year, month, merged_items)
                     if extracted:
                         added = extracted["added"]
