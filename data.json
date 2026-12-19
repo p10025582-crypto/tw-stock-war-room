@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/19 07:00",
+  "updated_at": "2026/12/19 10:04",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -41,102 +41,102 @@
       {
         "symbol": "AAPL",
         "name": "Apple",
-        "price": 337.76,
-        "change_pct": 2.75
+        "price": 328.73,
+        "change_pct": 0.66
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
-        "price": 452.15,
-        "change_pct": 2.95
+        "price": 439.2,
+        "change_pct": 4.0
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
-        "price": 141.22,
-        "change_pct": 2.5
+        "price": 137.77,
+        "change_pct": 11.75
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
-        "price": 282.49,
-        "change_pct": 0.92
+        "price": 279.92,
+        "change_pct": 5.23
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
-        "price": 264.38,
-        "change_pct": 1.91
+        "price": 259.43,
+        "change_pct": 3.65
       },
       {
         "symbol": "META",
         "name": "Meta",
-        "price": 712.46,
-        "change_pct": 1.23
+        "price": 703.8,
+        "change_pct": 3.82
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
-        "price": 393.33,
-        "change_pct": 4.6
+        "price": 376.03,
+        "change_pct": 3.43
       }
     ],
     "semi": [
       {
         "symbol": "AMD",
         "name": "AMD",
-        "price": 512.84,
-        "change_pct": 1.12
+        "price": 507.18,
+        "change_pct": 11.6
       },
       {
         "symbol": "MU",
         "name": "美光",
-        "price": 806.37,
-        "change_pct": -6.22
+        "price": 859.81,
+        "change_pct": 7.24
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
-        "price": 58.8,
-        "change_pct": 0.36
+        "price": 58.59,
+        "change_pct": 9.21
       },
       {
         "symbol": "AVGO",
         "name": "博通",
-        "price": 391.05,
-        "change_pct": 0.51
+        "price": 389.05,
+        "change_pct": 7.87
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
-        "price": 175.2,
-        "change_pct": -0.84
+        "price": 176.69,
+        "change_pct": 11.02
       }
     ],
     "adr": [
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 355.06,
-        "change_pct": -0.56
+        "price": 357.07,
+        "change_pct": 7.1
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
-        "price": 33.46,
-        "change_pct": -1.12
+        "price": 33.84,
+        "change_pct": 8.74
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 13.38,
-        "change_pct": -2.19
+        "price": 13.68,
+        "change_pct": 7.29
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 52.4,
-        "change_pct": 0.56
+        "price": 52.11,
+        "change_pct": -0.52
       }
     ],
     "macro": [
@@ -168,7 +168,7 @@
         "symbol": "TWD=X",
         "name": "美元/台幣",
         "price": 33.071,
-        "change_pct": 0.01
+        "change_pct": -0.08
       }
     ],
     "market_status": {
@@ -694,19 +694,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "那指強彈逾1.9%帶動夜盤大漲842點，科技股主導開盤氣勢",
+    "one_liner": "那斯達克飆漲1.92%與台積電ADR狂飆7.10%，夜盤大漲842點氣勢強勁。",
     "points": [
       {
-        "title": "美光逆勢重挫，記憶體受壓",
-        "desc": "美光昨晚大跌6.22%，恐對台股記憶體與相關供應鏈族群帶來短線沉重賣壓與比價效應。"
+        "title": "NVIDIA強勢狂飆",
+        "desc": "NVIDIA大漲11.75%、AMD飆升11.6%，帶動今日台股AI伺服器與半導體供應鏈全面強勢噴發。"
       },
       {
-        "title": "夜盤強漲跳空，支撐點位",
-        "desc": "台指期夜盤大漲842點（+2.17%）收在39,571點，顯示早盤將呈現跳空開高，強勢支撐看夜盤低點。"
+        "title": "夜盤大漲跳空撐盤",
+        "desc": "台指期夜盤勁揚842點收在39,571點，顯示多方氣勢如虹，今日開盤將直接呈現強勢跳空格局。"
       },
       {
-        "title": "外資動向與權值表現",
-        "desc": "外資前日現貨買超207.7億元，今日須觀察其是否順勢追價電子權值股，延續多方攻勢。"
+        "title": "外資動向順勢追價",
+        "desc": "外資前日現貨買超207.7億元，在美股科技股狂飆助威下，今日有望順勢大舉追價台積電等電子權值股。"
       }
     ]
   },
@@ -785,6 +785,12 @@
               "hot": true
             },
             {
+              "time": "13:30",
+              "type": "MACRO",
+              "title": "🔥 富時指數定期審核盤後生效（0050/006208、0051、0052、0056 換股生效）",
+              "hot": true
+            },
+            {
               "time": "21:30",
               "type": "MACRO",
               "title": "🔥 美國 11 月 PCE 核心個人消費支出物價指數",
@@ -835,103 +841,142 @@
       ]
     }
   ],
-  "earnings_chain": [
-    {
-      "us_stock": "NVIDIA (NVDA) & ASML (ASML)",
-      "schedule": "先進製程設備與 AI 算力總指標",
-      "focus": "EUV 設備出貨展望、Blackwell / Rubin 機櫃放量進度與資料中心毛利率",
-      "tw_stocks": [
-        "台積電 (2330)",
-        "家登 (3680)",
-        "帆宣 (6196)",
-        "弘塑 (3131)",
-        "辛耘 (3583)"
-      ]
+  "etf_rebalance": {
+    "updated_at": "2026/12/19 10:04",
+    "m1": {
+      "ym": "2026/12",
+      "title": "2026 年 12 月",
+      "is_current": true,
+      "items": [
+        {
+          "id": "0050",
+          "code": "0050 / 006208",
+          "index_name": "富時臺灣 50 指數",
+          "category": "FTSE",
+          "schedule": "公告 12/04 → 過渡期 12/14~12/18 → 生效 12/18 13:30",
+          "status_code": "effective",
+          "status_label": "✅ 已生效",
+          "confirmed": true,
+          "added": [
+            "台塑"
+          ],
+          "removed": [
+            "京元電"
+          ],
+          "note": "首週五公告、第三週五盤後生效"
+        },
+        {
+          "id": "0051",
+          "code": "0051",
+          "index_name": "富時臺灣中型 100 指數",
+          "category": "FTSE",
+          "schedule": "公告 12/04 → 過渡期 12/14~12/18 → 生效 12/18 13:30",
+          "status_code": "effective",
+          "status_label": "✅ 已生效",
+          "confirmed": false,
+          "added": [],
+          "removed": [],
+          "note": "搭配 0050 觀察中大型股升降"
+        },
+        {
+          "id": "0052",
+          "code": "0052",
+          "index_name": "富時臺灣資訊科技指數",
+          "category": "FTSE",
+          "schedule": "公告 12/04 → 過渡期 12/14~12/18 → 生效 12/18 13:30",
+          "status_code": "effective",
+          "status_label": "✅ 已生效",
+          "confirmed": true,
+          "added": [
+            "聯茂"
+          ],
+          "removed": [
+            "日月光",
+            "聯發科"
+          ],
+          "note": "高度集中半導體與 AI 權值股"
+        },
+        {
+          "id": "0056",
+          "code": "0056",
+          "index_name": "富時臺灣高股息指數",
+          "category": "FTSE",
+          "schedule": "公告 12/04 → 過渡期 12/14~12/18 → 生效 12/18 13:30",
+          "status_code": "effective",
+          "status_label": "✅ 已生效",
+          "confirmed": false,
+          "added": [],
+          "removed": [],
+          "note": "5 天過渡期引發投信連續買賣超"
+        },
+        {
+          "id": "00919",
+          "code": "00919",
+          "index_name": "臺灣精選高息指數",
+          "category": "HIGH_DIV",
+          "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
+          "status_code": "transition",
+          "status_label": "🔥 換股確認期",
+          "confirmed": true,
+          "added": [
+            "威剛",
+            "技嘉",
+            "創見"
+          ],
+          "removed": [
+            "中信金",
+            "長榮航"
+          ],
+          "note": "對中小型高息股拉抬／調節明顯"
+        }
+      ],
+      "next_hint": null
     },
-    {
-      "us_stock": "Anthropic（未上市追蹤）& Amazon (AMZN) / Google (GOOGL)",
-      "schedule": "前沿大模型算力與 CSP 自研 ASIC 晶片",
-      "focus": "Claude 模型算力擴張帶動 AWS Trainium 與 Google TPU 伺服器、客製化晶片拉貨",
-      "tw_stocks": [
-        "世芯-KY (3661)",
-        "創意 (3443)",
-        "廣達 (2382)",
-        "緯穎 (6669)",
-        "台積電 (2330)"
-      ]
+    "m2": {
+      "ym": "2027/01",
+      "title": "2027 年 1 月",
+      "is_current": false,
+      "items": [],
+      "next_hint": {
+        "ym_label": "2027 年 2 月",
+        "targets_str": "MSCI 台灣指數"
+      }
     },
-    {
-      "us_stock": "Dell (DELL) & HP (HPQ)",
-      "schedule": "AI 伺服器組裝與 AI PC 換機潮",
-      "focus": "企業級 AI 伺服器積壓訂單 (Backlog)、液冷機櫃滲透率與商用 PC 出貨回溫",
-      "tw_stocks": [
-        "鴻海 (2317)",
-        "廣達 (2382)",
-        "緯創 (3231)",
-        "緯穎 (6669)",
-        "仁寶 (2324)",
-        "英業達 (2356)"
-      ]
-    },
-    {
-      "us_stock": "Broadcom (AVGO) & Marvell (MRVL)",
-      "schedule": "客製化 AI 晶片 (ASIC) 與高速網路晶片",
-      "focus": "CSP 雲端巨頭自研 ASIC 訂單能見度、800G/1.6T 交換器晶片需求",
-      "tw_stocks": [
-        "聯發科 (2454)",
-        "世芯-KY (3661)",
-        "創意 (3443)",
-        "智邦 (2345)",
-        "台光電 (2383)"
-      ]
-    },
-    {
-      "us_stock": "Lumentum (LITE) & Coherent (COHR)",
-      "schedule": "CPO 矽光子與高速光收發模組",
-      "focus": "800G / 1.6T 光收發模組拉貨動能、雷射二極體產能與資料中心光互連升級",
-      "tw_stocks": [
-        "台光電 (2383)",
-        "聯亞 (3081)",
-        "上詮 (3363)",
-        "波若威 (3163)",
-        "華星光 (4979)"
-      ]
-    },
-    {
-      "us_stock": "Bloom Energy (BE)",
-      "schedule": "AI 資料中心氫能燃料電池與電力基礎建設",
-      "focus": "AI 算力中心電力缺口帶動燃料電池與微電網訂單、資料中心電源架構升級",
-      "tw_stocks": [
-        "台達電 (2308)",
-        "光寶科 (2301)",
-        "康舒 (6282)",
-        "高力 (8996)",
-        "中興電 (1513)"
-      ]
-    },
-    {
-      "us_stock": "Tesla (TSLA) & SpaceX（未上市追蹤）",
-      "schedule": "自駕機器人、儲能與低軌衛星通訊鏈",
-      "focus": "FSD 與 Cybercab 進度、儲能業務成長；SpaceX 星鏈 (Starlink) 衛星發射與地面接收站拉貨",
-      "tw_stocks": [
-        "台達電 (2308)",
-        "貿聯-KY (3665)",
-        "昇達科 (3491)",
-        "華通 (2313)",
-        "啟碁 (6285)"
-      ]
-    },
-    {
-      "us_stock": "Micron (MU) & Apple (AAPL)",
-      "schedule": "HBM 高頻寬記憶體與 Edge AI 終端裝置",
-      "focus": "HBM3E 產能與 DRAM 報價趨勢、Apple Intelligence 帶動 iPhone 換機週期",
-      "tw_stocks": [
-        "台積電 (2330)",
-        "大立光 (3008)",
-        "南亞科 (2408)",
-        "群聯 (8299)",
-        "欣興 (3037)"
-      ]
+    "confirmed_cache": {
+      "2026-12_0050": {
+        "confirmed": true,
+        "added": [
+          "台塑"
+        ],
+        "removed": [
+          "京元電"
+        ],
+        "locked_at": "2026/12/19"
+      },
+      "2026-12_0052": {
+        "confirmed": true,
+        "added": [
+          "聯茂"
+        ],
+        "removed": [
+          "日月光",
+          "聯發科"
+        ],
+        "locked_at": "2026/12/19"
+      },
+      "2026-12_00919": {
+        "confirmed": true,
+        "added": [
+          "威剛",
+          "技嘉",
+          "創見"
+        ],
+        "removed": [
+          "中信金",
+          "長榮航"
+        ],
+        "locked_at": "2026/12/19"
+      }
     }
-  ]
+  }
 }
