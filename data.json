@@ -867,7 +867,7 @@
     }
   ],
   "etf_rebalance": {
-    "cache_version": "v5_tip_official_and_gnews",
+    "cache_version": "v5_force_retry",
     "updated_at": "2026/12/19 12:09",
     "m1": {
       "ym": "2026/12",
