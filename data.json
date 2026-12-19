@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/19 14:40",
+  "updated_at": "2026/12/19 14:57",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -867,8 +867,8 @@
     }
   ],
   "etf_rebalance": {
-    "cache_version": "v7_tip_table_filter_layout_pdf",
-    "updated_at": "2026/12/19 14:23",
+    "cache_version": "v8_per_target_source_dispatch",
+    "updated_at": "2026/12/19 14:57",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -981,14 +981,49 @@
           "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
           "status_code": "pending",
           "status_label": "⏳ 待官方公告",
+          "confirmed": true,
+          "added": [
+            "2376 技嘉",
+            "2451 創見",
+            "2548 華固",
+            "2851 中再保",
+            "3036 文曄",
+            "3260 威剛",
+            "3702 大聯大",
+            "8926 台汽電"
+          ],
+          "removed": [
+            "2211 長榮鋼",
+            "2379 瑞昱",
+            "2618 長榮航",
+            "2891 中信金",
+            "3293 鈊象",
+            "4763 材料*-KY",
+            "4915 致伸",
+            "6890 來億-KY"
+          ],
+          "source_title": "[臺灣指數公司] 「臺灣指數公司特選臺灣上市上櫃精選高息指數」成分股審核結果",
+          "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1369/tw",
+          "official_url": "https://www.capitalfund.com.tw/etf/product/detail/399/portfolio",
+          "official_label": "群益投信官網",
+          "note": "對中小型高息股拉抬／調節明顯"
+        },
+        {
+          "id": "00929",
+          "code": "00929",
+          "index_name": "特選臺灣科技優息指數",
+          "category": "HIGH_DIV",
+          "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
+          "status_code": "pending",
+          "status_label": "⏳ 待官方公告",
           "confirmed": false,
           "added": [],
           "removed": [],
           "source_title": "",
           "source_url": "",
-          "official_url": "https://www.capitalfund.com.tw/etf/product/detail/399/portfolio",
-          "official_label": "群益投信官網",
-          "note": "對中小型高息股拉抬／調節明顯"
+          "official_url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF21",
+          "official_label": "復華投信官網",
+          "note": "一年集中換股一次，衝擊電子股"
         }
       ],
       "next_hint": null
@@ -1014,6 +1049,8 @@
         ],
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
+        "source_hash": "a7aba9ad2929daad",
+        "cache_key": "v8_per_target_source_dispatch:0050:a7aba9ad2929daad",
         "locked_at": "2026/12/19"
       },
       "2026-12_0051": {
@@ -1032,6 +1069,8 @@
         ],
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
+        "source_hash": "a7aba9ad2929daad",
+        "cache_key": "v8_per_target_source_dispatch:0051:a7aba9ad2929daad",
         "locked_at": "2026/12/19"
       },
       "2026-12_0052": {
@@ -1045,6 +1084,8 @@
         ],
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
+        "source_hash": "a7aba9ad2929daad",
+        "cache_key": "v8_per_target_source_dispatch:0052:a7aba9ad2929daad",
         "locked_at": "2026/12/19"
       },
       "2026-12_0056": {
@@ -1065,6 +1106,36 @@
         ],
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
+        "source_hash": "a7aba9ad2929daad",
+        "cache_key": "v8_per_target_source_dispatch:0056:a7aba9ad2929daad",
+        "locked_at": "2026/12/19"
+      },
+      "2026-12_00919": {
+        "confirmed": true,
+        "added": [
+          "2376 技嘉",
+          "2451 創見",
+          "2548 華固",
+          "2851 中再保",
+          "3036 文曄",
+          "3260 威剛",
+          "3702 大聯大",
+          "8926 台汽電"
+        ],
+        "removed": [
+          "2211 長榮鋼",
+          "2379 瑞昱",
+          "2618 長榮航",
+          "2891 中信金",
+          "3293 鈊象",
+          "4763 材料*-KY",
+          "4915 致伸",
+          "6890 來億-KY"
+        ],
+        "source_title": "[臺灣指數公司] 「臺灣指數公司特選臺灣上市上櫃精選高息指數」成分股審核結果",
+        "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1369/tw",
+        "source_hash": "3b0382bf2093ad32",
+        "cache_key": "v8_per_target_source_dispatch:00919:3b0382bf2093ad32",
         "locked_at": "2026/12/19"
       }
     }
