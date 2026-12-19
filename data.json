@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/19 10:41",
+  "updated_at": "2026/12/19 11:12",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -719,19 +719,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "那指勁揚激勵夜盤大漲，權值供應鏈主導盤勢",
+    "one_liner": "那指勁揚推升夜盤大漲，科技權值引領今日台股開盤氣勢",
     "points": [
       {
-        "title": "美光重挫與族群分化",
-        "desc": "美光大跌6.22%，費半漲幅受限，記憶體族群今日恐面臨修正壓力，但科技巨頭強勢有助支撐電子盤面。"
+        "title": "美光重挫與記憶體壓力",
+        "desc": "美光昨晚重挫 6.22%，恐對台股記憶體族群與相關供應鏈帶來短線壓抑與調節壓力。"
       },
       {
-        "title": "夜盤大漲跳空支撐",
-        "desc": "台指期夜盤大漲842點（+2.17%）收在39571點，今日開盤具備強勁跳空氣勢，留意高檔追價力道。"
+        "title": "夜盤大漲與跳空支撐",
+        "desc": "台指期夜盤強勢大漲 842.0 點（+2.17%）收在 39571 點，今日開盤具備強勁的跳空支撐表現。"
       },
       {
-        "title": "外資續航與權值動向",
-        "desc": "前日外資買超207.7億元，今日須觀察外資是否順勢追價電子權值股，推升指數維持強勢格局。"
+        "title": "外資續站買方力道",
+        "desc": "外資前日現貨買超 207.7 億元，今日須觀察其是否順勢追價電子權值股以鞏固多方攻勢。"
       }
     ]
   },
@@ -867,7 +867,8 @@
     }
   ],
   "etf_rebalance": {
-    "updated_at": "2026/12/19 10:41",
+    "cache_version": "v2_strict_source",
+    "updated_at": "2026/12/19 11:12",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -881,13 +882,13 @@
           "schedule": "公告 12/04 → 過渡期 12/14~12/18 → 生效 12/18 13:30",
           "status_code": "effective",
           "status_label": "✅ 已生效",
-          "confirmed": true,
-          "added": [
-            "台塑"
-          ],
-          "removed": [
-            "京元電"
-          ],
+          "confirmed": false,
+          "added": [],
+          "removed": [],
+          "source_title": "",
+          "source_url": "",
+          "official_url": "https://www.taiwanindex.com.tw/news",
+          "official_label": "臺灣指數公司公告",
           "note": "首週五公告、第三週五盤後生效"
         },
         {
@@ -901,6 +902,10 @@
           "confirmed": false,
           "added": [],
           "removed": [],
+          "source_title": "",
+          "source_url": "",
+          "official_url": "https://www.taiwanindex.com.tw/news",
+          "official_label": "臺灣指數公司公告",
           "note": "搭配 0050 觀察中大型股升降"
         },
         {
@@ -911,14 +916,13 @@
           "schedule": "公告 12/04 → 過渡期 12/14~12/18 → 生效 12/18 13:30",
           "status_code": "effective",
           "status_label": "✅ 已生效",
-          "confirmed": true,
-          "added": [
-            "聯茂"
-          ],
-          "removed": [
-            "日月光",
-            "聯發科"
-          ],
+          "confirmed": false,
+          "added": [],
+          "removed": [],
+          "source_title": "",
+          "source_url": "",
+          "official_url": "https://www.taiwanindex.com.tw/news",
+          "official_label": "臺灣指數公司公告",
           "note": "高度集中半導體與 AI 權值股"
         },
         {
@@ -932,6 +936,10 @@
           "confirmed": false,
           "added": [],
           "removed": [],
+          "source_title": "",
+          "source_url": "",
+          "official_url": "https://www.taiwanindex.com.tw/news",
+          "official_label": "臺灣指數公司公告",
           "note": "5 天過渡期引發投信連續買賣超"
         },
         {
@@ -942,16 +950,13 @@
           "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
           "status_code": "transition",
           "status_label": "🔥 換股確認期",
-          "confirmed": true,
-          "added": [
-            "威剛",
-            "技嘉",
-            "創見"
-          ],
-          "removed": [
-            "中信金",
-            "長榮航"
-          ],
+          "confirmed": false,
+          "added": [],
+          "removed": [],
+          "source_title": "",
+          "source_url": "",
+          "official_url": "https://www.capitalfund.com.tw/etf/product/detail/399/portfolio",
+          "official_label": "群益投信官網",
           "note": "對中小型高息股拉抬／調節明顯"
         }
       ],
@@ -967,41 +972,6 @@
         "targets_str": "MSCI 台灣指數"
       }
     },
-    "confirmed_cache": {
-      "2026-12_0050": {
-        "confirmed": true,
-        "added": [
-          "台塑"
-        ],
-        "removed": [
-          "京元電"
-        ],
-        "locked_at": "2026/12/19"
-      },
-      "2026-12_0052": {
-        "confirmed": true,
-        "added": [
-          "聯茂"
-        ],
-        "removed": [
-          "日月光",
-          "聯發科"
-        ],
-        "locked_at": "2026/12/19"
-      },
-      "2026-12_00919": {
-        "confirmed": true,
-        "added": [
-          "威剛",
-          "技嘉",
-          "創見"
-        ],
-        "removed": [
-          "中信金",
-          "長榮航"
-        ],
-        "locked_at": "2026/12/19"
-      }
-    }
+    "confirmed_cache": {}
   }
 }
