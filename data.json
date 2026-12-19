@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/19 11:35",
+  "updated_at": "2026/12/19 11:52",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -719,19 +719,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "那指勁揚推升夜盤大漲，科技權值引領台股開盤強勢表態。",
+    "one_liner": "那斯達克勁揚1.92%，夜盤大漲842點點燃多頭氣勢。",
     "points": [
       {
-        "title": "美光重挫與個股波動",
-        "desc": "美光昨晚大跌 6.22%，恐壓抑今日記憶體族群表現，但特斯拉大漲 4.6% 帶動電動車供應鏈受惠。"
+        "title": "美光重挫與記憶體壓力",
+        "desc": "美光昨晚重挫6.22%，恐壓抑今日台股記憶體族群表現，需留意相關供應鏈調節賣壓。"
       },
       {
-        "title": "夜盤大漲跳空支撐",
-        "desc": "台指期夜盤勁揚 842 點收在 39571 點（+2.17%），今日開盤預期強勢跳空，短線聚焦強力支撐表現。"
+        "title": "夜盤大漲與跳空支撐",
+        "desc": "台指期夜盤強勢大漲842點（+2.17%）收在39571點，今日開盤具備強勁跳空支撐。"
       },
       {
-        "title": "外資動向與權值追價",
-        "desc": "外資前日買超 207.7 億元，今日須觀察能否順勢追價電子權值股，延續多方主流氣勢。"
+        "title": "外資續挺電子權值",
+        "desc": "外資前日現貨買超207.7億元，今日有望順勢追價並推動權值股帶動大盤向上攻堅。"
       }
     ]
   },
@@ -867,8 +867,8 @@
     }
   ],
   "etf_rebalance": {
-    "cache_version": "v3_debug_no_backup_block",
-    "updated_at": "2026/12/19 11:35",
+    "cache_version": "v4_article_content",
+    "updated_at": "2026/12/19 11:52",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -884,10 +884,10 @@
           "status_label": "✅ 已生效",
           "confirmed": true,
           "added": [
-            "台塑(1301)"
+            "台塑"
           ],
           "removed": [
-            "京元電子(2449)"
+            "京元電"
           ],
           "source_title": "0050換股了！增台塑、刪京元電 0056五進五出、12/18生效 - TVBS新聞",
           "source_url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB3RkpPN3lWdW1JT1A5RGJHMlNzLUF1M0tpUkg4Y2hnZV9RUFhJbUNJc1MxY0tqa3c2dXVlVTh1eldrOU9paWI3b3doRmJJYjg?oc=5",
@@ -985,10 +985,10 @@
       "2026-12_0050": {
         "confirmed": true,
         "added": [
-          "台塑(1301)"
+          "台塑"
         ],
         "removed": [
-          "京元電子(2449)"
+          "京元電"
         ],
         "source_title": "0050換股了！增台塑、刪京元電 0056五進五出、12/18生效 - TVBS新聞",
         "source_url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFB3RkpPN3lWdW1JT1A5RGJHMlNzLUF1M0tpUkg4Y2hnZV9RUFhJbUNJc1MxY0tqa3c2dXVlVTh1eldrOU9paWI3b3doRmJJYjg?oc=5",
