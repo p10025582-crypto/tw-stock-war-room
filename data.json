@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/19 14:57",
+  "updated_at": "2026/12/19 15:22",
   "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
@@ -867,8 +867,8 @@
     }
   ],
   "etf_rebalance": {
-    "cache_version": "v8_per_target_source_dispatch",
-    "updated_at": "2026/12/19 14:57",
+    "cache_version": "v9_date_window_no_change_schedule",
+    "updated_at": "2026/12/19 15:22",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -879,10 +879,16 @@
           "code": "0050 / 006208",
           "index_name": "富時臺灣 50 指數",
           "category": "FTSE",
-          "schedule": "公告 12/04 → 生效 12/18 13:30",
+          "schedule": "公告 12/04 → 生效 12/18",
+          "announce_date": "2026-12-04",
+          "effective_date": "2026-12-18",
+          "transition_days": null,
+          "transition_start": "",
+          "transition_end": "",
           "status_code": "effective",
           "status_label": "✅ 已生效",
           "confirmed": true,
+          "no_change": false,
           "added": [
             "1301 台塑"
           ],
@@ -900,10 +906,16 @@
           "code": "0051",
           "index_name": "富時臺灣中型 100 指數",
           "category": "FTSE",
-          "schedule": "公告 12/04 → 生效 12/18 13:30",
+          "schedule": "公告 12/04 → 生效 12/18",
+          "announce_date": "2026-12-04",
+          "effective_date": "2026-12-18",
+          "transition_days": null,
+          "transition_start": "",
+          "transition_end": "",
           "status_code": "effective",
           "status_label": "✅ 已生效",
           "confirmed": true,
+          "no_change": false,
           "added": [
             "2466 冠西電",
             "3406 玉晶光",
@@ -927,10 +939,16 @@
           "code": "0052",
           "index_name": "富時臺灣資訊科技指數",
           "category": "FTSE",
-          "schedule": "公告 12/04 → 生效 12/18 13:30",
+          "schedule": "公告 12/04 → 生效 12/18",
+          "announce_date": "2026-12-04",
+          "effective_date": "2026-12-18",
+          "transition_days": null,
+          "transition_start": "",
+          "transition_end": "",
           "status_code": "effective",
           "status_label": "✅ 已生效",
           "confirmed": true,
+          "no_change": false,
           "added": [
             "2466 冠西電",
             "3406 玉晶光"
@@ -949,10 +967,16 @@
           "code": "0056",
           "index_name": "富時臺灣高股息指數",
           "category": "FTSE",
-          "schedule": "公告 12/04 → 生效 12/18 13:30 → 過渡期 12/21~12/25",
+          "schedule": "公告 12/04 → 生效 12/18 → 過渡期 12/21~12/28",
+          "announce_date": "2026-12-04",
+          "effective_date": "2026-12-18",
+          "transition_days": 5,
+          "transition_start": "2026-12-21",
+          "transition_end": "2026-12-28",
           "status_code": "transition",
           "status_label": "🔥 過渡期調整中",
           "confirmed": true,
+          "no_change": false,
           "added": [
             "5269 祥碩",
             "6505 台塑化",
@@ -974,14 +998,43 @@
           "note": "生效日後 5 日過渡期引發投信連續調整"
         },
         {
+          "id": "00878",
+          "code": "00878",
+          "index_name": "MSCI 臺灣 ESG 永續高股息",
+          "category": "HIGH_DIV",
+          "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
+          "announce_date": "",
+          "effective_date": "",
+          "transition_days": null,
+          "transition_start": "",
+          "transition_end": "",
+          "status_code": "pending",
+          "status_label": "⏳ 待官方公告",
+          "confirmed": false,
+          "no_change": false,
+          "added": [],
+          "removed": [],
+          "source_title": "",
+          "source_url": "",
+          "official_url": "https://www.cathaysite.com.tw/ETF/detail/BP",
+          "official_label": "國泰投信官網",
+          "note": "與 00919 等高息股重疊度高"
+        },
+        {
           "id": "00919",
           "code": "00919",
           "index_name": "臺灣精選高息指數",
           "category": "HIGH_DIV",
-          "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
-          "status_code": "pending",
-          "status_label": "⏳ 待官方公告",
+          "schedule": "公告 12/16 → 生效 12/16 → 過渡期 8 交易日",
+          "announce_date": "2026-12-16",
+          "effective_date": "2026-12-16",
+          "transition_days": 8,
+          "transition_start": "",
+          "transition_end": "",
+          "status_code": "transition",
+          "status_label": "🔥 過渡期調整中",
           "confirmed": true,
+          "no_change": false,
           "added": [
             "2376 技嘉",
             "2451 創見",
@@ -1014,9 +1067,15 @@
           "index_name": "特選臺灣科技優息指數",
           "category": "HIGH_DIV",
           "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
+          "announce_date": "",
+          "effective_date": "",
+          "transition_days": null,
+          "transition_start": "",
+          "transition_end": "",
           "status_code": "pending",
           "status_label": "⏳ 待官方公告",
           "confirmed": false,
+          "no_change": false,
           "added": [],
           "removed": [],
           "source_title": "",
@@ -1041,20 +1100,27 @@
     "confirmed_cache": {
       "2026-12_0050": {
         "confirmed": true,
+        "no_change": false,
         "added": [
           "1301 台塑"
         ],
         "removed": [
           "2449 京元電子"
         ],
+        "announce_date": "2026-12-04",
+        "effective_date": "2026-12-18",
+        "transition_days": null,
+        "transition_start": "",
+        "transition_end": "",
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
         "source_hash": "a7aba9ad2929daad",
-        "cache_key": "v8_per_target_source_dispatch:0050:a7aba9ad2929daad",
+        "cache_key": "v9_date_window_no_change_schedule:0050:a7aba9ad2929daad",
         "locked_at": "2026/12/19"
       },
       "2026-12_0051": {
         "confirmed": true,
+        "no_change": false,
         "added": [
           "2466 冠西電",
           "3406 玉晶光",
@@ -1067,14 +1133,20 @@
           "7610 聯友金屬-創",
           "6949 沛爾*-創"
         ],
+        "announce_date": "2026-12-04",
+        "effective_date": "2026-12-18",
+        "transition_days": null,
+        "transition_start": "",
+        "transition_end": "",
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
         "source_hash": "a7aba9ad2929daad",
-        "cache_key": "v8_per_target_source_dispatch:0051:a7aba9ad2929daad",
+        "cache_key": "v9_date_window_no_change_schedule:0051:a7aba9ad2929daad",
         "locked_at": "2026/12/19"
       },
       "2026-12_0052": {
         "confirmed": true,
+        "no_change": false,
         "added": [
           "2466 冠西電",
           "3406 玉晶光"
@@ -1082,14 +1154,20 @@
         "removed": [
           "2467 志聖"
         ],
+        "announce_date": "2026-12-04",
+        "effective_date": "2026-12-18",
+        "transition_days": null,
+        "transition_start": "",
+        "transition_end": "",
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
         "source_hash": "a7aba9ad2929daad",
-        "cache_key": "v8_per_target_source_dispatch:0052:a7aba9ad2929daad",
+        "cache_key": "v9_date_window_no_change_schedule:0052:a7aba9ad2929daad",
         "locked_at": "2026/12/19"
       },
       "2026-12_0056": {
         "confirmed": true,
+        "no_change": false,
         "added": [
           "5269 祥碩",
           "6505 台塑化",
@@ -1104,14 +1182,20 @@
           "2454 聯發科",
           "2886 兆豐金"
         ],
+        "announce_date": "2026-12-04",
+        "effective_date": "2026-12-18",
+        "transition_days": 5,
+        "transition_start": "2026-12-21",
+        "transition_end": "2026-12-28",
         "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
         "source_hash": "a7aba9ad2929daad",
-        "cache_key": "v8_per_target_source_dispatch:0056:a7aba9ad2929daad",
+        "cache_key": "v9_date_window_no_change_schedule:0056:a7aba9ad2929daad",
         "locked_at": "2026/12/19"
       },
       "2026-12_00919": {
         "confirmed": true,
+        "no_change": false,
         "added": [
           "2376 技嘉",
           "2451 創見",
@@ -1132,10 +1216,15 @@
           "4915 致伸",
           "6890 來億-KY"
         ],
+        "announce_date": "2026-12-16",
+        "effective_date": "2026-12-16",
+        "transition_days": 8,
+        "transition_start": "",
+        "transition_end": "",
         "source_title": "[臺灣指數公司] 「臺灣指數公司特選臺灣上市上櫃精選高息指數」成分股審核結果",
         "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1369/tw",
         "source_hash": "3b0382bf2093ad32",
-        "cache_key": "v8_per_target_source_dispatch:00919:3b0382bf2093ad32",
+        "cache_key": "v9_date_window_no_change_schedule:00919:3b0382bf2093ad32",
         "locked_at": "2026/12/19"
       }
     }
