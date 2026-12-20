@@ -232,7 +232,7 @@
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-xl sm:text-2xl font-black text-white">雙週財經重要行事曆（當週 W1 ＋ 下週 W2）</h2>
-          <p class="text-[15px] sm:text-base text-slate-300 mt-1">所有時間皆已自動換算為「台灣時間 (24小時制)」，並已納入 MSCI／富時換股公告與生效日。</p>
+          <p class="text-[15px] sm:text-base text-slate-300 mt-1">台灣時間・紅框為決戰日</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="filterCalendar('all', this)" class="cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950">全部顯示</button>
@@ -261,7 +261,7 @@
 
       <div class="card-bg rounded-2xl p-3 sm:p-6 flex flex-col items-center justify-center">
         <div id="afterhours-loading" class="text-sm text-amber-300 font-mono-num mb-3 hidden">
-          正在從 GitHub 同步最新盤後圖卡...
+          載入中...
         </div>
         <img
           id="afterhours-chart-img"
@@ -280,7 +280,6 @@
             <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-bold">TWSE 上市總市值前 100 名</span>
             <h2 class="text-xl sm:text-2xl font-black text-white">上市本益比與外資持股比例</h2>
           </div>
-          <p class="text-[15px] sm:text-base text-slate-300 mt-1">以「上市市值前 100 名」為計算範圍。</p>
         </div>
         <span id="val-updated-badge" class="text-xs sm:text-sm px-3 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 font-mono-num shrink-0">
           最新結算：--/--
@@ -293,7 +292,6 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
           <div>
             <h3 class="text-lg sm:text-[19px] font-black text-white">📈 近 60 個交易日歷史位階走勢</h3>
-            <p class="text-sm text-slate-400 mt-0.5">Y 軸依實際數值區間放大顯示波動，點選或滑動圖表可檢視每日數值。</p>
           </div>
           <div class="flex items-center gap-2.5 flex-wrap">
             <button onclick="switchValChart('pe', this)" id="val-btn-pe" class="val-chart-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 transition">
@@ -321,12 +319,12 @@
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">1. 上市本益比 (P/E Ratio)</div>
             <div class="text-slate-300">🟢 <16.0倍 偏低甜美 ｜ 🟡 16.0~21.0倍 合理區間 ｜ 🔴 >21.0倍 偏高警戒</div>
-            <div class="text-xs text-slate-300 leading-relaxed">本益比燈號屬於「估值溫度計」：搭配高低點位置、外資持股比例與法人/融資籌碼交叉判斷。</div>
+            <div class="text-xs text-slate-300 leading-relaxed">偏高警戒，留意追高風險；偏低相對便宜。</div>
           </div>
           <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800 space-y-1.5">
             <div class="font-bold text-amber-400">2. 外資持股比例</div>
             <div class="text-slate-300">🟢 <53.0% 偏低水位 ｜ 🟡 53.0~56.0% 合理水位 ｜ 🔴 >56.0% 偏高水位</div>
-            <div class="text-xs text-slate-300 leading-relaxed">外資持股水位為「籌碼溫度計」：偏低具回補空間、偏高防獲利了結，搭配外資買賣超、匯率與本益比交叉判斷。</div>
+            <div class="text-xs text-slate-300 leading-relaxed">偏高防獲利了結，偏低有回補空間。</div>
           </div>
         </div>
       </div>
@@ -341,7 +339,7 @@
               <h2 class="text-xl sm:text-2xl font-black text-white">🔄 重量級指數/ETF變動資訊</h2>
             </div>
             <p class="text-[15px] sm:text-base text-slate-300 mt-1">
-              每月 1 日自動滾動翻頁（當月＋次月）；每日 07:00 偵測官方公告，<strong class="text-amber-300">僅顯示已確認名單</strong>（不放候補名單，附上來源連結供核對）。
+              當月＋次月換股公告
             </p>
           </div>
           <span id="etf-window-badge" class="text-sm px-3 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 font-mono-num shrink-0">
@@ -362,7 +360,7 @@
       <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h3 class="text-lg font-black text-amber-400">📋 8 組核心標的換股月份速查表</h3>
-          <span class="text-sm text-slate-400">常駐參考（不含候補／預測名單）</span>
+          
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-[15px]">
@@ -371,18 +369,17 @@
                 <th class="py-2 pr-3 whitespace-nowrap">追蹤標的</th>
                 <th class="py-2 px-3 whitespace-nowrap">對應指數</th>
                 <th class="py-2 px-3 whitespace-nowrap">例行換股月份</th>
-                <th class="py-2 pl-3">盤勢節奏特色</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/80 text-slate-200">
-              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">MSCI 台灣指數</td><td class="py-2.5 px-3">MSCI 台灣指數</td><td class="py-2.5 px-3 font-mono-num text-amber-300">2、5、8、11 月</td><td class="py-2.5 pl-3">生效日最後一盤（13:25）爆量</td></tr>
-              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0050 / 006208</td><td class="py-2.5 px-3">富時臺灣 50</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td><td class="py-2.5 pl-3">首週五公告、第三週五盤後生效</td></tr>
-              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0051</td><td class="py-2.5 px-3">富時臺灣中型 100</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td><td class="py-2.5 pl-3">搭配 0050 觀察中大型股升降</td></tr>
-              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0052</td><td class="py-2.5 px-3">富時臺灣資訊科技</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td><td class="py-2.5 pl-3">高度集中半導體與 AI 權值股</td></tr>
-              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0056</td><td class="py-2.5 px-3">富時臺灣高股息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">6、12 月</td><td class="py-2.5 pl-3">5 天過渡期引發投信連續買賣超</td></tr>
-              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">00878</td><td class="py-2.5 px-3">MSCI 臺灣 ESG 永續高股息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">5、11 月</td><td class="py-2.5 pl-3">與 00919 等高息股重疊度高</td></tr>
-              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">00919</td><td class="py-2.5 px-3">臺灣精選高息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">5、12 月</td><td class="py-2.5 pl-3">對中小型高息股拉抬／調節明顯</td></tr>
-              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">00929</td><td class="py-2.5 px-3">特選臺灣科技優息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">6 月</td><td class="py-2.5 pl-3">一年集中換股一次，衝擊電子股</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">MSCI 台灣指數</td><td class="py-2.5 px-3">MSCI 台灣指數</td><td class="py-2.5 px-3 font-mono-num text-amber-300">2、5、8、11 月</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0050 / 006208</td><td class="py-2.5 px-3">富時臺灣 50</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0051</td><td class="py-2.5 px-3">富時臺灣中型 100</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0052</td><td class="py-2.5 px-3">富時臺灣資訊科技</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0056</td><td class="py-2.5 px-3">富時臺灣高股息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">6、12 月</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">00878</td><td class="py-2.5 px-3">MSCI 臺灣 ESG 永續高股息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">5、11 月</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">00919</td><td class="py-2.5 px-3">臺灣精選高息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">5、12 月</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">00929</td><td class="py-2.5 px-3">特選臺灣科技優息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">6 月</td></tr>
             </tbody>
           </table>
         </div>
@@ -392,7 +389,6 @@
     <section id="tab-guide" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5">
         <h2 class="text-xl sm:text-2xl font-black text-white">台股戰情室 · 各分頁更新時間與功能簡介</h2>
-        <p class="text-[15px] sm:text-base text-slate-300 mt-1">實際視抓取與部署進度略晚幾分鐘。</p>
       </div>
 
       <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-3">
@@ -418,78 +414,36 @@
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 2 分頁</div>
                   <div class="font-bold text-white mt-0.5">📅 雙週財經行事曆</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日隨日期推進狀態，<strong>每週日 10:00</strong> 跨週滾動（已含 MSCI／富時換股日）</td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top"><strong>每週日 10:00</strong> 跨週滾動</td>
               </tr>
               <tr>
                 <td class="py-3 pr-4 whitespace-nowrap align-top">
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 3 分頁</div>
                   <div class="font-bold text-white mt-0.5">🖼️ 台股盤後資訊</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日 <strong>17:40</strong> 產出並同步最新圖卡</td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日 <strong>17:40</strong> 更新</td>
               </tr>
               <tr>
                 <td class="py-3 pr-4 whitespace-nowrap align-top">
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 4 分頁</div>
                   <div class="font-bold text-white mt-0.5">📈 上市本益比與外資持股比例</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">與早報 <strong>07:00</strong> 同步更新</td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日 <strong>07:00</strong> 更新</td>
               </tr>
               <tr>
                 <td class="py-3 pr-4 whitespace-nowrap align-top">
                   <div class="text-xs font-mono-num text-amber-400 font-bold">第 5 分頁</div>
                   <div class="font-bold text-white mt-0.5">🔄 重量級指數/ETF變動資訊</div>
                 </td>
-                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日 <strong>07:00</strong> 自動偵測公告，每月 <strong>1 日</strong>跨月滾動</td>
+                <td class="py-3 pl-1 text-sm sm:text-[15px] leading-snug align-top">每日 <strong>07:00</strong> 更新</td>
               </tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
-          <div class="text-base sm:text-[17px] font-black text-amber-400">第 1 分頁｜📊 每日盤前早報</div>
-          <p class="text-sm text-slate-300 font-mono-num">更新：每日兩次更新（07:00 盤前早報版 與 15:30 盤後籌碼更新版）</p>
-          <ul class="text-[15px] text-slate-200 space-y-1.5 leading-relaxed pt-1">
-            <li>1. 07:00 早報時段：彙整凌晨美股、台指期夜盤、宏觀風向、未來 48 小時重要事件倒數、AI 盤勢定調與看盤重點，並附上「小綾談世界財經」重點摘錄。</li>
-            <li>2. 15:30 盤後時段更新：台股三大法人買賣超。</li>
-          </ul>
-        </div>
-
-        <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
-          <div class="text-base sm:text-[17px] font-black text-amber-400">第 2 分頁｜📅 雙週財經行事曆</div>
-          <p class="text-sm text-slate-300 font-mono-num">更新：每日推進狀態，每週日 10:00 跨週滾動</p>
-          <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
-            呈現當週（W1）與下週（W2）重要經濟數據與事件，並自動納入 <strong>MSCI 台灣指數調整生效日</strong>及<strong>追蹤 ETF（0050／0051／0052／0056／00878／00919／00929）換股生效日</strong>。
-          </p>
-        </div>
-
-        <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
-          <div class="text-base sm:text-[17px] font-black text-amber-400">第 3 分頁｜🖼️ 台股盤後資訊</div>
-          <p class="text-sm text-slate-300 font-mono-num">更新：每日 17:40 產出並同步最新圖卡</p>
-          <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
-            顯示台股盤後籌碼與盤面總覽圖卡，切換分頁或點擊「立即重新整理圖卡」即可同步最新畫面。
-          </p>
-        </div>
-
-        <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2">
-          <div class="text-base sm:text-[17px] font-black text-amber-400">第 4 分頁｜📈 上市本益比與外資持股比例</div>
-          <p class="text-sm text-slate-300 font-mono-num">更新：與早報 07:00 同步更新</p>
-          <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
-            以「上市市值前 100 名」計算，呈現近 60 日高低區間、刻度門檻與近 60 個交易日走勢圖。
-          </p>
-        </div>
-
-        <div class="card-bg rounded-2xl p-4 sm:p-5 space-y-2 md:col-span-2">
-          <div class="text-base sm:text-[17px] font-black text-amber-400">第 5 分頁｜🔄 重量級指數/ETF變動資訊</div>
-          <p class="text-sm text-slate-300 font-mono-num">更新：每日 07:00 自動偵測公告，每月 1 日跨月滾動</p>
-          <p class="text-[15px] text-slate-200 leading-relaxed pt-1">
-            採「當月＋次月」雙月滾動視窗，追蹤 MSCI 台灣指數及 7 組核心 ETF（0050/006208、0051、0052、0056、00878、00919、00929）。僅顯示官方已確認的增刪名單（不放候補名單），並附新聞來源連結供核對。
-          </p>
-          <p class="text-sm text-amber-300/90 leading-relaxed pt-1 border-t border-slate-800/80">
-            💡 籌碼解讀提醒：換股過渡期間，投信買賣超與生效日尾盤（13:25）量能可能因被動調整而放大，判讀籌碼時建議搭配本頁時程對照。
-          </p>
-        </div>
+      <div class="card-bg rounded-2xl p-4 sm:p-5">
+        <p class="text-sm text-amber-300/90 leading-relaxed">💡 換股期間投信買賣超易放大，判讀籌碼時留意。</p>
       </div>
     </section>
 
@@ -512,7 +466,7 @@
       img.onload = () => {
         if (loading) loading.classList.add("hidden");
         const nowStr = new Date().toLocaleString("zh-TW", { hour12: false });
-        if (syncLabel) syncLabel.textContent = `圖片同步時間：${nowStr}（來源：GitHub 自動產出圖庫）`;
+        if (syncLabel) syncLabel.textContent = `同步時間：${nowStr}`;
       };
       img.onerror = () => {
         if (loading) {
