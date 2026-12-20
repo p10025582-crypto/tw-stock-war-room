@@ -1580,6 +1580,20 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None, etf_r
             evs.append({"time": "尾盤", "type": "MACRO", "title": "🔥 美股四巫日結算", "hot": True})
         if d.day == 10:
             evs.append({"time": "17:00", "type": "EARNINGS", "title": "🇹🇼 台股上月合併營收公布截止日", "hot": False})
+        # 台股財報公告截止日（證交法第36條，遇假日順延次一營業日）
+        tw_report_deadlines = {
+            (3, 15): "🇹🇼 台股年報公告截止日（資本額100億以上及金融保險業）",
+            (3, 31): "🇹🇼 台股年報公告截止日（一般上市櫃）",
+            (5, 15): "🇹🇼 台股 Q1 季報公告截止日",
+            (8, 14): "🇹🇼 台股 Q2 季報公告截止日",
+            (11, 14): "🇹🇼 台股 Q3 季報公告截止日",
+        }
+        for (mth, dy), title in tw_report_deadlines.items():
+            deadline = datetime.date(d.year, mth, dy)
+            while deadline.weekday() >= 5:
+                deadline += datetime.timedelta(days=1)
+            if d == deadline:
+                evs.append({"time": "17:00", "type": "EARNINGS", "title": title, "hot": False})
         if d.weekday() == 2 and (15 <= d.day <= 21):
             evs.append({"time": "13:30", "type": "MACRO", "title": "🔥 台指期與月選擇權結算日", "hot": True})
         evs.sort(key=lambda x: str(x.get("time", "99:99")).zfill(5))
