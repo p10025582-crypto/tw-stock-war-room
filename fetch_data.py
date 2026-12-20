@@ -126,10 +126,10 @@ CENTRAL_BANK_EVENTS = {
 # 台股/美股休市（證交所、NYSE 行事曆；2026-12-20 查證）
 MARKET_HOLIDAY_EVENTS = {
     "2026-12-24": [{"time": "02:00", "type": "HOLIDAY", "title": "🇺🇸 美股聖誕夜提前休市（美東 13:00 收盤）", "hot": False}],
-    "2026-12-25": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股行憲紀念日休市・🇺🇸 美股聖誕節休市", "hot": True}],
-    "2027-01-01": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股元旦休市・🇺🇸 美股元旦休市", "hot": True}],
+    "2026-12-25": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股行憲紀念日休市・🇺🇸 美股聖誕節休市", "hot": False}],
+    "2027-01-01": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股元旦休市・🇺🇸 美股元旦休市", "hot": False}],
     "2027-01-18": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股馬丁路德金恩紀念日休市", "hot": False}],
-    "2027-02-02": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股春節休市開始（僅交割，2/11 開紅盤）", "hot": True}],
+    "2027-02-02": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股春節休市開始（僅交割，2/11 開紅盤）", "hot": False}],
     "2027-02-15": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股總統日休市", "hot": False}],
     "2027-03-01": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股和平紀念日補假休市", "hot": False}],
     "2027-04-02": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股耶穌受難日休市", "hot": False}],
@@ -143,7 +143,7 @@ MARKET_HOLIDAY_EVENTS = {
     "2027-09-15": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股中秋節休市", "hot": False}],
     "2027-09-28": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股教師節休市", "hot": False}],
     "2027-11-25": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股感恩節休市", "hot": False}],
-    "2027-12-24": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股行憲紀念日補假休市・🇺🇸 美股聖誕節補假休市", "hot": True}],
+    "2027-12-24": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股行憲紀念日補假休市・🇺🇸 美股聖誕節補假休市", "hot": False}],
     "2027-12-31": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股元旦補假休市", "hot": False}],
 }
 
@@ -1559,7 +1559,7 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None, etf_r
                 eff = item.get("effective_date") or known.get("effective_date", "")
                 if eff:
                     etf_calendar_events.setdefault(eff, []).append(
-                        {"time": "13:30", "type": "ETF", "title": f"🔥 {code} 換股生效（尾盤調整）", "hot": True})
+                        {"time": "13:30", "type": "ETF", "title": f"📊 {code} 換股生效（尾盤調整）", "hot": False})
     quad_witching_dates = _get_us_quad_witching_dates(w1_mon, w2_fri)
     weekday_names = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"]
 
