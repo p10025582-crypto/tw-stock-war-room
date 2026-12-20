@@ -1628,7 +1628,7 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None, etf_r
         for ev in get_events_for_date(d):
             upcoming_48h.append({
                 "time": f"{day_label} {ev['time']}",
-                "tag": "央行/決戰" if ev.get("hot") else "總經/財報",
+                "tag": {"HOLIDAY": "休市", "ETF": "ETF換股", "EARNINGS": "財報"}.get(ev.get("type"), "央行/決戰" if ev.get("hot") else "總經"),
                 "title": ev["title"],
                 "hot": bool(ev.get("hot", False))
             })
