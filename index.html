@@ -520,15 +520,11 @@
     }
 
     const FALLBACK_DATA = {
-      updated_at: "2026/12/19 07:00",
-      version_label: "盤前早報版",
+      updated_at: "尚未取得資料",
+      version_label: "資料載入中",
       ai_brief: {
-        one_liner: "費半狂飆3.29%帶動夜盤走高，台股半導體供應鏈蓄勢待發",
-        points: [
-          { title: "美光狂飆受惠族群", desc: "美光暴漲11.11%、AMD大漲4.51%，今日台股記憶體與半導體供應鏈將成多頭攻擊核心。" },
-          { title: "夜盤大漲強勢開盤", desc: "台指期夜盤大漲1071點 (+2.77%) 收在39695點，今日現貨開盤將呈現跳空大漲格局。" },
-          { title: "外資動向與追價意願", desc: "前日外資現貨賣超357億元，面對夜盤急漲，需觀察外資今日是否順勢回補追價電子權值。" }
-        ]
+        one_liner: "資料暫時無法取得，請稍後重新整理。",
+        points: []
       },
       channel_brief: {
         title: "等待每日 07:00 自動同步最新一集",
@@ -543,21 +539,21 @@
         indices: [], mag7: [], semi: [], adr: [], macro: []
       },
       tw_chips: {
-        date: "12/18", is_closed: false, status_label: "12/18 盤後結算",
+        date: "", is_closed: false, status_label: "尚未取得資料",
         institutional: { foreign: 0.0, trust: 0.0, dealer: 0.0, total: 0.0 },
-        margin: { date: "12/18", status_label: "最新結算", twse_balance: 0, twse_diff: 0, tpex_balance: 0, tpex_diff: 0 }
+        margin: { date: "", status_label: "尚未取得資料", twse_balance: 0, twse_diff: 0, tpex_balance: 0, tpex_diff: 0 }
       },
       market_valuation: {
-        updated_date: "12/18",
-        foreign_holding: { current: 54.11, diff: -0.04, min60: 54.11, max60: 55.98, trillion_ntd: 54.17 },
-        pe: { current: 18.75, diff: 0.51, min60: 16.02, max60: 22.04 },
-        history: [{ date: "2026-12-18", md: "12/18", foreign_pct: 54.11, foreign_trillion: 54.17, pe: 18.75 }]
+        updated_date: "",
+        foreign_holding: { current: 0, diff: 0, min60: 0, max60: 0, trillion_ntd: 0 },
+        pe: { current: 0, diff: 0, min60: 0, max60: 0 },
+        history: []
       },
       upcoming_48h: [],
       calendar_weeks: [],
       etf_rebalance: {
-        m1: { ym: "2026/12", title: "2026 年 12 月", is_current: true, items: [], next_hint: { ym_label: "2027 年 2 月", targets_str: "MSCI 台灣指數" } },
-        m2: { ym: "2027/01", title: "2027 年 1 月", is_current: false, items: [], next_hint: { ym_label: "2027 年 2 月", targets_str: "MSCI 台灣指數" } }
+        m1: { ym: "", title: "尚無資料", is_current: true, items: [], next_hint: null },
+        m2: { ym: "", title: "尚無資料", is_current: false, items: [], next_hint: null }
       }
     };
 

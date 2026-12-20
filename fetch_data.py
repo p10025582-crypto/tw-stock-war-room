@@ -147,56 +147,6 @@ STOCK_TO_TW_GROUP = {
     "ASX": "日月光投控、京元電子等先進封測族群"
 }
 
-DEFAULT_EARNINGS_CHAIN = [
-    {
-        "us_stock": "NVIDIA (NVDA) & ASML (ASML)",
-        "schedule": "先進製程設備與 AI 算力總指標",
-        "focus": "EUV 設備出貨展望、Blackwell / Rubin 機櫃放量進度與資料中心毛利率",
-        "tw_stocks": ["台積電 (2330)", "家登 (3680)", "帆宣 (6196)", "弘塑 (3131)", "辛耘 (3583)"]
-    },
-    {
-        "us_stock": "Anthropic（未上市追蹤）& Amazon (AMZN) / Google (GOOGL)",
-        "schedule": "前沿大模型算力與 CSP 自研 ASIC 晶片",
-        "focus": "Claude 模型算力擴張帶動 AWS Trainium 與 Google TPU 伺服器、客製化晶片拉貨",
-        "tw_stocks": ["世芯-KY (3661)", "創意 (3443)", "廣達 (2382)", "緯穎 (6669)", "台積電 (2330)"]
-    },
-    {
-        "us_stock": "Dell (DELL) & HP (HPQ)",
-        "schedule": "AI 伺服器組裝與 AI PC 換機潮",
-        "focus": "企業級 AI 伺服器積壓訂單 (Backlog)、液冷機櫃滲透率與商用 PC 出貨回溫",
-        "tw_stocks": ["鴻海 (2317)", "廣達 (2382)", "緯創 (3231)", "緯穎 (6669)", "仁寶 (2324)", "英業達 (2356)"]
-    },
-    {
-        "us_stock": "Broadcom (AVGO) & Marvell (MRVL)",
-        "schedule": "客製化 AI 晶片 (ASIC) 與高速網路晶片",
-        "focus": "CSP 雲端巨頭自研 ASIC 訂單能見度、800G/1.6T 交換器晶片需求",
-        "tw_stocks": ["聯發科 (2454)", "世芯-KY (3661)", "創意 (3443)", "智邦 (2345)", "台光電 (2383)"]
-    },
-    {
-        "us_stock": "Lumentum (LITE) & Coherent (COHR)",
-        "schedule": "CPO 矽光子與高速光收發模組",
-        "focus": "800G / 1.6T 光收發模組拉貨動能、雷射二極體產能與資料中心光互連升級",
-        "tw_stocks": ["台光電 (2383)", "聯亞 (3081)", "上詮 (3363)", "波若威 (3163)", "華星光 (4979)"]
-    },
-    {
-        "us_stock": "Bloom Energy (BE)",
-        "schedule": "AI 資料中心氫能燃料電池與電力基礎建設",
-        "focus": "AI 算力中心電力缺口帶動燃料電池與微電網訂單、資料中心電源架構升級",
-        "tw_stocks": ["台達電 (2308)", "光寶科 (2301)", "康舒 (6282)", "高力 (8996)", "中興電 (1513)"]
-    },
-    {
-        "us_stock": "Tesla (TSLA) & SpaceX（未上市追蹤）",
-        "schedule": "自駕機器人、儲能與低軌衛星通訊鏈",
-        "focus": "FSD 與 Cybercab 進度、儲能業務成長；SpaceX 星鏈 (Starlink) 衛星發射與地面接收站拉貨",
-        "tw_stocks": ["台達電 (2308)", "貿聯-KY (3665)", "昇達科 (3491)", "華通 (2313)", "啟碁 (6285)"]
-    },
-    {
-        "us_stock": "Micron (MU) & Apple (AAPL)",
-        "schedule": "HBM 高頻寬記憶體與 Edge AI 終端裝置",
-        "focus": "HBM3E 產能與 DRAM 報價趨勢、Apple Intelligence 帶動 iPhone 換機週期",
-        "tw_stocks": ["台積電 (2330)", "大立光 (3008)", "南亞科 (2408)", "群聯 (8299)", "欣興 (3037)"]
-    }
-]
 
 ETF_CACHE_VERSION = "v10_00878_5_11_00919_eff_date"
 FTSE_BATCH_QUERY = "臺灣指數公司 富時 臺灣50 臺灣中型100 納入 刪除"
@@ -2437,8 +2387,7 @@ def main():
         "channel_brief": channel_brief,
         "upcoming_48h": upcoming_48h,
         "calendar_weeks": calendar_weeks,
-        "etf_rebalance": etf_rebalance,
-        "earnings_chain": existing_data.get("earnings_chain") or DEFAULT_EARNINGS_CHAIN
+        "etf_rebalance": etf_rebalance
     })
 
     with open("data.json", "w", encoding="utf-8") as f:
