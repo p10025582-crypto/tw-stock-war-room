@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/20 10:17",
+  "updated_at": "2026/12/21 07:01",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -149,8 +149,8 @@
       {
         "symbol": "BZ=F",
         "name": "布蘭特原油",
-        "price": 90.02,
-        "change_pct": 0.4
+        "price": 87.8,
+        "change_pct": -2.07
       },
       {
         "symbol": "^VIX",
@@ -161,14 +161,14 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 106.29,
-        "change_pct": 0.23
+        "price": 106.44,
+        "change_pct": 0.14
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.071,
-        "change_pct": -0.08
+        "price": 33.084,
+        "change_pct": -0.05
       }
     ],
     "market_status": {
@@ -180,7 +180,7 @@
   "tw_chips": {
     "date": "12/18",
     "is_closed": false,
-    "status_label": "",
+    "status_label": "顯示前日 12/18 收盤籌碼",
     "institutional": {
       "foreign": 207.7,
       "trust": -10.8,
@@ -694,19 +694,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "那指飆漲帶動臺指夜盤大漲842點，多方氣勢如虹！",
+    "one_liner": "那指強彈逾1%帶動夜盤大漲，臺股氣勢如虹。",
     "points": [
       {
         "title": "美光強勢表態",
-        "desc": "美光帶動記憶體族群走揚，半導體供應鏈資金匯聚，助攻臺股挑戰新高。"
+        "desc": "美股科技股領軍強彈，費半與記憶體族群有望同步走強，激勵臺股相關供應連結串列現。"
       },
       {
         "title": "夜盤支撐壓力",
-        "desc": "臺指期夜盤強漲至39,571點，短線看39,300點為強支撐，上方看4萬點整數關卡。"
+        "desc": "臺指期夜盤大漲842點收在39571點，短線多方氣勢極強，挑戰前高壓力區。"
       },
       {
-        "title": "外資積極追價",
-        "desc": "外資現貨大舉買超207.7億元，配合期現貨同步作多，推升盤勢續強格局。"
+        "title": "外資持續追價",
+        "desc": "前日外資買超逾200億元，配合夜盤大漲創高，今日盤中須關注權值股續航力與追價意願。"
       }
     ]
   },
@@ -746,7 +746,7 @@
         {
           "date": "週一 12/21",
           "md": "12/21",
-          "is_today": false,
+          "is_today": true,
           "is_past": false,
           "events": []
         },
@@ -858,7 +858,7 @@
   ],
   "etf_rebalance": {
     "cache_version": "v10_00878_5_11_00919_eff_date",
-    "updated_at": "2026/12/20 10:17",
+    "updated_at": "2026/12/21 07:01",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
