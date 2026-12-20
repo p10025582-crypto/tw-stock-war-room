@@ -6,8 +6,8 @@ on:
     - cron: '0 0 * * 1-6'
     # 2. 台灣時間 週一至週五 15:30 (UTC 07:30)
     - cron: '30 7 * * 1-5'
-    # 3. 台灣時間 週日 20:00 (UTC 12:00)
-    - cron: '0 12 * * 0'
+    # 3. 台灣時間 週日 10:00 (UTC 02:00)
+    - cron: '0 2 * * 0'
   workflow_dispatch: # 允許 cron-job.org 或手動點擊觸發（不受 2 小時延遲防呆限制）
 
 permissions:
@@ -33,8 +33,8 @@ jobs:
           in_morning_window = (wd in range(0, 6)) and (8 * 60 <= cur_min <= 10 * 60)
           # 2) 週一～週五 15:30 起算 2 小時內（15:30 ~ 17:30）
           in_afterhours_window = (wd in range(0, 5)) and (15 * 60 + 30 <= cur_min <= 17 * 60 + 30)
-          # 3) 週日 20:00 起算 2 小時內（20:00 ~ 22:00）
-          in_weekly_window = (wd == 6) and (20 * 60 <= cur_min <= 22 * 60)
+          # 3) 週日 10:00 起算 2 小時內（10:00 ~ 12:00）
+          in_weekly_window = (wd == 6) and (10 * 60 <= cur_min <= 12 * 60)
 
           if not (in_morning_window or in_afterhours_window or in_weekly_window):
               print(f"[Schedule Guard] 台灣時間 {now.strftime('%Y-%m-%d %H:%M')} 已超過預定排程 2 小時，略過本次延遲執行。")
