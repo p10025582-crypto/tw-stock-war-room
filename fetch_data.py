@@ -79,6 +79,25 @@ RAW_65D_PE_SERIES = [
     ("2026-12-04", "12/04", 19.80)
 ]
 
+
+try:
+    from opencc import OpenCC
+    _S2TWP = OpenCC("s2twp")
+except Exception:
+    _S2TWP = None
+
+def _to_traditional(obj):
+    """AI 生成文字簡轉繁（台灣用語），避免簡體字混入。"""
+    if _S2TWP is None:
+        return obj
+    if isinstance(obj, str):
+        return _S2TWP.convert(obj)
+    if isinstance(obj, list):
+        return [_to_traditional(v) for v in obj]
+    if isinstance(obj, dict):
+        return {k: _to_traditional(v) for k, v in obj.items()}
+    return obj
+
 CENTRAL_BANK_EVENTS = {
     "2026-12-04": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 11 月非農就業報告 & 失業率（牽動降息預期）", "hot": True}],
     "2026-12-10": [
@@ -101,6 +120,77 @@ CENTRAL_BANK_EVENTS = {
     "2027-04-28": [{"time": "11:00", "type": "MACRO", "title": "🇯🇵 日本央行 (BOJ) 利率決策 & 經濟展望報告", "hot": True}],
     "2027-04-29": [{"time": "02:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議（02:30 記者會）", "hot": True}],
     "2027-06-17": [{"time": "02:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議 & 點陣圖（02:30 記者會）", "hot": True}]
+}
+
+
+# 台股/美股休市（證交所、NYSE 行事曆；2026-12-20 查證）
+MARKET_HOLIDAY_EVENTS = {
+    "2026-12-24": [{"time": "02:00", "type": "HOLIDAY", "title": "🇺🇸 美股聖誕夜提前休市（美東 13:00 收盤）", "hot": False}],
+    "2026-12-25": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股行憲紀念日休市・🇺🇸 美股聖誕節休市", "hot": True}],
+    "2027-01-01": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股元旦休市・🇺🇸 美股元旦休市", "hot": True}],
+    "2027-01-18": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股馬丁路德金恩紀念日休市", "hot": False}],
+    "2027-02-02": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股春節休市開始（僅交割，2/11 開紅盤）", "hot": True}],
+    "2027-02-15": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股總統日休市", "hot": False}],
+    "2027-03-01": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股和平紀念日補假休市", "hot": False}],
+    "2027-04-02": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股耶穌受難日休市", "hot": False}],
+    "2027-04-05": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股清明節休市", "hot": False}],
+    "2027-04-06": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股兒童節補假休市", "hot": False}],
+    "2027-04-30": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股勞動節補假休市", "hot": False}],
+    "2027-05-31": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股陣亡將士紀念日休市", "hot": False}],
+    "2027-06-18": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股六月節補假休市", "hot": False}],
+    "2027-07-05": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股獨立日補假休市", "hot": False}],
+    "2027-09-06": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股勞動節休市", "hot": False}],
+    "2027-09-15": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股中秋節休市", "hot": False}],
+    "2027-09-28": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股教師節休市", "hot": False}],
+    "2027-11-25": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股感恩節休市", "hot": False}],
+    "2027-12-24": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股行憲紀念日補假休市・🇺🇸 美股聖誕節補假休市", "hot": True}],
+    "2027-12-31": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股元旦補假休市", "hot": False}],
+}
+
+# 美國核心物價指標發布日（BLS CPI/PPI、BEA PCE 官方排程，2026-12-20 查證；時間為台灣時間）
+US_INFLATION_EVENTS = {
+    "2026-12-23": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 11 月 PCE / 核心 PCE 物價指數（BEA，Fed 2% 通膨目標主指標）", "hot": True}],
+    "2027-01-13": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 12 月 CPI / 核心 CPI（BLS，市場反應最快）", "hot": True}],
+    "2027-01-14": [{"time": "21:30", "type": "MACRO", "title": "美國 12 月 PPI / 核心 PPI（BLS，上游成本領先指標）", "hot": False}],
+    "2027-01-28": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 12 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+    "2027-02-11": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 1 月 CPI / 核心 CPI（BLS）", "hot": True}],
+    "2027-02-12": [{"time": "21:30", "type": "MACRO", "title": "美國 1 月 PPI / 核心 PPI（BLS）", "hot": False}],
+    "2027-02-25": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 1 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+    "2027-03-10": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 2 月 CPI / 核心 CPI（BLS）", "hot": True}],
+    "2027-03-12": [{"time": "20:30", "type": "MACRO", "title": "美國 2 月 PPI / 核心 PPI（BLS）", "hot": False}],
+    "2027-03-31": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 2 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+    "2027-04-13": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 3 月 CPI / 核心 CPI（BLS）", "hot": True}],
+    "2027-04-14": [{"time": "20:30", "type": "MACRO", "title": "美國 3 月 PPI / 核心 PPI（BLS）", "hot": False}],
+    "2027-04-29": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 3 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+    "2027-05-12": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 4 月 CPI / 核心 CPI（BLS）", "hot": True}],
+    "2027-05-13": [{"time": "20:30", "type": "MACRO", "title": "美國 4 月 PPI / 核心 PPI（BLS）", "hot": False}],
+    "2027-05-27": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 4 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+    "2027-06-10": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 5 月 CPI / 核心 CPI（BLS）", "hot": True}],
+    "2027-06-11": [{"time": "20:30", "type": "MACRO", "title": "美國 5 月 PPI / 核心 PPI（BLS）", "hot": False}],
+    "2027-06-25": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 5 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+    "2027-07-14": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 6 月 CPI / 核心 CPI（BLS）", "hot": True}],
+    "2027-07-15": [{"time": "20:30", "type": "MACRO", "title": "美國 6 月 PPI / 核心 PPI（BLS）", "hot": False}],
+    "2027-07-29": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 6 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+    "2027-08-11": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 7 月 CPI / 核心 CPI（BLS）", "hot": True}],
+    "2027-08-10": [{"time": "20:30", "type": "MACRO", "title": "美國 7 月 PPI / 核心 PPI（BLS）", "hot": False}],
+    "2027-08-25": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 7 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+    "2027-09-14": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 8 月 CPI / 核心 CPI（BLS）", "hot": True}],
+    "2027-09-10": [{"time": "20:30", "type": "MACRO", "title": "美國 8 月 PPI / 核心 PPI（BLS）", "hot": False}],
+    "2027-09-30": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 8 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+    "2027-10-14": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 9 月 CPI / 核心 CPI（BLS）", "hot": True}],
+    "2027-10-15": [{"time": "20:30", "type": "MACRO", "title": "美國 9 月 PPI / 核心 PPI（BLS）", "hot": False}],
+    "2027-10-28": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 9 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+    "2027-11-10": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 10 月 CPI / 核心 CPI（BLS）", "hot": True}],
+    "2027-11-12": [{"time": "21:30", "type": "MACRO", "title": "美國 10 月 PPI / 核心 PPI（BLS）", "hot": False}],
+    "2027-11-24": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 10 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+    "2027-12-10": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 11 月 CPI / 核心 CPI（BLS）", "hot": True}],
+    "2027-12-15": [{"time": "21:30", "type": "MACRO", "title": "美國 11 月 PPI / 核心 PPI（BLS）", "hot": False}],
+    "2027-12-22": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 11 月 PCE / 核心 PCE 物價指數（BEA）", "hot": True}],
+}
+
+# 追蹤 ETF 已知換股日程（官方公告前先行標示，公告後以 etf_rebalance 實際日期為準）
+ETF_KNOWN_SCHEDULE = {
+    "00929": {"announce_date": "2026-12-28", "effective_date": "2026-12-29"},
 }
 
 TRACKED_EARNINGS_COMPANIES = [
@@ -1448,7 +1538,7 @@ def fetch_upcoming_corporate_earnings(start_date, end_date):
             print(f"Earnings date check skipped for {sym}: {e}")
     return events_by_iso
 
-def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
+def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None, etf_rebalance=None):
     if not IS_MORNING_BRIEF and existing_weeks:
         return existing_weeks, (existing_48h or [])
 
@@ -1460,6 +1550,16 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
     w2_fri = w2_mon + datetime.timedelta(days=4)
 
     corp_earnings_map = fetch_upcoming_corporate_earnings(w1_mon, w2_fri)
+    etf_calendar_events = {}
+    if isinstance(etf_rebalance, dict):
+        for block_key in ("m1", "m2"):
+            for item in (etf_rebalance.get(block_key) or {}).get("items", []):
+                code = item.get("code") or item.get("id") or ""
+                known = ETF_KNOWN_SCHEDULE.get(code, {})
+                eff = item.get("effective_date") or known.get("effective_date", "")
+                if eff:
+                    etf_calendar_events.setdefault(eff, []).append(
+                        {"time": "13:30", "type": "ETF", "title": f"🔥 {code} 換股生效（尾盤調整）", "hot": True})
     quad_witching_dates = _get_us_quad_witching_dates(w1_mon, w2_fri)
     weekday_names = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"]
 
@@ -1468,6 +1568,12 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None):
         evs = []
         if iso_key in CENTRAL_BANK_EVENTS:
             evs.extend(dict(x) for x in CENTRAL_BANK_EVENTS[iso_key])
+        if iso_key in MARKET_HOLIDAY_EVENTS:
+            evs.extend(dict(x) for x in MARKET_HOLIDAY_EVENTS[iso_key])
+        if iso_key in US_INFLATION_EVENTS:
+            evs.extend(dict(x) for x in US_INFLATION_EVENTS[iso_key])
+        for ev in etf_calendar_events.get(iso_key, []):
+            evs.append(dict(ev))
         if iso_key in corp_earnings_map:
             evs.extend(dict(x) for x in corp_earnings_map[iso_key])
         if d in quad_witching_dates:
@@ -2369,13 +2475,14 @@ def main():
     us_market = get_us_market(existing_data.get("us_market", {}))
     tw_chips = get_tw_chips(existing_data.get("tw_chips", {}))
     market_valuation = get_twse_market_valuation(existing_data.get("market_valuation", {}))
+    etf_rebalance = build_etf_rebalance_data(existing_data.get("etf_rebalance", {}))
     calendar_weeks, upcoming_48h = build_dynamic_calendar_and_48h(
         existing_weeks=existing_data.get("calendar_weeks"),
-        existing_48h=existing_data.get("upcoming_48h")
+        existing_48h=existing_data.get("upcoming_48h"),
+        etf_rebalance=etf_rebalance
     )
-    etf_rebalance = build_etf_rebalance_data(existing_data.get("etf_rebalance", {}))
-    ai_brief = generate_ai_brief(us_market, tw_chips, upcoming_48h, existing_brief=existing_data.get("ai_brief"))
-    channel_brief = generate_channel_brief(existing_data.get("channel_brief", {}))
+    ai_brief = _to_traditional(generate_ai_brief(us_market, tw_chips, upcoming_48h, existing_brief=existing_data.get("ai_brief")))
+    channel_brief = _to_traditional(generate_channel_brief(existing_data.get("channel_brief", {})))
 
     output = sanitize_json_obj({
         "updated_at": NOW.strftime("%Y/%m/%d %H:%M"),
