@@ -855,24 +855,10 @@ def get_tw_chips(existing_chips):
         elif "外資及陸資" in name:
             twse_foreign += diff
 
-    tpex_foreign = tpex_trust = tpex_dealer = 0.0
-    try:
-        res_tpex = requests.get(f"https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade?type=Daily&sect=EW&date={target_date.strftime('%Y/%m/%d')}&response=json", headers=HEADERS, timeout=12).json()
-        for tbl in res_tpex.get("tables", []):
-            for row in tbl.get("data", []):
-                label, diff = str(row[0]), clean_num(row[-1]) / 1e8
-                if "外資及陸資" in label and "合計" in label:
-                    tpex_foreign = diff
-                elif "投信" in label:
-                    tpex_trust = diff
-                elif "自營商" in label and "合計" in label:
-                    tpex_dealer = diff
-    except Exception as e:
-        print(f"TPEx inst error: {e}")
-
-    total_foreign = round(twse_foreign + tpex_foreign, 1)
-    total_trust = round(twse_trust + tpex_trust, 1)
-    total_dealer = round(twse_dealer + tpex_dealer, 1)
+    # 口徑一致：只用上市（證交所），與新聞及盤後圖卡一致，不加上櫃
+    total_foreign = round(twse_foreign, 1)
+    total_trust = round(twse_trust, 1)
+    total_dealer = round(twse_dealer, 1)
     chips["institutional"] = {
         "foreign": total_foreign,
         "trust": total_trust,
