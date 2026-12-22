@@ -1,5 +1,6 @@
 import os
 import re
+import time
 import csv
 import io
 import math
@@ -866,6 +867,220 @@ def get_tw_chips(existing_chips):
         "total": round(total_foreign + total_trust + total_dealer, 1)
     }
     return chips
+
+# 產業資金流向：證交所產業別代碼 -> 16 組（電子拆細、傳產小類合併）
+INDUSTRY_FLOW_GROUP_MAP = {
+    "24": "半導體",
+    "25": "電腦及週邊",
+    "28": "電子零組件",
+    "26": "光電",
+    "27": "通信網路",
+    "29": "其他電子", "30": "其他電子", "31": "其他電子", "36": "其他電子",
+    "17": "金融保險",
+    "15": "航運",
+    "12": "汽車",
+    "22": "生技醫療",
+    "05": "機電", "06": "機電",
+    "14": "建材營造",
+    "01": "原物料", "03": "原物料", "08": "原物料", "09": "原物料",
+    "10": "原物料", "11": "原物料", "21": "原物料",
+    "02": "消費民生", "04": "消費民生", "16": "消費民生", "18": "消費民生",
+    "32": "消費民生", "37": "消費民生", "38": "消費民生",
+    "23": "能源環保", "35": "能源環保",
+    "19": "其他", "20": "其他", "33": "其他", "34": "其他",
+}
+INDUSTRY_FLOW_GROUP_NAMES = [
+    "半導體", "電腦及週邊", "電子零組件", "光電", "通信網路", "其他電子",
+    "金融保險", "航運", "汽車", "生技醫療", "機電", "建材營造",
+    "原物料", "消費民生", "能源環保", "其他",
+]
+
+def _industry_flow_fallback(existing):
+    if isinstance(existing, dict) and existing.get("groups"):
+        return existing
+    return {"date": "", "trading_days": 0, "groups": []}
+
+def _round1(val):
+    r = round(float(val), 1)
+    return 0.0 if r == 0 else r  # 避免 -0.0
+
+def get_industry_flow(existing=None):
+    """產業資金流向泡泡圖資料（上市口徑）。
+
+    每檔每日淨額（億）= 三大法人買賣超股數 × 最新收盤價 / 1e8（估算）。
+    x = 近5日淨額合計；y = 近5日平均每日淨額 - 近20日平均每日淨額。
+    任何失敗都回傳舊資料或空 groups，不影響 main() 其他區塊。
+    """
+    try:
+        # 1) 產業對照：公司代號 -> 16 組（ETF、權證不在清單內，自然排除）
+        res = requests.get(
+            "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
+            headers=HEADERS, timeout=12,
+        )
+        res.raise_for_status()
+        company_rows = json.loads(res.content.decode("utf-8"))
+        code_to_group = {}
+        for row in company_rows if isinstance(company_rows, list) else []:
+            if not isinstance(row, dict):
+                continue
+            code = str(row.get("公司代號") or row.get("Code") or "").strip()
+            ind_code = str(row.get("產業別") or "").strip()
+            if ind_code.isdigit():
+                ind_code = ind_code.zfill(2)
+            if code:
+                code_to_group[code] = INDUSTRY_FLOW_GROUP_MAP.get(ind_code, "其他")
+        if not code_to_group:
+            raise ValueError("產業對照表為空")
+
+        # 2) 最新收盤價（欄位英文/中文防禦性支援）
+        res = requests.get(
+            "https://openapi.twse.com.tw/v1/opendata/exchangeReport/STOCK_DAY_ALL",
+            headers=HEADERS, timeout=12,
+        )
+        res.raise_for_status()
+        price_rows = json.loads(res.content.decode("utf-8"))
+        code_to_price = {}
+        for row in price_rows if isinstance(price_rows, list) else []:
+            if not isinstance(row, dict):
+                continue
+            code = str(row.get("Code") or row.get("證券代號") or row.get("公司代號") or "").strip()
+            price = clean_num(row.get("ClosingPrice", row.get("收盤價", 0)))
+            if code and price > 0:
+                code_to_price[code] = price
+        if not code_to_price:
+            raise ValueError("收盤價資料為空")
+
+        # 3) 往回收集 20 個交易日的三大法人逐檔買賣超（T86）
+        #    今天未滿 17:00 不查今天（個股日報約 16:30 後公布，避免未完整資料）
+        days = []  # 由新到舊：{date, group_totals, stock_amounts(僅前5日保留)}
+        for offset in range(0, 40):
+            if len(days) >= 20:
+                break
+            dt = NOW.date() - datetime.timedelta(days=offset)
+            if dt.weekday() >= 5:
+                continue
+            if offset == 0 and NOW.hour < 17:
+                continue
+            try:
+                res = requests.get(
+                    "https://www.twse.com.tw/rwd/zh/fund/T86",
+                    params={
+                        "response": "json",
+                        "date": dt.strftime("%Y%m%d"),
+                        "selectType": "ALLBUT0999",
+                    },
+                    headers=HEADERS, timeout=12,
+                )
+                # 編碼陷阱：手動 decode 再 loads，不要直接 resp.json()
+                payload = json.loads(res.content.decode("utf-8"))
+            except Exception as e:
+                print(f"產業資金流向 T86 {dt} 抓取失敗（跳過）: {e}")
+                time.sleep(0.2)
+                continue
+            time.sleep(0.2)
+            rows = payload.get("data") if isinstance(payload, dict) else None
+            if not isinstance(payload, dict) or payload.get("stat") != "OK" or not rows:
+                continue  # 非交易日或尚未公布
+
+            fields = payload.get("fields") or []
+            net_idx = 18
+            for i, f in enumerate(fields):
+                if str(f).strip() == "三大法人買賣超股數":
+                    net_idx = i
+                    break
+            else:
+                for i, f in enumerate(fields):
+                    if "三大法人買賣超股數" in str(f):
+                        net_idx = i
+                        break
+
+            group_totals = {name: 0.0 for name in INDUSTRY_FLOW_GROUP_NAMES}
+            stock_amounts = {}
+            keep_stocks = len(days) < 5  # 個股明細只需近5日
+            for row in rows:
+                if not isinstance(row, (list, tuple)) or len(row) <= net_idx:
+                    continue
+                code = str(row[0]).strip()
+                group = code_to_group.get(code)
+                price = code_to_price.get(code)
+                if not group or not price:
+                    continue
+                amount = clean_num(row[net_idx]) * price / 1e8  # 億
+                group_totals[group] += amount
+                if keep_stocks:
+                    stock_amounts[code] = {
+                        "name": str(row[1]).strip() if len(row) > 1 else code,
+                        "group": group,
+                        "amount": amount,
+                    }
+            days.append({
+                "date": dt,
+                "group_totals": group_totals,
+                "stock_amounts": stock_amounts,
+            })
+
+        if len(days) < 5:
+            raise ValueError(f"交易日資料不足（僅 {len(days)} 天）")
+
+        # 4) 每組彙總：today / net5 / net20 / x / y / 象限 / 個股前後3名
+        n_days = len(days)
+        stock_5d = {}  # code -> {name, group, amount}
+        for day in days[:5]:
+            for code, info in day["stock_amounts"].items():
+                entry = stock_5d.setdefault(
+                    code, {"name": info["name"], "group": info["group"], "amount": 0.0}
+                )
+                entry["amount"] += info["amount"]
+
+        groups = []
+        for name in INDUSTRY_FLOW_GROUP_NAMES:
+            today = days[0]["group_totals"][name]
+            net5 = sum(d["group_totals"][name] for d in days[:5])
+            net20 = sum(d["group_totals"][name] for d in days)
+            x = net5
+            y = net5 / 5 - net20 / n_days
+            if x >= 0 and y >= 0:
+                quadrant = "漲潮"
+            elif x >= 0:
+                quadrant = "輪動"
+            elif y < 0:
+                quadrant = "退潮"
+            else:
+                quadrant = "觀望"
+
+            members = [
+                {"code": code, "name": info["name"], "amount": _round1(info["amount"])}
+                for code, info in stock_5d.items() if info["group"] == name
+            ]
+            members.sort(key=lambda m: m["amount"], reverse=True)
+            top_buy = [m for m in members if m["amount"] > 0][:3]
+            top_sell = [m for m in reversed(members) if m["amount"] < 0][:3]
+
+            groups.append({
+                "name": name,
+                "today": _round1(today),
+                "net5": _round1(net5),
+                "net20": _round1(net20),
+                "x": _round1(x),
+                "y": _round1(y),
+                "quadrant": quadrant,
+                "top_buy": top_buy,
+                "top_sell": top_sell,
+                "_abs_net5": abs(net5),
+            })
+
+        groups.sort(key=lambda g: g["_abs_net5"], reverse=True)
+        for g in groups:
+            del g["_abs_net5"]
+
+        return {
+            "date": days[0]["date"].strftime("%Y/%m/%d"),
+            "trading_days": n_days,
+            "groups": groups,
+        }
+    except Exception as e:
+        print(f"產業資金流向抓取失敗（沿用舊資料）: {e}")
+        return _industry_flow_fallback(existing)
 
 DEFAULT_TOP100_SYMBOLS = [
     "2330", "2454", "2317", "2308", "2881", "2882", "2382", "3711", "2891", "2886",
@@ -2472,8 +2687,20 @@ def main():
         except Exception as e:
             print(f"讀取舊 data.json 異常（將重建）: {e}")
 
+    # 17:20 後的觸發（17:35 盤後同步）只更新產業資金流向泡泡圖，
+    # 其餘區塊（含更新時間與一句話定調）原封不動。
+    if NOW.hour * 60 + NOW.minute >= 17 * 60 + 20 and existing_data.get("us_market"):
+        output = dict(existing_data)
+        output["industry_flow"] = get_industry_flow(existing_data.get("industry_flow", {}))
+        output = sanitize_json_obj(output)
+        with open("data.json", "w", encoding="utf-8") as f:
+            json.dump(output, f, ensure_ascii=False, indent=2, allow_nan=False)
+        print("data.json 泡泡圖更新成功（其餘區塊未更動）！")
+        return
+
     us_market = get_us_market(existing_data.get("us_market", {}))
     tw_chips = get_tw_chips(existing_data.get("tw_chips", {}))
+    industry_flow = get_industry_flow(existing_data.get("industry_flow", {}))
     market_valuation = get_twse_market_valuation(existing_data.get("market_valuation", {}))
     etf_rebalance = build_etf_rebalance_data(existing_data.get("etf_rebalance", {}))
     calendar_weeks, upcoming_48h = build_dynamic_calendar_and_48h(
@@ -2489,6 +2716,7 @@ def main():
         "version_label": "盤前早報版" if IS_MORNING_BRIEF else "盤後籌碼更新版",
         "us_market": us_market,
         "tw_chips": tw_chips,
+        "industry_flow": industry_flow,
         "market_valuation": market_valuation,
         "ai_brief": ai_brief,
         "channel_brief": channel_brief,
