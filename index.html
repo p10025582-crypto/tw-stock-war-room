@@ -628,8 +628,8 @@
         return;
       }
 
-      const W = 640, H = 420;
-      const plot = { left: 36, right: 604, top: 26, bottom: 374 };
+      const W = 640, H = 640;
+      const plot = { left: 36, right: 604, top: 26, bottom: 594 };
       const cx0 = (plot.left + plot.right) / 2;
       const cy0 = (plot.top + plot.bottom) / 2;
       const halfW = (plot.right - plot.left) / 2;
@@ -646,58 +646,35 @@
         if (Math.abs(safeNum(g.net5)) > Math.abs(safeNum(groups[selectedIdx].net5))) selectedIdx = i;
       });
 
-      // 泡泡位置：先依數值定錨點，再做碰撞避讓互相推開，避免重疊遮住標籤；
-      // 推擠不跨越中央軸，象限判讀維持正確。
+      // 正方形畫布＋泡泡縮小＋精準座標：位置完全照數值，不做碰撞推擠；
+      // 重疊時標籤拉到最上層加深色描邊，保證可讀。
       const nodes = groups.map((g, i) => {
         const x = safeNum(g.x), y = safeNum(g.y);
-        const r = 12 + 26 * Math.sqrt(Math.abs(safeNum(g.net20)) / maxAbsNet20);
-        const ax = clamp(cx0 + signedSqrt(x, maxAbsX) * (halfW - 46), plot.left + r, plot.right - r);
-        const ay = clamp(cy0 - signedSqrt(y, maxAbsY) * (halfH - 46), plot.top + r, plot.bottom - r);
-        return { g, i, x, y, r, ax, ay, cx: ax, cy: ay };
+        const r = 10 + 22 * Math.sqrt(Math.abs(safeNum(g.net20)) / maxAbsNet20);
+        const cx = clamp(cx0 + signedSqrt(x, maxAbsX) * (halfW - 46), plot.left + r, plot.right - r);
+        const cy = clamp(cy0 - signedSqrt(y, maxAbsY) * (halfH - 46), plot.top + r, plot.bottom - r);
+        return { g, i, x, y, r, cx, cy };
       });
-      for (let iter = 0; iter < 160; iter++) {
-        for (let a = 0; a < nodes.length; a++) {
-          for (let b = a + 1; b < nodes.length; b++) {
-            const na = nodes[a], nb = nodes[b];
-            let dx = nb.cx - na.cx, dy = nb.cy - na.cy;
-            let dist = Math.hypot(dx, dy);
-            const minDist = na.r + nb.r + 3;
-            if (dist < minDist) {
-              if (dist < 0.01) { dx = (a - b) || 1; dy = 1; dist = Math.hypot(dx, dy); }
-              const push = (minDist - dist) / 2;
-              const ux = dx / dist, uy = dy / dist;
-              na.cx -= ux * push; na.cy -= uy * push;
-              nb.cx += ux * push; nb.cy += uy * push;
-            }
-          }
-        }
-        nodes.forEach(n => {
-          n.cx += (n.ax - n.cx) * 0.03;
-          n.cy += (n.ay - n.cy) * 0.03;
-          const xLo = n.ax >= cx0 ? cx0 + 6 : plot.left + n.r;
-          const xHi = n.ax >= cx0 ? plot.right - n.r : cx0 - 6;
-          const yLo = n.ay >= cy0 ? cy0 + 6 : plot.top + n.r;
-          const yHi = n.ay >= cy0 ? plot.bottom - n.r : cy0 - 6;
-          n.cx = clamp(n.cx, Math.min(xLo, xHi), Math.max(xLo, xHi));
-          n.cy = clamp(n.cy, Math.min(yLo, yHi), Math.max(yLo, yHi));
-        });
-      }
 
-      // 大泡泡先畫、小泡泡在上層，標籤不被蓋住
-      const bubbles = [...nodes].sort((a, b) => b.r - a.r).map(n => {
+      // 大泡泡先畫、小泡泡在上層（點得到）；標籤獨立一層畫在最上面
+      const sortedNodes = [...nodes].sort((a, b) => b.r - a.r);
+      const bubbles = sortedNodes.map(n => {
         const { g, i, x, r, cx, cy } = n;
-        const fill = x >= 0 ? "rgba(244,63,94,0.45)" : "rgba(16,185,129,0.45)";
+        const fill = x >= 0 ? "rgba(244,63,94,0.40)" : "rgba(16,185,129,0.40)";
         const stroke = x >= 0 ? "#fb7185" : "#34d399";
         const name = escapeHtml(g.name);
-        const nameLen = Math.max(String(g.name).length, 1);
-        const fontSize = Math.max(9.5, Math.min(r >= 30 ? 15 : r >= 23 ? 13 : r >= 18 ? 11.5 : 10.5, (r * 1.75) / nameLen));
-        const label = `<text x="${cx.toFixed(1)}" y="${(cy + fontSize * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fontSize.toFixed(1)}" font-weight="700" fill="#ffffff" pointer-events="none">${name}</text>`;
         return `
           <g class="industry-bubble" data-idx="${i}" role="button" tabindex="0" aria-label="${name}" style="cursor:pointer">
             <title>${name}（${escapeHtml(g.quadrant || "")}）近5日 ${formatAmountColor(g.net5).text}</title>
             <circle class="industry-bubble-circle" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${i === selectedIdx ? "#fbbf24" : stroke}" stroke-width="${i === selectedIdx ? 3 : 1.5}" />
-            ${label}
           </g>`;
+      }).join("");
+      const bubbleLabels = sortedNodes.map(n => {
+        const { g, r, cx, cy } = n;
+        const name = escapeHtml(g.name);
+        const nameLen = Math.max(String(g.name).length, 1);
+        const fontSize = Math.max(10, Math.min(14, (r * 1.9) / nameLen));
+        return `<text x="${cx.toFixed(1)}" y="${(cy + fontSize * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fontSize.toFixed(1)}" font-weight="700" fill="#ffffff" pointer-events="none" style="paint-order:stroke;stroke:rgba(2,6,23,0.85);stroke-width:3px;stroke-linejoin:round">${name}</text>`;
       }).join("");
 
       bodyEl.innerHTML = `
@@ -713,6 +690,7 @@
           <text x="${plot.left + 8}" y="${plot.bottom - 10}" font-size="14" font-weight="700" fill="#34d399">退潮</text>
           <text x="${plot.right - 8}" y="${plot.bottom - 10}" text-anchor="end" font-size="14" fill="#94a3b8">輪動</text>
           ${bubbles}
+          ${bubbleLabels}
           <text x="${plot.left}" y="${H - 14}" font-size="12.5" fill="#94a3b8">← 近5日淨流出</text>
           <text x="${plot.right}" y="${H - 14}" text-anchor="end" font-size="12.5" fill="#94a3b8">近5日淨流入 →</text>
         </svg>`;
