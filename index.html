@@ -565,8 +565,6 @@
     };
     document.addEventListener("click", (e) => {
       if (e.target.closest(".gloss")) e.stopPropagation();
-    }, true);
-    document.addEventListener("click", (e) => {
       const el = e.target.closest(".gloss");
       document.querySelectorAll(".gloss-tip").forEach(t => t.remove());
       if (!el) return;
@@ -579,7 +577,7 @@
       tip.innerHTML = `<b>${term}</b>：${GLOSSARY[term] || ""}`;
       const anchor = el.closest(".card-bg") || el.closest("section > div") || el.parentElement;
       anchor.appendChild(tip);
-    });
+    }, true);
 
     function normalizeMacroName(name) {
       const s = String(name || "");
