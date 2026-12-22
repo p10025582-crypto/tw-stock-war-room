@@ -267,7 +267,7 @@
     </section>
 
     <section id="tab-afterhours" class="hidden space-y-5">
-      <div class="card-bg rounded-2xl p-4 sm:p-5">
+      <div class="card-bg rounded-2xl p-4 sm:p-5 w-full max-w-4xl mx-auto">
         <div class="flex items-center justify-between gap-3 flex-wrap">
           <h2 class="text-xl sm:text-2xl font-black text-white">產業資金流向（上市）</h2>
           <span id="industry-flow-date" class="px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-bold font-mono-num">資料載入中</span>
@@ -278,7 +278,7 @@
         <p class="text-xs text-slate-500 mt-3">金額以三大法人買賣超股數 × 最新收盤價估算，僅上市，不含上櫃與 ETF。</p>
       </div>
 
-      <div aria-hidden="true" style="border-top:1.5px dashed rgba(245,158,11,0.65)"></div>
+      <div aria-hidden="true" class="w-full max-w-4xl mx-auto" style="border-top:1.5px dashed rgba(245,158,11,0.65)"></div>
 
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2 flex-wrap">
@@ -610,8 +610,8 @@
           </div>
           <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-base sm:text-lg text-slate-300">
             <span>今日 ${amountSpan(group.today)}</span>
-            <span>近5日 ${amountSpan(group.net5)}</span>
-            <span>近20日 ${amountSpan(group.net20)}</span>
+            <span>近5日 ${amountSpan(group.net5)}<span class="text-sm text-slate-500">（日均 ${amountSpan(safeNum(group.net5) / 5)}）</span></span>
+            <span>近20日 ${amountSpan(group.net20)}<span class="text-sm text-slate-500">（日均 ${amountSpan(safeNum(group.net20) / 20)}）</span></span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 mt-2">
             <div>
