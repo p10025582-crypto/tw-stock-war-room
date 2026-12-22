@@ -604,12 +604,14 @@
       };
       detailEl.innerHTML = `
         <div class="rounded-xl border border-slate-700/80 bg-slate-900/70 p-4">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-lg sm:text-xl font-black text-white">${escapeHtml(group.name)}</span>
-            <span class="text-xs px-2 py-0.5 rounded font-bold ${safeNum(group.x) >= 0 ? "bg-rose-500/15 text-rose-300 border border-rose-500/40" : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40"}">${escapeHtml(group.quadrant || "")}區</span>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="flex items-center gap-2">
+              <span class="text-lg sm:text-xl font-black text-white">${escapeHtml(group.name)}</span>
+              <span class="text-xs px-2 py-0.5 rounded font-bold ${safeNum(group.x) >= 0 ? "bg-rose-500/15 text-rose-300 border border-rose-500/40" : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40"}">${escapeHtml(group.quadrant || "")}區</span>
+            </span>
+            <span class="text-base sm:text-lg text-slate-300">今日 ${amountSpan(group.today)}</span>
           </div>
           <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-base sm:text-lg text-slate-300">
-            <span>今日 ${amountSpan(group.today)}</span>
             <span>近5日 ${amountSpan(group.net5)}<span class="text-sm text-slate-500">（日均 ${amountSpan(safeNum(group.net5) / 5)}）</span></span>
             <span>近20日 ${amountSpan(group.net20)}<span class="text-sm text-slate-500">（日均 ${amountSpan(safeNum(group.net20) / 20)}）</span></span>
           </div>
