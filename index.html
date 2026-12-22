@@ -55,6 +55,22 @@
     .gloss { border-bottom: 2px dotted rgba(245,158,11,.65); cursor: pointer; }
     .gloss-tip { margin-top: 10px; background: #1c1607; border: 1px solid #92600a; border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.8; color: #e7e5e4; }
     .gloss-tip b { color: #fbbf24; }
+    /* 產業資金流向：手機兩行列、桌機三欄放大字 */
+    .industry-row { display:grid; grid-template-columns:1fr auto; grid-template-areas:"name val" "bars bars"; align-items:center; column-gap:6px; row-gap:3px; }
+    .industry-row .ir-name { grid-area:name; font-size:13.5px; }
+    .industry-row .ir-bars { grid-area:bars; }
+    .industry-row .ir-val { grid-area:val; font-size:12.5px; text-align:right; }
+    .industry-row .ir-val2 { font-size:11px; }
+    .quad-title { font-size:15px; }
+    .quad-def { font-size:11.5px; }
+    @media (min-width:640px) {
+      .industry-row { grid-template-columns:76px 1fr 132px; grid-template-areas:"name bars val"; row-gap:0; }
+      .industry-row .ir-name { font-size:15.5px; text-align:right; }
+      .industry-row .ir-val { font-size:14.5px; }
+      .industry-row .ir-val2 { font-size:12.5px; }
+      .quad-title { font-size:17px; }
+      .quad-def { font-size:13px; }
+    }
   </style>
 </head>
 <body class="min-h-screen pb-14">
@@ -256,11 +272,13 @@
           <h2 class="text-xl sm:text-2xl font-black text-white">產業資金流向（上市）</h2>
           <span id="industry-flow-date" class="px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-bold font-mono-num">資料載入中</span>
         </div>
-        <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">四象限看法人資金方向與動能：粗長條＝近5日均、細長條＝近20日均，▲動能加速、▼動能減速，點產業看買賣超前3名。</p>
+        <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">四象限看法人資金方向與動能：粗長條與上排數字＝近5日均、細長條與下排數字＝近20日均（億/日），▲動能加速、▼動能減速，點產業看買賣超前3名。</p>
         <div id="industry-flow-body" class="mt-2"></div>
         <div id="industry-flow-detail" class="mt-3"></div>
         <p class="text-xs text-slate-500 mt-3">金額以三大法人買賣超股數 × 最新收盤價估算，僅上市，不含上櫃與 ETF。</p>
       </div>
+
+      <div aria-hidden="true" style="border-top:1.5px dashed rgba(245,158,11,0.65)"></div>
 
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2 flex-wrap">
@@ -644,7 +662,7 @@
         { name: "退潮", def: "流出且加速", color: "#34d399", style: `background:rgba(5,150,105,0.06);border-right:${AXIS}` },
         { name: "輪動", def: "流入但力道減弱", color: "#94a3b8", style: "" },
       ];
-      const dailyText = (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)}億/日`;
+      const dailyText = (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
       const rowHtml = (g) => {
         const idx = groups.indexOf(g);
         const avg5 = safeNum(g.net5) / 5;
@@ -659,9 +677,9 @@
             : `<span class="text-slate-500">－</span>`;
         const barColor = (v) => v >= 0 ? "rgba(225,29,72,0.9)" : "rgba(5,150,105,0.9)";
         return `
-          <div class="industry-row rounded-md px-1 py-1 cursor-pointer hover:bg-slate-700/40 ${idx === selectedIdx ? "bg-slate-700/50 ring-1 ring-amber-400/60" : ""}" data-idx="${idx}" role="button" tabindex="0" aria-label="${escapeHtml(g.name)}" style="display:grid;grid-template-columns:60px 1fr 118px;align-items:center;gap:6px">
-            <div class="text-[13px] font-bold text-slate-200 text-right whitespace-nowrap">${escapeHtml(g.name)}</div>
-            <div style="display:flex;flex-direction:column;gap:2px">
+          <div class="industry-row rounded-md px-1 py-1 cursor-pointer hover:bg-slate-700/40 ${idx === selectedIdx ? "bg-slate-700/50 ring-1 ring-amber-400/60" : ""}" data-idx="${idx}" role="button" tabindex="0" aria-label="${escapeHtml(g.name)}" >
+            <div class="ir-name font-bold text-slate-200 whitespace-nowrap">${escapeHtml(g.name)}</div>
+            <div class="ir-bars" style="display:flex;flex-direction:column;gap:2px">
               <div class="relative rounded" style="height:12px;background:rgba(148,163,184,0.12)">
                 <div class="absolute rounded" style="left:0;top:1px;height:10px;width:${w5.toFixed(1)}%;background:${barColor(avg5)}"></div>
               </div>
@@ -669,7 +687,7 @@
                 <div class="absolute rounded" style="left:0;top:1px;height:4px;width:${w20.toFixed(1)}%;background:${barColor(avg20)};opacity:0.55"></div>
               </div>
             </div>
-            <div class="text-[12.5px] font-bold font-mono-num whitespace-nowrap ${formatAmountColor(avg5).cls}" style="line-height:1.4">5日均 ${dailyText(avg5)} ${arrow}<span class="block text-[11px] font-normal text-slate-400">20日均 ${dailyText(avg20)}</span></div>
+            <div class="ir-val font-bold font-mono-num whitespace-nowrap ${formatAmountColor(avg5).cls}" style="line-height:1.4">${dailyText(avg5)} ${arrow}<span class="ir-val2 block font-normal text-slate-400">${dailyText(avg20)}</span></div>
           </div>`;
       };
       bodyEl.innerHTML = `
@@ -680,8 +698,8 @@
               .sort((a, b) => Math.abs(safeNum(b.net5)) - Math.abs(safeNum(a.net5)));
             return `
             <div class="p-2.5 sm:p-3" style="min-height:110px;${q.style}">
-              <div class="text-[15px] font-black" style="color:${q.color}">${q.name}</div>
-              <div class="text-[11.5px] text-slate-500 mb-1.5">${q.def}</div>
+              <div class="quad-title font-black" style="color:${q.color}">${q.name}</div>
+              <div class="quad-def text-slate-500 mb-1.5">${q.def}</div>
               ${items.length ? items.map(rowHtml).join("") : `<div class="text-sm text-slate-600 py-1.5">無</div>`}
             </div>`;
           }).join("")}
