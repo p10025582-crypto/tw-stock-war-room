@@ -256,7 +256,7 @@
           <h2 class="text-xl sm:text-2xl font-black text-white">產業資金流向（上市）</h2>
           <span id="industry-flow-date" class="px-2.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs sm:text-sm font-bold font-mono-num">資料載入中</span>
         </div>
-        <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">左右＝近5日法人淨流入／流出，上下＝力道比20日平均加速／減速，泡泡大小＝近20日淨額規模，點泡泡看明細。</p>
+        <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">四象限看法人資金方向與動能：粗長條＝近5日均、細長條＝近20日均，▲動能加速、▼動能減速，點產業看買賣超前3名。</p>
         <div id="industry-flow-body" class="mt-2"></div>
         <div id="industry-flow-detail" class="mt-3"></div>
         <p class="text-xs text-slate-500 mt-3">金額以三大法人買賣超股數 × 最新收盤價估算，僅上市，不含上櫃與 ETF。</p>
@@ -576,32 +576,32 @@
       };
       const stockList = (items, emptyText) => {
         if (!Array.isArray(items) || items.length === 0) {
-          return `<div class="text-sm text-slate-500">${emptyText}</div>`;
+          return `<div class="text-base text-slate-500">${emptyText}</div>`;
         }
         return items.map(s => `
           <div class="flex items-center justify-between gap-2 py-1">
-            <span class="text-sm text-slate-200 truncate">${escapeHtml(s.name)} <span class="text-slate-500 font-mono-num text-xs">${escapeHtml(s.code)}</span></span>
+            <span class="text-base text-slate-200 truncate">${escapeHtml(s.name)} <span class="text-slate-500 font-mono-num text-sm">${escapeHtml(s.code)}</span></span>
             ${amountSpan(s.amount)}
           </div>`).join("");
       };
       detailEl.innerHTML = `
-        <div class="rounded-xl border border-slate-700/80 bg-slate-900/70 p-3.5">
+        <div class="rounded-xl border border-slate-700/80 bg-slate-900/70 p-4">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-base font-black text-white">${escapeHtml(group.name)}</span>
+            <span class="text-lg sm:text-xl font-black text-white">${escapeHtml(group.name)}</span>
             <span class="text-xs px-2 py-0.5 rounded font-bold ${safeNum(group.x) >= 0 ? "bg-rose-500/15 text-rose-300 border border-rose-500/40" : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/40"}">${escapeHtml(group.quadrant || "")}區</span>
           </div>
-          <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-sm text-slate-300">
+          <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-base sm:text-lg text-slate-300">
             <span>今日 ${amountSpan(group.today)}</span>
             <span>近5日 ${amountSpan(group.net5)}</span>
             <span>近20日 ${amountSpan(group.net20)}</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 mt-2">
             <div>
-              <div class="text-xs font-bold text-rose-300 mt-1">近5日買超前3名</div>
+              <div class="text-sm font-bold text-rose-300 mt-1">近5日買超前3名</div>
               ${stockList(group.top_buy, "無買超個股")}
             </div>
             <div>
-              <div class="text-xs font-bold text-emerald-300 mt-1">近5日賣超前3名</div>
+              <div class="text-sm font-bold text-emerald-300 mt-1">近5日賣超前3名</div>
               ${stockList(group.top_sell, "無賣超個股")}
             </div>
           </div>
@@ -628,126 +628,84 @@
         return;
       }
 
-      const W = 640, H = 640;
-      const plot = { left: 36, right: 604, top: 26, bottom: 594 };
-      const cx0 = (plot.left + plot.right) / 2;
-      const cy0 = (plot.top + plot.bottom) / 2;
-      const halfW = (plot.right - plot.left) / 2;
-      const halfH = (plot.bottom - plot.top) / 2;
-      const maxAbsX = Math.max(...groups.map(g => Math.abs(safeNum(g.x))), 1);
-      const maxAbsY = Math.max(...groups.map(g => Math.abs(safeNum(g.y))), 1);
-      const maxAbsNet20 = Math.max(...groups.map(g => Math.abs(safeNum(g.net20))), 1);
-      const signedSqrt = (v, max) => Math.sign(v) * Math.sqrt(Math.abs(v) / max);
-      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-
-      // 預設選 abs(net5) 最大的一組
+      // 四象限位置與定義不變，象限內放長條圖；長條與金額同為日均口徑
+      // （粗＝近5日均、細＝近20日均），動能以 ▲▼ 表示，點產業看 TOP3 明細。
+      // 象限無外框，XY 軸為琥珀色虛線沿象限邊界。
+      const maxAbsDaily = Math.max(...groups.map(g => Math.max(Math.abs(safeNum(g.net5)) / 5, Math.abs(safeNum(g.net20)) / 20)), 1);
       let selectedIdx = 0;
       groups.forEach((g, i) => {
         if (Math.abs(safeNum(g.net5)) > Math.abs(safeNum(groups[selectedIdx].net5))) selectedIdx = i;
       });
 
-      // 正方形畫布＋泡泡縮小＋精準座標：位置完全照數值，不做碰撞推擠；
-      // 重疊時標籤拉到最上層加深色描邊，保證可讀。
-      const nodes = groups.map((g, i) => {
-        const x = safeNum(g.x), y = safeNum(g.y);
-        const r = 10 + 22 * Math.sqrt(Math.abs(safeNum(g.net20)) / maxAbsNet20);
-        const cx = clamp(cx0 + signedSqrt(x, maxAbsX) * (halfW - 46), plot.left + r, plot.right - r);
-        const cy = clamp(cy0 - signedSqrt(y, maxAbsY) * (halfH - 46), plot.top + r, plot.bottom - r);
-        return { g, i, x, y, r, cx, cy };
-      });
-
-      // 大泡泡先畫、小泡泡在上層（點得到）；標籤獨立一層畫在最上面
-      const sortedNodes = [...nodes].sort((a, b) => b.r - a.r);
-      const bubbles = sortedNodes.map(n => {
-        const { g, i, x, r, cx, cy } = n;
-        const fill = x >= 0 ? "rgba(244,63,94,0.40)" : "rgba(16,185,129,0.40)";
-        const stroke = x >= 0 ? "#fb7185" : "#34d399";
-        const name = escapeHtml(g.name);
+      const AXIS = "1.5px dashed rgba(245,158,11,0.65)";
+      const QUADRANTS = [
+        { name: "觀望", def: "流出但賣壓減輕", color: "#94a3b8", style: `border-right:${AXIS};border-bottom:${AXIS}` },
+        { name: "漲潮", def: "流入且加速", color: "#fb7185", style: `background:rgba(225,29,72,0.06);border-bottom:${AXIS}` },
+        { name: "退潮", def: "流出且加速", color: "#34d399", style: `background:rgba(5,150,105,0.06);border-right:${AXIS}` },
+        { name: "輪動", def: "流入但力道減弱", color: "#94a3b8", style: "" },
+      ];
+      const dailyText = (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)}億/日`;
+      const rowHtml = (g) => {
+        const idx = groups.indexOf(g);
+        const avg5 = safeNum(g.net5) / 5;
+        const avg20 = safeNum(g.net20) / 20;
+        const w5 = Math.max(Math.abs(avg5) / maxAbsDaily * 100, 1.5);
+        const w20 = Math.max(Math.abs(avg20) / maxAbsDaily * 100, 1.5);
+        const momentum = safeNum(g.y);
+        const arrow = momentum > 0.5
+          ? `<span class="text-rose-400">▲</span>`
+          : momentum < -0.5
+            ? `<span class="text-emerald-400">▼</span>`
+            : `<span class="text-slate-500">－</span>`;
+        const barColor = (v) => v >= 0 ? "rgba(225,29,72,0.9)" : "rgba(5,150,105,0.9)";
         return `
-          <g class="industry-bubble" data-idx="${i}" role="button" tabindex="0" aria-label="${name}" style="cursor:pointer">
-            <title>${name}（${escapeHtml(g.quadrant || "")}）近5日 ${formatAmountColor(g.net5).text}</title>
-            <circle class="industry-bubble-circle" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${i === selectedIdx ? "#fbbf24" : stroke}" stroke-width="${i === selectedIdx ? 3 : 1.5}" />
-          </g>`;
-      }).join("");
-      // 標籤避讓：泡泡中心不動，只把標籤錯開避免疊字；
-      // 標籤移出泡泡範圍時拉一條細線指回泡泡。
-      const labelNodes = sortedNodes.map(n => {
-        const nameLen = Math.max(String(n.g.name).length, 1);
-        const fontSize = Math.max(10, Math.min(14, (n.r * 1.9) / nameLen));
-        return { n, fontSize, w: nameLen * fontSize + 8, h: fontSize + 6, lx: n.cx, ly: n.cy };
-      });
-      for (let iter = 0; iter < 300; iter++) {
-        for (let a = 0; a < labelNodes.length; a++) {
-          for (let b = a + 1; b < labelNodes.length; b++) {
-            const na = labelNodes[a], nb = labelNodes[b];
-            const dx = nb.lx - na.lx, dy = nb.ly - na.ly;
-            const ox = (na.w + nb.w) / 2 - Math.abs(dx);
-            const oy = (na.h + nb.h) / 2 - Math.abs(dy);
-            if (ox > 0 && oy > 0) {
-              if (oy <= ox) {
-                const push = (oy / 2) * (dy >= 0 ? 1 : -1);
-                na.ly -= push; nb.ly += push;
-              } else {
-                const push = (ox / 2) * (dx >= 0 ? 1 : -1);
-                na.lx -= push; nb.lx += push;
-              }
-            }
-          }
-        }
-        labelNodes.forEach(ln => {
-          ln.lx += (ln.n.cx - ln.lx) * 0.02;
-          ln.ly += (ln.n.cy - ln.ly) * 0.02;
-          ln.lx = clamp(ln.lx, plot.left + ln.w / 2, plot.right - ln.w / 2);
-          ln.ly = clamp(ln.ly, plot.top + ln.h / 2, plot.bottom - ln.h / 2);
-        });
-      }
-      const bubbleLabels = labelNodes.map(ln => {
-        const { n, fontSize, lx, ly } = ln;
-        const name = escapeHtml(n.g.name);
-        const moved = Math.hypot(lx - n.cx, ly - n.cy);
-        const leader = moved > n.r
-          ? `<line x1="${n.cx.toFixed(1)}" y1="${n.cy.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="rgba(226,232,240,0.55)" stroke-width="1" pointer-events="none" />`
-          : "";
-        return `${leader}<text x="${lx.toFixed(1)}" y="${(ly + fontSize * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fontSize.toFixed(1)}" font-weight="700" fill="#ffffff" pointer-events="none" style="paint-order:stroke;stroke:rgba(2,6,23,0.85);stroke-width:3px;stroke-linejoin:round">${name}</text>`;
-      }).join("");
-
+          <div class="industry-row rounded-md px-1 py-1 cursor-pointer hover:bg-slate-700/40 ${idx === selectedIdx ? "bg-slate-700/50 ring-1 ring-amber-400/60" : ""}" data-idx="${idx}" role="button" tabindex="0" aria-label="${escapeHtml(g.name)}" style="display:grid;grid-template-columns:60px 1fr 118px;align-items:center;gap:6px">
+            <div class="text-[13px] font-bold text-slate-200 text-right whitespace-nowrap">${escapeHtml(g.name)}</div>
+            <div style="display:flex;flex-direction:column;gap:2px">
+              <div class="relative rounded" style="height:12px;background:rgba(148,163,184,0.12)">
+                <div class="absolute rounded" style="left:0;top:1px;height:10px;width:${w5.toFixed(1)}%;background:${barColor(avg5)}"></div>
+              </div>
+              <div class="relative rounded" style="height:6px;background:rgba(148,163,184,0.12)">
+                <div class="absolute rounded" style="left:0;top:1px;height:4px;width:${w20.toFixed(1)}%;background:${barColor(avg20)};opacity:0.55"></div>
+              </div>
+            </div>
+            <div class="text-[12.5px] font-bold font-mono-num whitespace-nowrap ${formatAmountColor(avg5).cls}" style="line-height:1.4">5日均 ${dailyText(avg5)} ${arrow}<span class="block text-[11px] font-normal text-slate-400">20日均 ${dailyText(avg20)}</span></div>
+          </div>`;
+      };
       bodyEl.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="產業資金流向泡泡圖">
-          <rect x="${plot.left}" y="${plot.top}" width="${halfW}" height="${halfH}" fill="rgba(148,163,184,0.06)" />
-          <rect x="${cx0}" y="${plot.top}" width="${halfW}" height="${halfH}" fill="rgba(244,63,94,0.07)" />
-          <rect x="${plot.left}" y="${cy0}" width="${halfW}" height="${halfH}" fill="rgba(16,185,129,0.07)" />
-          <rect x="${cx0}" y="${cy0}" width="${halfW}" height="${halfH}" fill="rgba(148,163,184,0.06)" />
-          <line x1="${cx0}" y1="${plot.top}" x2="${cx0}" y2="${plot.bottom}" stroke="rgba(148,163,184,0.45)" stroke-width="1" />
-          <line x1="${plot.left}" y1="${cy0}" x2="${plot.right}" y2="${cy0}" stroke="rgba(148,163,184,0.45)" stroke-width="1" />
-          <text x="${plot.left + 8}" y="${plot.top + 20}" font-size="14" fill="#94a3b8">觀望</text>
-          <text x="${plot.right - 8}" y="${plot.top + 20}" text-anchor="end" font-size="14" font-weight="700" fill="#fb7185">漲潮</text>
-          <text x="${plot.left + 8}" y="${plot.bottom - 10}" font-size="14" font-weight="700" fill="#34d399">退潮</text>
-          <text x="${plot.right - 8}" y="${plot.bottom - 10}" text-anchor="end" font-size="14" fill="#94a3b8">輪動</text>
-          ${bubbles}
-          ${bubbleLabels}
-          <text x="${plot.left}" y="${H - 14}" font-size="12.5" fill="#94a3b8">← 近5日淨流出</text>
-          <text x="${plot.right}" y="${H - 14}" text-anchor="end" font-size="12.5" fill="#94a3b8">近5日淨流入 →</text>
-        </svg>`;
+        <div style="display:grid;grid-template-columns:1fr 1fr">
+          ${QUADRANTS.map(q => {
+            const items = groups
+              .filter(g => g.quadrant === q.name)
+              .sort((a, b) => Math.abs(safeNum(b.net5)) - Math.abs(safeNum(a.net5)));
+            return `
+            <div class="p-2.5 sm:p-3" style="min-height:110px;${q.style}">
+              <div class="text-[15px] font-black" style="color:${q.color}">${q.name}</div>
+              <div class="text-[11.5px] text-slate-500 mb-1.5">${q.def}</div>
+              ${items.length ? items.map(rowHtml).join("") : `<div class="text-sm text-slate-600 py-1.5">無</div>`}
+            </div>`;
+          }).join("")}
+        </div>
+        <div class="flex justify-between text-xs mt-1.5" style="color:#fbbf24">
+          <span>← 近5日淨流出</span><span>▲ 動能加速／▼ 減速</span><span>近5日淨流入 →</span>
+        </div>`;
 
-      const selectBubble = (idx) => {
+      const selectRow = (idx) => {
         selectedIdx = idx;
-        bodyEl.querySelectorAll(".industry-bubble").forEach(el => {
-          const circle = el.querySelector(".industry-bubble-circle");
-          const g = cachedIndustryFlowGroups[Number(el.dataset.idx)];
+        bodyEl.querySelectorAll(".industry-row").forEach(el => {
           const isSel = Number(el.dataset.idx) === idx;
-          if (circle && g) {
-            circle.setAttribute("stroke", isSel ? "#fbbf24" : (safeNum(g.x) >= 0 ? "#fb7185" : "#34d399"));
-            circle.setAttribute("stroke-width", isSel ? "3" : "1.5");
-          }
+          el.classList.toggle("bg-slate-700/50", isSel);
+          el.classList.toggle("ring-1", isSel);
+          el.classList.toggle("ring-amber-400/60", isSel);
         });
         renderIndustryFlowDetail(cachedIndustryFlowGroups[idx]);
       };
-      bodyEl.querySelectorAll(".industry-bubble").forEach(el => {
-        el.addEventListener("click", () => selectBubble(Number(el.dataset.idx)));
+      bodyEl.querySelectorAll(".industry-row").forEach(el => {
+        el.addEventListener("click", () => selectRow(Number(el.dataset.idx)));
         el.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            selectBubble(Number(el.dataset.idx));
+            selectRow(Number(el.dataset.idx));
           }
         });
       });
