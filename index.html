@@ -657,9 +657,9 @@
 
       const AXIS = "2.5px dashed rgba(245,158,11,0.95)";
       const QUADRANTS = [
-        { name: "觀望", def: "流出但賣壓減輕", color: "#94a3b8", style: `border-right:${AXIS};border-bottom:${AXIS}` },
+        { name: "觀望", def: "流出但賣壓減輕", color: "#94a3b8", style: `border-bottom:${AXIS}` },
         { name: "漲潮", def: "流入且加速", color: "#fb7185", style: `background:rgba(225,29,72,0.06);border-bottom:${AXIS}` },
-        { name: "退潮", def: "流出且加速", color: "#34d399", style: `background:rgba(5,150,105,0.06);border-right:${AXIS}` },
+        { name: "退潮", def: "流出且加速", color: "#34d399", style: `background:rgba(5,150,105,0.06)` },
         { name: "輪動", def: "流入但力道減弱", color: "#94a3b8", style: "" },
       ];
       const dailyText = (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)}`;
@@ -691,7 +691,8 @@
           </div>`;
       };
       bodyEl.innerHTML = `
-        <div style="display:grid;grid-template-columns:1fr 1fr">
+        <div style="display:grid;grid-template-columns:1fr 1fr;position:relative">
+          <div aria-hidden="true" style="position:absolute;left:50%;top:0;bottom:0;border-left:${AXIS};pointer-events:none"></div>
           ${QUADRANTS.map(q => {
             const items = groups
               .filter(g => g.quadrant === q.name)
