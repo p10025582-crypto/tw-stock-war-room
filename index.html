@@ -239,6 +239,7 @@
         <div>
           <h2 class="text-xl sm:text-2xl font-black text-white">雙週財經重要行事曆（當週 W1 ＋ 下週 W2）</h2>
           <p class="text-[15px] sm:text-base text-slate-300 mt-1">台灣時間・紅框為決戰日</p>
+          <p class="text-sm text-slate-400 mt-1.5">名詞解釋：<span class="gloss" data-gloss="PCE">PCE</span>・<span class="gloss" data-gloss="CPI">CPI</span>・<span class="gloss" data-gloss="PPI">PPI</span>・<span class="gloss" data-gloss="非農就業">非農就業</span>・<span class="gloss" data-gloss="FOMC">FOMC</span>・<span class="gloss" data-gloss="點陣圖">點陣圖</span>・<span class="gloss" data-gloss="四巫日">四巫日</span>・<span class="gloss" data-gloss="法說">法說</span>・<span class="gloss" data-gloss="台指期與月選擇權">台指期與月選擇權</span></p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="filterCalendar('all', this)" class="cal-filter px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950">全部顯示</button>
@@ -345,7 +346,7 @@
               <h2 class="text-xl sm:text-2xl font-black text-white">🪙 重量級指數/ETF變動資訊</h2>
             </div>
             <p class="text-[15px] sm:text-base text-slate-300 mt-1">
-              當月＋次月換股公告
+              當月＋次月<span class="gloss" data-gloss="換股生效">換股公告</span>
             </p>
           </div>
           <span id="etf-window-badge" class="text-sm px-3 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 font-mono-num shrink-0">
@@ -378,8 +379,8 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/80 text-slate-200">
-              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">MSCI 台灣指數</td><td class="py-2.5 px-3">MSCI 台灣指數</td><td class="py-2.5 px-3 font-mono-num text-amber-300">2、5、8、11 月</td></tr>
-              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0050 / 006208</td><td class="py-2.5 px-3">富時臺灣 50</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap"><span class="gloss" data-gloss="MSCI">MSCI</span> 台灣指數</td><td class="py-2.5 px-3">MSCI 台灣指數</td><td class="py-2.5 px-3 font-mono-num text-amber-300">2、5、8、11 月</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0050 / 006208</td><td class="py-2.5 px-3"><span class="gloss" data-gloss="富時">富時</span>臺灣 50</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td></tr>
               <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0051</td><td class="py-2.5 px-3">富時臺灣中型 100</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td></tr>
               <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0052</td><td class="py-2.5 px-3">富時臺灣資訊科技</td><td class="py-2.5 px-3 font-mono-num text-amber-300">3、6、9、12 月</td></tr>
               <tr><td class="py-2.5 pr-3 font-bold text-white whitespace-nowrap">0056</td><td class="py-2.5 px-3">富時臺灣高股息</td><td class="py-2.5 px-3 font-mono-num text-amber-300">6、12 月</td></tr>
@@ -561,7 +562,19 @@
       "融資": "散戶借錢買股票的餘額，融資大增代表散戶追高，過熱要小心。",
       "本益比": "股價除以每股盈餘，數字越高市場給的期待越高、也越貴；這裡用市值前 100 名計算，代表大盤貴不貴。",
       "外資持股比例": "外資持有台股市值的比重，比例高代表外資佈局深、但也防獲利了結；低代表還有回補空間。",
-      "市值": "公司股票總價值（股價 × 股數），市值前 100 名就是台股最大的 100 家公司。"
+      "市值": "公司股票總價值（股價 × 股數），市值前 100 名就是台股最大的 100 家公司。",
+      "PCE": "美國個人消費支出物價指數，聯準會最看重的通膨指標，影響降息預期。",
+      "CPI": "美國消費者物價指數，最常見的通膨數據，數字高代表物價漲得快、降息更難。",
+      "PPI": "美國生產者物價指數，工廠出貨價格，是 CPI 的上游領先指標。",
+      "非農就業": "美國每月新增就業人數，就業太強聯準會不敢降息、太弱怕衰退。",
+      "FOMC": "美國聯準會利率會議，決定升息或降息，直接牽動全球股市。",
+      "點陣圖": "聯準會官員對未來利率的預測圖，看得出今年可能降息幾次。",
+      "四巫日": "美股指數期貨、選擇權等四種合約同日結算，尾盤波動特別大。",
+      "法說": "公司向法人說明營運與展望，台積電法說常牽動整個台股。",
+      "台指期與月選擇權": "台指期是賭加權指數漲跌的期貨，月選擇權每月結算一次，結算日尾盤常有大波動。",
+      "換股生效": "ETF 正式換成分股的日子，尾盤大量買賣，被納入的買盤湧入、被剔除的賣壓出籠。",
+      "MSCI": "國際指數公司，外資基金追蹤它的指數，調整成分股牽動外資買賣台股。",
+      "富時": "富時羅素指數公司，0050、0056 等 ETF 追蹤它的指數，換股月份投信買賣超會放大。"
     };
     document.addEventListener("click", (e) => {
       if (e.target.closest(".gloss")) e.stopPropagation();
