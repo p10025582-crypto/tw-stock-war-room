@@ -703,7 +703,7 @@
               ${items.length ? items.map(rowHtml).join("") : `<div class="text-sm text-slate-600 py-1.5">無</div>`}
             </div>`;
           }).join("")}
-          <div aria-hidden="true" style="position:absolute;left:50%;top:0;bottom:0;border-left:${AXIS};pointer-events:none;z-index:5"></div>
+          <div aria-hidden="true" style="position:absolute;left:50%;top:0;height:100%;width:3px;margin-left:-1.5px;background:repeating-linear-gradient(to bottom, rgba(245,158,11,0.95) 0 7px, transparent 7px 14px);pointer-events:none;z-index:5"></div>
         </div>
         <div class="flex justify-between text-xs mt-1.5" style="color:#fbbf24">
           <span>← 近5日淨流出</span><span>▲ 動能加速／▼ 減速</span><span>近5日淨流入 →</span>
