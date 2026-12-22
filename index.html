@@ -646,19 +646,52 @@
         if (Math.abs(safeNum(g.net5)) > Math.abs(safeNum(groups[selectedIdx].net5))) selectedIdx = i;
       });
 
-      const bubbles = groups.map((g, i) => {
+      // 泡泡位置：先依數值定錨點，再做碰撞避讓互相推開，避免重疊遮住標籤；
+      // 推擠不跨越中央軸，象限判讀維持正確。
+      const nodes = groups.map((g, i) => {
         const x = safeNum(g.x), y = safeNum(g.y);
-        const r = 14 + 30 * Math.sqrt(Math.abs(safeNum(g.net20)) / maxAbsNet20);
-        const cx = clamp(cx0 + signedSqrt(x, maxAbsX) * (halfW - 46), plot.left + r, plot.right - r);
-        const cy = clamp(cy0 - signedSqrt(y, maxAbsY) * (halfH - 46), plot.top + r, plot.bottom - r);
+        const r = 12 + 26 * Math.sqrt(Math.abs(safeNum(g.net20)) / maxAbsNet20);
+        const ax = clamp(cx0 + signedSqrt(x, maxAbsX) * (halfW - 46), plot.left + r, plot.right - r);
+        const ay = clamp(cy0 - signedSqrt(y, maxAbsY) * (halfH - 46), plot.top + r, plot.bottom - r);
+        return { g, i, x, y, r, ax, ay, cx: ax, cy: ay };
+      });
+      for (let iter = 0; iter < 160; iter++) {
+        for (let a = 0; a < nodes.length; a++) {
+          for (let b = a + 1; b < nodes.length; b++) {
+            const na = nodes[a], nb = nodes[b];
+            let dx = nb.cx - na.cx, dy = nb.cy - na.cy;
+            let dist = Math.hypot(dx, dy);
+            const minDist = na.r + nb.r + 3;
+            if (dist < minDist) {
+              if (dist < 0.01) { dx = (a - b) || 1; dy = 1; dist = Math.hypot(dx, dy); }
+              const push = (minDist - dist) / 2;
+              const ux = dx / dist, uy = dy / dist;
+              na.cx -= ux * push; na.cy -= uy * push;
+              nb.cx += ux * push; nb.cy += uy * push;
+            }
+          }
+        }
+        nodes.forEach(n => {
+          n.cx += (n.ax - n.cx) * 0.03;
+          n.cy += (n.ay - n.cy) * 0.03;
+          const xLo = n.ax >= cx0 ? cx0 + 6 : plot.left + n.r;
+          const xHi = n.ax >= cx0 ? plot.right - n.r : cx0 - 6;
+          const yLo = n.ay >= cy0 ? cy0 + 6 : plot.top + n.r;
+          const yHi = n.ay >= cy0 ? plot.bottom - n.r : cy0 - 6;
+          n.cx = clamp(n.cx, Math.min(xLo, xHi), Math.max(xLo, xHi));
+          n.cy = clamp(n.cy, Math.min(yLo, yHi), Math.max(yLo, yHi));
+        });
+      }
+
+      // 大泡泡先畫、小泡泡在上層，標籤不被蓋住
+      const bubbles = [...nodes].sort((a, b) => b.r - a.r).map(n => {
+        const { g, i, x, r, cx, cy } = n;
         const fill = x >= 0 ? "rgba(244,63,94,0.45)" : "rgba(16,185,129,0.45)";
         const stroke = x >= 0 ? "#fb7185" : "#34d399";
         const name = escapeHtml(g.name);
-        const fontSize = r >= 30 ? 15 : r >= 23 ? 13 : r >= 18 ? 11.5 : 10.5;
-        const labelInside = !(String(g.name).length > 4 && r < 24);
-        const label = labelInside
-          ? `<text x="${cx.toFixed(1)}" y="${(cy + fontSize * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="#ffffff" pointer-events="none">${name}</text>`
-          : `<text x="${cx.toFixed(1)}" y="${(cy + r + 14).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#e2e8f0" pointer-events="none">${name}</text>`;
+        const nameLen = Math.max(String(g.name).length, 1);
+        const fontSize = Math.max(9.5, Math.min(r >= 30 ? 15 : r >= 23 ? 13 : r >= 18 ? 11.5 : 10.5, (r * 1.75) / nameLen));
+        const label = `<text x="${cx.toFixed(1)}" y="${(cy + fontSize * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fontSize.toFixed(1)}" font-weight="700" fill="#ffffff" pointer-events="none">${name}</text>`;
         return `
           <g class="industry-bubble" data-idx="${i}" role="button" tabindex="0" aria-label="${name}" style="cursor:pointer">
             <title>${name}（${escapeHtml(g.quadrant || "")}）近5日 ${formatAmountColor(g.net5).text}</title>
