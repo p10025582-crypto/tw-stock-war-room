@@ -669,12 +669,46 @@
             <circle class="industry-bubble-circle" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${i === selectedIdx ? "#fbbf24" : stroke}" stroke-width="${i === selectedIdx ? 3 : 1.5}" />
           </g>`;
       }).join("");
-      const bubbleLabels = sortedNodes.map(n => {
-        const { g, r, cx, cy } = n;
-        const name = escapeHtml(g.name);
-        const nameLen = Math.max(String(g.name).length, 1);
-        const fontSize = Math.max(10, Math.min(14, (r * 1.9) / nameLen));
-        return `<text x="${cx.toFixed(1)}" y="${(cy + fontSize * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fontSize.toFixed(1)}" font-weight="700" fill="#ffffff" pointer-events="none" style="paint-order:stroke;stroke:rgba(2,6,23,0.85);stroke-width:3px;stroke-linejoin:round">${name}</text>`;
+      // 標籤避讓：泡泡中心不動，只把標籤錯開避免疊字；
+      // 標籤移出泡泡範圍時拉一條細線指回泡泡。
+      const labelNodes = sortedNodes.map(n => {
+        const nameLen = Math.max(String(n.g.name).length, 1);
+        const fontSize = Math.max(10, Math.min(14, (n.r * 1.9) / nameLen));
+        return { n, fontSize, w: nameLen * fontSize + 8, h: fontSize + 6, lx: n.cx, ly: n.cy };
+      });
+      for (let iter = 0; iter < 300; iter++) {
+        for (let a = 0; a < labelNodes.length; a++) {
+          for (let b = a + 1; b < labelNodes.length; b++) {
+            const na = labelNodes[a], nb = labelNodes[b];
+            const dx = nb.lx - na.lx, dy = nb.ly - na.ly;
+            const ox = (na.w + nb.w) / 2 - Math.abs(dx);
+            const oy = (na.h + nb.h) / 2 - Math.abs(dy);
+            if (ox > 0 && oy > 0) {
+              if (oy <= ox) {
+                const push = (oy / 2) * (dy >= 0 ? 1 : -1);
+                na.ly -= push; nb.ly += push;
+              } else {
+                const push = (ox / 2) * (dx >= 0 ? 1 : -1);
+                na.lx -= push; nb.lx += push;
+              }
+            }
+          }
+        }
+        labelNodes.forEach(ln => {
+          ln.lx += (ln.n.cx - ln.lx) * 0.02;
+          ln.ly += (ln.n.cy - ln.ly) * 0.02;
+          ln.lx = clamp(ln.lx, plot.left + ln.w / 2, plot.right - ln.w / 2);
+          ln.ly = clamp(ln.ly, plot.top + ln.h / 2, plot.bottom - ln.h / 2);
+        });
+      }
+      const bubbleLabels = labelNodes.map(ln => {
+        const { n, fontSize, lx, ly } = ln;
+        const name = escapeHtml(n.g.name);
+        const moved = Math.hypot(lx - n.cx, ly - n.cy);
+        const leader = moved > n.r
+          ? `<line x1="${n.cx.toFixed(1)}" y1="${n.cy.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="rgba(226,232,240,0.55)" stroke-width="1" pointer-events="none" />`
+          : "";
+        return `${leader}<text x="${lx.toFixed(1)}" y="${(ly + fontSize * 0.36).toFixed(1)}" text-anchor="middle" font-size="${fontSize.toFixed(1)}" font-weight="700" fill="#ffffff" pointer-events="none" style="paint-order:stroke;stroke:rgba(2,6,23,0.85);stroke-width:3px;stroke-linejoin:round">${name}</text>`;
       }).join("");
 
       bodyEl.innerHTML = `
