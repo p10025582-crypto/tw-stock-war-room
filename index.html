@@ -558,8 +558,14 @@
       "外資": "國外機構投資人，資金最大、影響台股最深，連續買超通常推升指數。",
       "投信": "國內基金公司，連續買超代表內資看好；ETF 換股期間買賣超會放大。",
       "自營商": "證券商自己下場買賣，短線進出快，參考價值最低。",
-      "融資": "散戶借錢買股票的餘額，融資大增代表散戶追高，過熱要小心。"
+      "融資": "散戶借錢買股票的餘額，融資大增代表散戶追高，過熱要小心。",
+      "本益比": "股價除以每股盈餘，數字越高市場給的期待越高、也越貴；這裡用市值前 100 名計算，代表大盤貴不貴。",
+      "外資持股比例": "外資持有台股市值的比重，比例高代表外資佈局深、但也防獲利了結；低代表還有回補空間。",
+      "市值": "公司股票總價值（股價 × 股數），市值前 100 名就是台股最大的 100 家公司。"
     };
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".gloss")) e.stopPropagation();
+    }, true);
     document.addEventListener("click", (e) => {
       const el = e.target.closest(".gloss");
       document.querySelectorAll(".gloss-tip").forEach(t => t.remove());
@@ -921,8 +927,8 @@
       const cards = [
         {
           key: "pe",
-          title: "1. 上市本益比 (P/E)",
-          sub: "市值前 100 名每日滾動計算",
+          title: `1. 上市<span class="gloss" data-gloss="本益比">本益比</span> (P/E)`,
+          sub: `<span class="gloss" data-gloss="市值">市值</span>前 100 名每日滾動計算`,
           valText: `${safeNum(pe.current).toFixed(2)} 倍`,
           diff: safeNum(pe.diff),
           diffUnit: "倍",
@@ -939,7 +945,7 @@
         },
         {
           key: "foreign_pct",
-          title: "2. 外資持股比例",
+          title: `2. <span class="gloss" data-gloss="外資持股比例">外資持股比例</span>`,
           sub: fh.trillion_ntd > 0 ? `外資持有市值約 ${fh.trillion_ntd} 兆元（上市前 100 名市值加權）` : "上市前 100 名權值股外資持股市值 ÷ 總市值",
           valText: `${safeNum(fh.current).toFixed(2)}%`,
           diff: safeNum(fh.diff),
