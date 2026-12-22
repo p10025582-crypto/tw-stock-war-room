@@ -52,6 +52,9 @@
       background-color: rgba(0,0,0,.65);
       color: #ffffff;
     }
+    .gloss { border-bottom: 2px dotted rgba(245,158,11,.65); cursor: pointer; }
+    .gloss-tip { margin-top: 10px; background: #1c1607; border: 1px solid #92600a; border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.8; color: #e7e5e4; }
+    .gloss-tip b { color: #fbbf24; }
   </style>
 </head>
 <body class="min-h-screen pb-14">
@@ -129,7 +132,7 @@
         <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs sm:text-sm font-bold">戰況</span>
-            <h2 class="text-xl sm:text-2xl font-black text-white">美股四大指數 & 台指期夜盤收盤</h2>
+            <h2 class="text-xl sm:text-2xl font-black text-white">美股四大指數 & 台指期<span class="gloss" data-gloss="夜盤">夜盤</span>收盤</h2>
           </div>
           <span id="us-closed-badge" class="hidden px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/60 text-amber-300 text-xs sm:text-sm font-bold"></span>
         </div>
@@ -164,7 +167,7 @@
             <div class="flex items-center justify-between gap-2 mb-3.5">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs sm:text-sm font-bold">連動</span>
-                <h3 class="text-lg sm:text-[19px] font-black text-white">台灣 ADR 表現</h3>
+                <h3 class="text-lg sm:text-[19px] font-black text-white">台灣 <span class="gloss" data-gloss="ADR">ADR</span> 表現</h3>
               </div>
               <span id="adr-date-label" class="text-sm text-slate-400">開盤風向球</span>
             </div>
@@ -189,7 +192,7 @@
             <div class="flex items-center justify-between flex-wrap gap-1.5 mb-3.5">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs sm:text-sm font-bold">槓桿</span>
-                <h3 class="text-lg sm:text-[19px] font-black text-white">上市 / 上櫃融資餘額變化</h3>
+                <h3 class="text-lg sm:text-[19px] font-black text-white">上市 / 上櫃<span class="gloss" data-gloss="融資">融資</span>餘額變化</h3>
               </div>
               <span id="margin-date" class="text-sm text-amber-300 font-mono-num font-medium"></span>
             </div>
@@ -200,7 +203,7 @@
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs sm:text-sm font-bold">風向</span>
-                <h3 class="text-lg sm:text-[19px] font-black text-white">美債 · 布蘭特原油 · VIX · 台幣匯率</h3>
+                <h3 class="text-lg sm:text-[19px] font-black text-white"><span class="gloss" data-gloss="美債">美債</span> · <span class="gloss" data-gloss="布蘭特原油">布蘭特原油</span> · <span class="gloss" data-gloss="VIX">VIX</span> · <span class="gloss" data-gloss="台幣匯率">台幣匯率</span></h3>
               </div>
             </div>
             <div id="macro-box" class="divide-y divide-slate-800/80"></div>
@@ -543,6 +546,35 @@
       return { text: `0.0${unit}`, cls: "text-slate-300" };
     }
 
+
+    const GLOSSARY = {
+      "夜盤": "台指期晚上交易時段，反映美股走勢對明天台股開盤的影響，漲越多明天開高機會越大。",
+      "ADR": "台股公司在美國上市的存託憑證，台積電 ADR 漲跌常預告隔天台積電開盤方向。",
+      "費半": "費城半導體指數，美國半導體股的溫度計，台股電子股跟它連動高。",
+      "美債": "美國 10 年期公債殖利率，數字越高代表資金成本越貴，對股市越不利。",
+      "布蘭特原油": "國際油價基準，油價大漲會推升通膨、壓縮企業獲利。",
+      "VIX": "市場恐慌指數，數字越高代表投資人越害怕，通常股市越震盪。",
+      "台幣匯率": "台幣對美元價格，台幣升值代表外資匯入、通常有利台股；貶值則相反。",
+      "外資": "國外機構投資人，資金最大、影響台股最深，連續買超通常推升指數。",
+      "投信": "國內基金公司，連續買超代表內資看好；ETF 換股期間買賣超會放大。",
+      "自營商": "證券商自己下場買賣，短線進出快，參考價值最低。",
+      "融資": "散戶借錢買股票的餘額，融資大增代表散戶追高，過熱要小心。"
+    };
+    document.addEventListener("click", (e) => {
+      const el = e.target.closest(".gloss");
+      document.querySelectorAll(".gloss-tip").forEach(t => t.remove());
+      if (!el) return;
+      const term = el.dataset.gloss;
+      if (el.dataset.open === "1") { el.dataset.open = ""; return; }
+      document.querySelectorAll(".gloss").forEach(g => g.dataset.open = "");
+      el.dataset.open = "1";
+      const tip = document.createElement("div");
+      tip.className = "gloss-tip";
+      tip.innerHTML = `<b>${term}</b>：${GLOSSARY[term] || ""}`;
+      const anchor = el.closest(".card-bg") || el.closest("section > div") || el.parentElement;
+      anchor.appendChild(tip);
+    });
+
     function normalizeMacroName(name) {
       const s = String(name || "");
       if (/布蘭特|原油|wti/i.test(s)) return "布蘭特原油";
@@ -742,7 +774,7 @@
         return `
           <div class="card-bg rounded-2xl p-4 ${isTx ? 'border-amber-500/40 bg-gradient-to-b from-slate-900 to-[#131b2e]' : ''}">
             <div class="flex items-center justify-between text-[15px] text-slate-300 mb-1">
-              <span class="font-bold text-white">${item.name}</span>
+              <span class="font-bold text-white">${String(item.name).includes("費城半導體") ? `<span class="gloss" data-gloss="費半">${item.name}</span>` : item.name}</span>
               <span class="font-mono-num text-xs ${isStale ? 'text-amber-400 font-bold' : 'text-slate-400'}">${String(item.symbol).replace('^','')}</span>
             </div>
             <div class="text-2xl sm:text-[26px] font-black font-mono-num text-white my-1.5">
@@ -791,16 +823,16 @@
       }
 
       const instRows = [
-        { label: "外資及陸資", val: inst.foreign },
-        { label: "投信", val: inst.trust },
-        { label: "自營商", val: inst.dealer }
+        { label: "外資及陸資", gloss: "外資", val: inst.foreign },
+        { label: "投信", gloss: "投信", val: inst.trust },
+        { label: "自營商", gloss: "自營商", val: inst.dealer }
       ];
       const totalC = formatAmountColor(inst.total);
       document.getElementById("institutional-box").innerHTML = instRows.map(r => {
         const c = formatAmountColor(r.val);
         return `
           <div class="flex items-center justify-between text-[17px]">
-            <span class="text-slate-200 font-medium">${r.label}</span>
+            <span class="text-slate-200 font-medium"><span class="gloss" data-gloss="${r.gloss}">${r.label}</span></span>
             <span class="font-mono-num font-bold text-[19px] ${c.cls}">${c.text}</span>
           </div>
         `;
