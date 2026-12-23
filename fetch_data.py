@@ -2385,7 +2385,14 @@ def _get_target_schedule_and_status(target_info, year, month, today):
             status_code, status_label = "pending", "⏳ 待官方公告"
         return schedule_str, status_code, status_label
 
-    schedule_str = f"預計 {month} 月中下旬公告 → 生效日依投信公告"
+    known = ETF_KNOWN_SCHEDULE.get(tid, {})
+    ann_iso, eff_iso = known.get("announce_date", ""), known.get("effective_date", "")
+    if ann_iso.startswith(f"{year}-{month:02d}") and eff_iso:
+        ann_dt = datetime.date.fromisoformat(ann_iso)
+        eff_dt = datetime.date.fromisoformat(eff_iso)
+        schedule_str = f"預計公告 {ann_dt.strftime('%m/%d')} → 生效 {eff_dt.strftime('%m/%d')}"
+    else:
+        schedule_str = f"預計 {month} 月中下旬公告 → 生效日依投信公告"
     status_code, status_label = ("effective", "✅ 已生效") if (year, month) < (today.year, today.month) else ("pending", "⏳ 待官方公告")
     return schedule_str, status_code, status_label
 
