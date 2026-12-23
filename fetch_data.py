@@ -43,7 +43,8 @@ CHANNEL_RSS_URL = f"https://www.youtube.com/feeds/videos.xml?channel_id={CHANNEL
 AFTER_HOURS_EXACT_KEYWORDS = ["盤後"]
 CORE_STOCK_KEYWORDS = [
     "台股", "加權", "大盤", "外資", "法人", "收盤",
-    "反彈", "止穩", "長下影線", "夜盤", "台指期", "權值", "記憶體", "ASIC"
+    "反彈", "止穩", "長下影線", "夜盤", "台指期", "權值", "記憶體", "ASIC",
+    "月線", "台積電", "三大法人", "融資", "台幣", "成交量", "上櫃", "淨空單"
 ]
 
 HEADERS = {
@@ -1514,6 +1515,8 @@ DEFAULT_CHANNEL_BRIEF = {
 
 def _score_channel_entry(entry, target_date_str=""):
     title = (entry.get("title") or "").strip()
+    # 評分只看標題本體，hashtag（如 #盤後分析）不算，避免短片靠 hashtag 搶贏主影片
+    title = re.sub(r"#\S+", "", title).strip()
     t_lower = title.lower()
     pub_raw = (entry.get("published_raw") or "").strip()
     pub_date = pub_raw[:10]
