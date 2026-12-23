@@ -645,23 +645,25 @@ def get_us_market(existing_us_market=None):
         for symbol, name in items.items():
             fetched = False
             try:
-                hist = yf.Ticker(symbol).history(period="7d")
-                valid_closes = [float(v) for v in hist["Close"].tolist() if is_valid_num(v) and float(v) > 0]
-                if len(valid_closes) >= 2:
-                    close = valid_closes[-1]
-                    prev = valid_closes[-2]
+                # 優先用即時報價欄位（昨收正確）；Yahoo 日線偶爾缺一天，
+                # 拿兩天前的收盤算漲跌會變成兩日漲跌（2026-12-24 實測缺 12/22）
+                info = yf.Ticker(symbol).info
+                close = info.get("regularMarketPrice")
+                prev = info.get("regularMarketPreviousClose")
+                if is_valid_num(close) and is_valid_num(prev) and float(prev) > 0:
+                    close, prev = float(close), float(prev)
                     pct = ((close - prev) / prev) * 100
-                    if is_valid_num(close) and is_valid_num(pct):
-                        result[category].append({
-                            "symbol": symbol,
-                            "name": name,
-                            "price": round(close, 3 if symbol == "TWD=X" else 2),
-                            "change_pct": round(pct, 2)
-                        })
-                        fetched = True
-                        if symbol == "^GSPC":
-                            valid_idx = hist.dropna(subset=["Close"]).index
-                            last_dt = valid_idx[-1].date()
+                    result[category].append({
+                        "symbol": symbol,
+                        "name": name,
+                        "price": round(close, 3 if symbol == "TWD=X" else 2),
+                        "change_pct": round(pct, 2)
+                    })
+                    fetched = True
+                    if symbol == "^GSPC":
+                        ts = info.get("regularMarketTime")
+                        if ts:
+                            last_dt = datetime.datetime.fromtimestamp(ts, datetime.timezone(datetime.timedelta(hours=-5))).date()
                             latest_us_date_str = last_dt.strftime("%m/%d")
                             expected_us_date = (NOW - datetime.timedelta(days=1)).date()
                             if NOW.weekday() == 0:
@@ -671,7 +673,29 @@ def get_us_market(existing_us_market=None):
                             if last_dt < expected_us_date:
                                 is_us_closed = True
             except Exception as e:
-                print(f"Error fetching {symbol}: {e}")
+                print(f"Error fetching quote {symbol}: {e}")
+            if not fetched:
+                try:
+                    hist = yf.Ticker(symbol).history(period="7d")
+                    valid = hist.dropna(subset=["Close"])
+                    valid = valid[valid["Close"] > 0]
+                    if len(valid) >= 2:
+                        # 備援也要檢查日期間隔，隔太久代表中間缺交易日，不可當單日漲跌
+                        gap_days = (valid.index[-1].date() - valid.index[-2].date()).days
+                        if gap_days <= 4:
+                            close = float(valid["Close"].iloc[-1])
+                            prev = float(valid["Close"].iloc[-2])
+                            pct = ((close - prev) / prev) * 100
+                            if is_valid_num(close) and is_valid_num(pct):
+                                result[category].append({
+                                    "symbol": symbol,
+                                    "name": name,
+                                    "price": round(close, 3 if symbol == "TWD=X" else 2),
+                                    "change_pct": round(pct, 2)
+                                })
+                                fetched = True
+                except Exception as e:
+                    print(f"Error fetching history {symbol}: {e}")
 
             if not fetched and symbol in old_map:
                 old_item = dict(old_map[symbol])
