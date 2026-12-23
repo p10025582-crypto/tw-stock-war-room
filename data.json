@@ -1,19 +1,19 @@
 {
-  "updated_at": "2026/12/23 07:11",
+  "updated_at": "2026/12/23 08:12",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
       {
         "symbol": "^DJI",
         "name": "道瓊指數",
-        "price": 49781.23,
-        "change_pct": -0.04
+        "price": 49799.83,
+        "change_pct": 0.45
       },
       {
         "symbol": "^GSPC",
         "name": "S&P 500",
-        "price": 7318.07,
-        "change_pct": -0.42
+        "price": 7349.16,
+        "change_pct": 0.66
       },
       {
         "symbol": "^IXIC",
@@ -149,8 +149,8 @@
       {
         "symbol": "BZ=F",
         "name": "布蘭特原油",
-        "price": 91.45,
-        "change_pct": 0.93
+        "price": 91.37,
+        "change_pct": 0.84
       },
       {
         "symbol": "^VIX",
@@ -161,20 +161,20 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 106.13,
-        "change_pct": -0.03
+        "price": 106.16,
+        "change_pct": -0.12
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.083,
-        "change_pct": -0.06
+        "price": 33.077,
+        "change_pct": 0.19
       }
     ],
     "market_status": {
-      "is_closed": false,
-      "last_trade_date": "12/22",
-      "label": ""
+      "is_closed": true,
+      "last_trade_date": "12/21",
+      "label": "🌙 美股昨日休市（顯示 12/21 收盤）"
     }
   },
   "tw_chips": {
@@ -1383,30 +1383,30 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "費半重挫拖累臺積電ADR，夜盤同步走弱守季線。",
+    "one_liner": "費半重挫與夜盤拉回，臺股面臨萬九保衛戰",
     "points": [
       {
-        "title": "Marvell股價震盪",
-        "desc": "晶片股Marvell表現疲弱，拖累整體費城半導體指數大跌4.57%，衝擊臺股科技氣氛。"
+        "title": "Marvell股價走勢",
+        "desc": "美半導體族群受壓，Marvell表現疲弱連帶拖累相關供應鏈氣勢。"
       },
       {
         "title": "夜盤支撐與壓力",
-        "desc": "臺指期夜盤下跌334點收在38592點，短線面臨下檔支撐測試，盤中須留意震盪加劇。"
+        "desc": "臺指期夜盤重挫334點收在38592點，短線需看月線支撐力道。"
       },
       {
-        "title": "外資心態轉趨保守",
-        "desc": "外資前日賣超逾百億元，面對美股科技股回檔，追價意願恐顯不足，操作宜嚴控風險。"
+        "title": "外資動向與追價",
+        "desc": "外資現貨續賣158億元，籌碼面偏空，盤中須防範追價意願不足。"
       }
     ]
   },
   "channel_brief": {
-    "video_id": "bkMWHUAkTVE",
-    "title": "瑞昱5天強漲25 機器人晶片題材揭密 #小綾談世界財經 #臺股 #外資 #臺積電 #輝達 #盤後分析 #黃仁勳 #pcb",
+    "video_id": "joFScRkhVFc",
+    "title": "昨天漲 1,083、今天跌 853，月線只站一天，臺股會再殺下去嗎？",
     "published_md": "12/22",
-    "url": "https://www.youtube.com/watch?v=bkMWHUAkTVE",
-    "market_group": "臺股表現強勢，盤面焦點集中在IC設計與熱門題材股。",
-    "news_chips": "瑞昱受惠機器人晶片題材點火，5天內強漲25%，成為市場關注焦點；外資動向與輝達黃仁勳相關概念股持續牽動盤勢。",
-    "watch_points": "後續須持續觀察機器人晶片題材的續航力，以及臺積電、PCB等指標族群的資金流向與外資態度。"
+    "url": "https://www.youtube.com/watch?v=joFScRkhVFc",
+    "market_group": "臺股大跌 853 點收在 38,667 點，將昨天的漲幅吐回近八成，月線僅站一天隨即失守，大型權值股與臺積電跌破月線，PCB、載板等族群重挫，中小型股則相對活絡，上櫃成交量放大四成。",
+    "news_chips": "美國眾議院雖透過晶片出口管制法案且臺積電 ADR 昨晚小漲，但亞洲股市仍因地緣政治與管制疑慮面臨壓力；外資表面賣超 158 億元，扣除 ETF 換股與金融股後，實際賣超其他股票約 290 億元。",
+    "watch_points": "短線需留意臺幣貶值、融資追高及外資期貨淨空單動向；本週應關注指數區間變化，以及週三晚上美國 PCE 通布資料前後的市場反應與聖誕節休市前的盤勢變化。"
   },
   "upcoming_48h": [
     {
@@ -1547,7 +1547,7 @@
   ],
   "etf_rebalance": {
     "cache_version": "v10_00878_5_11_00919_eff_date",
-    "updated_at": "2026/12/23 07:11",
+    "updated_at": "2026/12/23 08:12",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
