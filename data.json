@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/24 07:00",
+  "updated_at": "2026/12/24 07:59",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -7,25 +7,25 @@
         "symbol": "^DJI",
         "name": "道瓊指數",
         "price": 50106.46,
-        "change_pct": 0.62
+        "change_pct": 0.65
       },
       {
         "symbol": "^GSPC",
         "name": "S&P 500",
         "price": 7378.44,
-        "change_pct": 0.4
+        "change_pct": 0.82
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
         "price": 25028.96,
-        "change_pct": 0.05
+        "change_pct": 1.14
       },
       {
         "symbol": "^SOX",
         "name": "費城半導體",
         "price": 9831.26,
-        "change_pct": -2.91
+        "change_pct": 1.75
       },
       {
         "symbol": "TXN · 12/23夜盤",
@@ -42,43 +42,43 @@
         "symbol": "AAPL",
         "name": "Apple",
         "price": 342.43,
-        "change_pct": 0.12
+        "change_pct": 0.26
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
         "price": 460.21,
-        "change_pct": 0.32
+        "change_pct": 0.28
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
         "price": 140.81,
-        "change_pct": -0.45
+        "change_pct": 4.36
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
         "price": 289.42,
-        "change_pct": -0.26
+        "change_pct": -0.17
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
         "price": 273.24,
-        "change_pct": 1.34
+        "change_pct": 0.15
       },
       {
         "symbol": "META",
         "name": "Meta",
         "price": 730.22,
-        "change_pct": 1.07
+        "change_pct": -0.25
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
         "price": 394.02,
-        "change_pct": 0.63
+        "change_pct": 0.47
       }
     ],
     "semi": [
@@ -86,31 +86,31 @@
         "symbol": "AMD",
         "name": "AMD",
         "price": 487.62,
-        "change_pct": -3.43
+        "change_pct": 2.52
       },
       {
         "symbol": "MU",
         "name": "美光",
         "price": 771.03,
-        "change_pct": -3.62
+        "change_pct": -0.37
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
         "price": 58.0,
-        "change_pct": -2.03
+        "change_pct": 1.99
       },
       {
         "symbol": "AVGO",
         "name": "博通",
         "price": 399.65,
-        "change_pct": -0.04
+        "change_pct": 2.75
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
         "price": 164.58,
-        "change_pct": -5.9
+        "change_pct": 1.89
       }
     ],
     "adr": [
@@ -118,25 +118,25 @@
         "symbol": "TSM",
         "name": "台積電 ADR",
         "price": 349.85,
-        "change_pct": -2.29
+        "change_pct": 0.8
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
         "price": 31.45,
-        "change_pct": -4.67
+        "change_pct": -0.1
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
         "price": 12.84,
-        "change_pct": -3.17
+        "change_pct": 0.63
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
         "price": 52.1,
-        "change_pct": -1.16
+        "change_pct": -1.14
       }
     ],
     "macro": [
@@ -144,31 +144,31 @@
         "symbol": "^TNX",
         "name": "美債10年期",
         "price": 5.03,
-        "change_pct": 0.36
+        "change_pct": 0.34
       },
       {
         "symbol": "BZ=F",
         "name": "布蘭特原油",
-        "price": 88.3,
-        "change_pct": -5.96
+        "price": 88.38,
+        "change_pct": -0.08
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
         "price": 15.68,
-        "change_pct": -7.76
+        "change_pct": -9.63
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 106.34,
-        "change_pct": 0.17
+        "price": 106.35,
+        "change_pct": -0.01
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.048,
-        "change_pct": 0.1
+        "price": 33.053,
+        "change_pct": -0.1
       }
     ],
     "market_status": {
@@ -204,9 +204,9 @@
         "name": "半導體",
         "today": -76.8,
         "net5": 439.6,
-        "net20": -395.8,
+        "net20": -965.0,
         "x": 439.6,
-        "y": 107.7,
+        "y": 136.2,
         "quadrant": "漲潮",
         "top_buy": [
           {
@@ -247,7 +247,7 @@
         "name": "電腦及週邊",
         "today": 51.9,
         "net5": 208.7,
-        "net20": 428.7,
+        "net20": 429.2,
         "x": 208.7,
         "y": 20.3,
         "quadrant": "漲潮",
@@ -290,9 +290,9 @@
         "name": "通信網路",
         "today": 24.8,
         "net5": 202.3,
-        "net20": 446.4,
+        "net20": 439.6,
         "x": 202.3,
-        "y": 18.1,
+        "y": 18.5,
         "quadrant": "漲潮",
         "top_buy": [
           {
@@ -333,9 +333,9 @@
         "name": "金融保險",
         "today": -27.6,
         "net5": -187.7,
-        "net20": -300.0,
+        "net20": -328.1,
         "x": -187.7,
-        "y": -22.5,
+        "y": -21.1,
         "quadrant": "退潮",
         "top_buy": [
           {
@@ -376,9 +376,9 @@
         "name": "其他電子",
         "today": 19.2,
         "net5": 132.6,
-        "net20": 262.9,
+        "net20": 179.1,
         "x": 132.6,
-        "y": 13.4,
+        "y": 17.6,
         "quadrant": "漲潮",
         "top_buy": [
           {
@@ -419,9 +419,9 @@
         "name": "生技醫療",
         "today": 29.3,
         "net5": 75.4,
-        "net20": 127.3,
+        "net20": 116.0,
         "x": 75.4,
-        "y": 8.7,
+        "y": 9.3,
         "quadrant": "漲潮",
         "top_buy": [
           {
@@ -462,9 +462,9 @@
         "name": "電子零組件",
         "today": 40.7,
         "net5": -67.9,
-        "net20": -224.8,
+        "net20": -239.5,
         "x": -67.9,
-        "y": -2.3,
+        "y": -1.6,
         "quadrant": "退潮",
         "top_buy": [
           {
@@ -505,9 +505,9 @@
         "name": "航運",
         "today": 0.9,
         "net5": 45.4,
-        "net20": 9.8,
+        "net20": 25.5,
         "x": 45.4,
-        "y": 8.6,
+        "y": 7.8,
         "quadrant": "漲潮",
         "top_buy": [
           {
@@ -548,9 +548,9 @@
         "name": "建材營造",
         "today": 4.3,
         "net5": 45.2,
-        "net20": 77.7,
+        "net20": 75.1,
         "x": 45.2,
-        "y": 5.1,
+        "y": 5.3,
         "quadrant": "漲潮",
         "top_buy": [
           {
@@ -591,9 +591,9 @@
         "name": "機電",
         "today": -1.6,
         "net5": 40.2,
-        "net20": 78.8,
+        "net20": 76.5,
         "x": 40.2,
-        "y": 4.1,
+        "y": 4.2,
         "quadrant": "漲潮",
         "top_buy": [
           {
@@ -634,9 +634,9 @@
         "name": "原物料",
         "today": 0.9,
         "net5": -39.1,
-        "net20": -161.5,
+        "net20": -171.9,
         "x": -39.1,
-        "y": 0.3,
+        "y": 0.8,
         "quadrant": "觀望",
         "top_buy": [
           {
@@ -677,9 +677,9 @@
         "name": "消費民生",
         "today": 1.8,
         "net5": 14.9,
-        "net20": 49.0,
+        "net20": 45.4,
         "x": 14.9,
-        "y": 0.5,
+        "y": 0.7,
         "quadrant": "漲潮",
         "top_buy": [
           {
@@ -720,9 +720,9 @@
         "name": "能源環保",
         "today": 1.7,
         "net5": 11.5,
-        "net20": 18.8,
+        "net20": 20.8,
         "x": 11.5,
-        "y": 1.4,
+        "y": 1.3,
         "quadrant": "漲潮",
         "top_buy": [
           {
@@ -758,9 +758,9 @@
         "name": "光電",
         "today": -9.3,
         "net5": -11.3,
-        "net20": 39.4,
+        "net20": 50.8,
         "x": -11.3,
-        "y": -4.2,
+        "y": -4.8,
         "quadrant": "退潮",
         "top_buy": [
           {
@@ -801,9 +801,9 @@
         "name": "汽車",
         "today": -1.8,
         "net5": 4.1,
-        "net20": 14.6,
+        "net20": 11.1,
         "x": 4.1,
-        "y": 0.1,
+        "y": 0.3,
         "quadrant": "漲潮",
         "top_buy": [
           {
@@ -844,9 +844,9 @@
         "name": "其他",
         "today": -2.3,
         "net5": 2.7,
-        "net20": -24.8,
+        "net20": -19.1,
         "x": 2.7,
-        "y": 1.8,
+        "y": 1.5,
         "quadrant": "漲潮",
         "top_buy": [
           {
@@ -1383,19 +1383,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "費半重挫拖累科技股，臺指期夜盤逆勢大漲",
+    "one_liner": "美股強勢收高帶動夜盤大漲，內資觀望連假休市與籌碼調節。",
     "points": [
       {
-        "title": "Marvell動向",
-        "desc": "費半大跌2.91%顯示半導體承壓，需關注Marvell等指標股對臺廠AI供應鏈的實質影響。"
+        "title": "內外資籌碼拉鋸",
+        "desc": "外資買超104億，投信與自營商站在賣方，融資餘額同步縮減，籌碼呈現逢高調節的換手格局。"
       },
       {
-        "title": "夜盤支撐壓力",
-        "desc": "臺指期夜盤逆勢大漲2.14%暴衝798點，短線展現強勁支撐，盤中留意追高風險與波動。"
+        "title": "緊盯假期休市風險",
+        "desc": "今日美股聖誕夜提前收盤，明日臺股行憲紀念日與美股聖誕節休市，流動性降低須嚴控部位風險。"
       },
       {
-        "title": "外資追價力道",
-        "desc": "外資前日買超104.4億元，在夜盤大漲激勵下，今日需觀察現貨市場外資是否持續積極追價。"
+        "title": "夜盤大漲防禦觀望",
+        "desc": "臺指期夜盤大漲逾2%收在38162點，隨費半強勢創高，盤勢偏多但逢長假將至宜保持防禦姿態。"
       }
     ]
   },
@@ -1547,7 +1547,7 @@
   ],
   "etf_rebalance": {
     "cache_version": "v10_00878_5_11_00919_eff_date",
-    "updated_at": "2026/12/24 07:00",
+    "updated_at": "2026/12/24 07:59",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -1722,7 +1722,7 @@
           "code": "00929",
           "index_name": "特選臺灣科技優息指數",
           "category": "HIGH_DIV",
-          "schedule": "預計 12 月中下旬公告 → 生效日依投信公告",
+          "schedule": "預計公告 12/28 → 生效 12/29",
           "announce_date": "",
           "effective_date": "",
           "transition_days": null,
