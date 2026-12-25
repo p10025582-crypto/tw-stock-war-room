@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/25 07:01",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/25 15:32",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -179,8 +179,8 @@
   },
   "tw_chips": {
     "date": "12/24",
-    "is_closed": false,
-    "status_label": "顯示前日 12/24 收盤籌碼",
+    "is_closed": true,
+    "status_label": "⏸ 台股今日休市（顯示 12/24 籌碼）",
     "institutional": {
       "foreign": 253.0,
       "trust": -49.9,
