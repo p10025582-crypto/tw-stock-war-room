@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/25 15:32",
-  "version_label": "盤後籌碼更新版",
+  "updated_at": "2026/12/26 07:01",
+  "version_label": "盤前早報版",
   "us_market": {
     "indices": [
       {
@@ -150,37 +150,37 @@
         "symbol": "BZ=F",
         "name": "布蘭特原油",
         "price": 88.22,
-        "change_pct": -0.26
+        "change_pct": 0.0
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
         "price": 14.82,
-        "change_pct": -5.48
+        "change_pct": 0.0
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
         "price": 106.06,
-        "change_pct": -0.28
+        "change_pct": 0.0
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 32.984,
-        "change_pct": -0.19
+        "price": 32.983,
+        "change_pct": -0.0
       }
     ],
     "market_status": {
-      "is_closed": false,
+      "is_closed": true,
       "last_trade_date": "12/24",
-      "label": ""
+      "label": "🌙 美股昨日休市（顯示 12/24 收盤）"
     }
   },
   "tw_chips": {
     "date": "12/24",
-    "is_closed": true,
-    "status_label": "⏸ 台股今日休市（顯示 12/24 籌碼）",
+    "is_closed": false,
+    "status_label": "",
     "institutional": {
       "foreign": 253.0,
       "trust": -49.9,
@@ -1388,38 +1388,32 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "美股續揚而費半拉回，內資觀望長假與籌碼調節風險。",
+    "one_liner": "美股續揚費半拉回，內資緊盯換股與元旦休市。",
     "points": [
       {
-        "title": "外資買超融資微增",
-        "desc": "外資買超253億，融資餘額續增但幅度趨緩，內資心態偏向審慎觀望。"
+        "title": "內資主導籌碼",
+        "desc": "外資買超253億，投信小幅調節，融資餘額微幅增加，整體籌碼保持穩定交投。"
       },
       {
-        "title": "假期休市事件交錯",
-        "desc": "臺美適逢行憲紀念日與聖誕假期休市，盤面聚焦週二00929換股尾盤調整。"
+        "title": "事件與假前觀望",
+        "desc": "週二00929換股生效恐引發尾盤波動，且本週將迎來元旦休市，市場轉趨保守。"
       },
       {
-        "title": "匯率波動與VIX防禦",
-        "desc": "美股主指多頭續強但費半逆勢收黑，短線宜留意國際匯市變數與VIX防禦。"
+        "title": "跨市防禦佈局",
+        "desc": "費半指數逆勢收黑點陣半導體壓力，臺指期夜盤大漲逾2成，操作宜嚴控匯率與VIX風險。"
       }
     ]
   },
   "channel_brief": {
-    "video_id": "u9PEbVaB9PM",
-    "title": "臺股站回 38,000，是止跌還是跌深反彈？",
-    "published_md": "12/24",
-    "url": "https://www.youtube.com/watch?v=u9PEbVaB9PM",
-    "market_group": "臺股 12/24 大漲 768 點收在 38,040 點，但成交量縮至 5,732 億，櫃買僅漲 0.1%，主要由臺積電撐起過半漲點，股王信驊則跌破萬元，市場聚焦此波走勢究竟是止跌訊號還是跌深反彈。",
-    "news_chips": "外資買超 253 億元，但扣除 ETF 換股的金融股後實際買超金額需審慎評估；融資減少 45 億元，籌碼面正在進行清洗，需觀察是否已沉澱乾淨。",
-    "watch_points": "需留意川普對晶片法案的態度動向、年底前的指數區間變化，以及長達 3 天連假期間的國際市場風險與手上持股的應對。"
+    "video_id": "5K7Vkd187-4",
+    "title": "成交量破兆是新錢進場嗎？富時換股、外資買超 8 成在金融股｜12/18 臺股盤後",
+    "published_md": "12/18",
+    "url": "https://www.youtube.com/watch?v=5K7Vkd187-4",
+    "market_group": "臺股開高走低終場僅小漲 170 點，成交量突破兆元；盤面類股輪動快速，昨日強勢的 PCB 與玻纖布全面回檔，資金轉向機器人與 AI 伺服器組裝，指數盤中雖站上月線但隨即拉回。",
+    "news_chips": "外資雖買超 207 億元，但主要受富時指數調整與 ETF（如 0050、0056）換股影響，最後一盤爆出 2,071 億元大量，真實外資買盤需打折扣看待。",
+    "watch_points": "美光財報佳但股價下跌牽動記憶體表現，加上央行升息與日本央行政策動向，下週須留意大漲隔天開盤容易買貴的風險及技術面月線得失。"
   },
   "upcoming_48h": [
-    {
-      "time": "今日 全日",
-      "tag": "休市",
-      "title": "🇹🇼 台股行憲紀念日休市・🇺🇸 美股聖誕節休市",
-      "hot": false
-    },
     {
       "time": "週二 (12/29) 13:30",
       "tag": "ETF換股",
@@ -1482,8 +1476,8 @@
         {
           "date": "週五 12/25",
           "md": "12/25",
-          "is_today": true,
-          "is_past": false,
+          "is_today": false,
+          "is_past": true,
           "events": [
             {
               "time": "全日",
@@ -1552,7 +1546,7 @@
   ],
   "etf_rebalance": {
     "cache_version": "v10_00878_5_11_00919_eff_date",
-    "updated_at": "2026/12/25 07:01",
+    "updated_at": "2026/12/26 07:01",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -1657,8 +1651,8 @@
           "transition_days": 5,
           "transition_start": "2026-12-21",
           "transition_end": "2026-12-28",
-          "status_code": "transition",
-          "status_label": "🔥 過渡期調整中",
+          "status_code": "effective",
+          "status_label": "✅ 已生效",
           "confirmed": true,
           "no_change": false,
           "added": [
