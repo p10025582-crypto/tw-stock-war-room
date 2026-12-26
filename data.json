@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026/12/26 07:01",
+  "updated_at": "2026/12/27 07:00",
   "version_label": "盤前早報版",
   "us_market": {
     "indices": [
@@ -149,8 +149,8 @@
       {
         "symbol": "BZ=F",
         "name": "布蘭特原油",
-        "price": 88.22,
-        "change_pct": 0.0
+        "price": 87.94,
+        "change_pct": -0.32
       },
       {
         "symbol": "^VIX",
@@ -161,8 +161,8 @@
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 106.06,
-        "change_pct": 0.0
+        "price": 106.12,
+        "change_pct": 0.06
       },
       {
         "symbol": "TWD=X",
@@ -1388,19 +1388,19 @@
     ]
   },
   "ai_brief": {
-    "one_liner": "美股續揚費半拉回，內資緊盯換股與元旦休市。",
+    "one_liner": "美股高檔震盪分化，內資觀望換股與元旦休市防禦風險。",
     "points": [
       {
-        "title": "內資主導籌碼",
-        "desc": "外資買超253億，投信小幅調節，融資餘額微幅增加，整體籌碼保持穩定交投。"
+        "title": "內外資與融資狀況",
+        "desc": "外資買超253億元撐盤，投信小幅調節，融資餘額維持高檔，顯示內資追價意願轉趨保守。"
       },
       {
-        "title": "事件與假前觀望",
-        "desc": "週二00929換股生效恐引發尾盤波動，且本週將迎來元旦休市，市場轉趨保守。"
+        "title": "關鍵事件與時程",
+        "desc": "關注週二00929換股生效帶動的尾盤權重調整，以及本週五臺美兩地皆因元旦休市。"
       },
       {
-        "title": "跨市防禦佈局",
-        "desc": "費半指數逆勢收黑點陣半導體壓力，臺指期夜盤大漲逾2成，操作宜嚴控匯率與VIX風險。"
+        "title": "匯率與VIX防禦",
+        "desc": "費半逆勢收黑點出高檔震盪隱憂，操作宜嚴控部位，並留意匯率波動與結算前的避險配置。"
       }
     ]
   },
@@ -1429,68 +1429,7 @@
   ],
   "calendar_weeks": [
     {
-      "week_label": "本週重點時程 (W1) (12/21 - 12/25)",
-      "days": [
-        {
-          "date": "週一 12/21",
-          "md": "12/21",
-          "is_today": false,
-          "is_past": true,
-          "events": []
-        },
-        {
-          "date": "週二 12/22",
-          "md": "12/22",
-          "is_today": false,
-          "is_past": true,
-          "events": []
-        },
-        {
-          "date": "週三 12/23",
-          "md": "12/23",
-          "is_today": false,
-          "is_past": true,
-          "events": [
-            {
-              "time": "21:30",
-              "type": "MACRO",
-              "title": "🔥 美國 11 月 PCE / 核心 PCE 物價指數（BEA，Fed 2% 通膨目標主指標）",
-              "hot": true
-            }
-          ]
-        },
-        {
-          "date": "週四 12/24",
-          "md": "12/24",
-          "is_today": false,
-          "is_past": true,
-          "events": [
-            {
-              "time": "02:00",
-              "type": "HOLIDAY",
-              "title": "🇺🇸 美股聖誕夜提前休市（美東 13:00 收盤）",
-              "hot": false
-            }
-          ]
-        },
-        {
-          "date": "週五 12/25",
-          "md": "12/25",
-          "is_today": false,
-          "is_past": true,
-          "events": [
-            {
-              "time": "全日",
-              "type": "HOLIDAY",
-              "title": "🇹🇼 台股行憲紀念日休市・🇺🇸 美股聖誕節休市",
-              "hot": false
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "week_label": "下週提前預警 (W2) (12/28 - 01/01)",
+      "week_label": "本週重點時程 (W1) (12/28 - 01/01)",
       "days": [
         {
           "date": "週一 12/28",
@@ -1542,11 +1481,51 @@
           ]
         }
       ]
+    },
+    {
+      "week_label": "下週提前預警 (W2) (01/04 - 01/08)",
+      "days": [
+        {
+          "date": "週一 01/04",
+          "md": "01/04",
+          "is_today": false,
+          "is_past": false,
+          "events": []
+        },
+        {
+          "date": "週二 01/05",
+          "md": "01/05",
+          "is_today": false,
+          "is_past": false,
+          "events": []
+        },
+        {
+          "date": "週三 01/06",
+          "md": "01/06",
+          "is_today": false,
+          "is_past": false,
+          "events": []
+        },
+        {
+          "date": "週四 01/07",
+          "md": "01/07",
+          "is_today": false,
+          "is_past": false,
+          "events": []
+        },
+        {
+          "date": "週五 01/08",
+          "md": "01/08",
+          "is_today": false,
+          "is_past": false,
+          "events": []
+        }
+      ]
     }
   ],
   "etf_rebalance": {
     "cache_version": "v10_00878_5_11_00919_eff_date",
-    "updated_at": "2026/12/26 07:01",
+    "updated_at": "2026/12/27 07:00",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
