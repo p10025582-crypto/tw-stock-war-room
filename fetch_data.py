@@ -150,6 +150,20 @@ MARKET_HOLIDAY_EVENTS = {
 }
 
 # 美國核心物價指標發布日（BLS CPI/PPI、BEA PCE 官方排程，2026-12-20 查證；時間為台灣時間）
+US_NONFARM_EVENTS = {
+    "2027-01-08": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 12 月非農就業人數與失業率（BLS）", "hot": True}],
+    "2027-02-05": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 1 月非農就業人數與失業率（BLS）", "hot": True}],
+    "2027-03-05": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 2 月非農就業人數與失業率（BLS）", "hot": True}],
+    "2027-04-02": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 3 月非農就業人數與失業率（BLS）", "hot": True}],
+    "2027-05-07": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 4 月非農就業人數與失業率（BLS）", "hot": True}],
+    "2027-06-04": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 5 月非農就業人數與失業率（BLS）", "hot": True}],
+    "2027-07-02": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 6 月非農就業人數與失業率（BLS）", "hot": True}],
+    "2027-08-06": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 7 月非農就業人數與失業率（BLS）", "hot": True}],
+    "2027-09-03": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 8 月非農就業人數與失業率（BLS）", "hot": True}],
+    "2027-10-08": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 9 月非農就業人數與失業率（BLS）", "hot": True}],
+    "2027-11-05": [{"time": "20:30", "type": "MACRO", "title": "🔥 美國 10 月非農就業人數與失業率（BLS）", "hot": True}],
+    "2027-12-03": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 11 月非農就業人數與失業率（BLS）", "hot": True}],
+}
 US_INFLATION_EVENTS = {
     "2026-12-23": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 11 月 PCE / 核心 PCE 物價指數（BEA，Fed 2% 通膨目標主指標）", "hot": True}],
     "2027-01-13": [{"time": "21:30", "type": "MACRO", "title": "🔥 美國 12 月 CPI / 核心 CPI（BLS，市場反應最快）", "hot": True}],
@@ -1800,6 +1814,8 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None, etf_r
             evs.extend(dict(x) for x in MARKET_HOLIDAY_EVENTS[iso_key])
         if iso_key in US_INFLATION_EVENTS:
             evs.extend(dict(x) for x in US_INFLATION_EVENTS[iso_key])
+        if iso_key in US_NONFARM_EVENTS:
+            evs.extend(dict(x) for x in US_NONFARM_EVENTS[iso_key])
         for ev in etf_calendar_events.get(iso_key, []):
             evs.append(dict(ev))
         if iso_key in corp_earnings_map:
