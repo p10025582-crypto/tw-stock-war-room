@@ -125,6 +125,13 @@ CENTRAL_BANK_EVENTS = {
 }
 
 
+# 國際科技展會（CES 官方日期，2026-12-28 查證；時間為台灣時間）
+INDUSTRY_EVENTS = {
+    "2027-01-04": [{"time": "全日", "type": "INDUSTRY", "title": "🎪 CES 2027 媒體日（1/4-1/5，新品發表開始）", "hot": False}],
+    "2027-01-06": [{"time": "全日", "type": "INDUSTRY", "title": "🎪 CES 2027 開展（1/6-1/9，拉斯維加斯）", "hot": False}],
+    "2028-01-11": [{"time": "全日", "type": "INDUSTRY", "title": "🎪 CES 2028 開展（1/11-1/14，拉斯維加斯）", "hot": False}],
+}
+
 # 台股/美股休市（證交所、NYSE 行事曆；2026-12-20 查證）
 MARKET_HOLIDAY_EVENTS = {
     "2026-12-24": [{"time": "02:00", "type": "HOLIDAY", "title": "🇺🇸 美股聖誕夜提前休市（美東 13:00 收盤）", "hot": False}],
@@ -1816,6 +1823,8 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None, etf_r
             evs.extend(dict(x) for x in US_INFLATION_EVENTS[iso_key])
         if iso_key in US_NONFARM_EVENTS:
             evs.extend(dict(x) for x in US_NONFARM_EVENTS[iso_key])
+        if iso_key in INDUSTRY_EVENTS:
+            evs.extend(dict(x) for x in INDUSTRY_EVENTS[iso_key])
         for ev in etf_calendar_events.get(iso_key, []):
             evs.append(dict(ev))
         if iso_key in corp_earnings_map:
@@ -1872,7 +1881,7 @@ def build_dynamic_calendar_and_48h(existing_weeks=None, existing_48h=None, etf_r
         for ev in get_events_for_date(d):
             upcoming_48h.append({
                 "time": f"{day_label} {ev['time']}",
-                "tag": {"HOLIDAY": "休市", "ETF": "ETF換股", "EARNINGS": "財報"}.get(ev.get("type"), "央行/決戰" if ev.get("hot") else "總經"),
+                "tag": {"HOLIDAY": "休市", "ETF": "ETF換股", "EARNINGS": "財報", "INDUSTRY": "展會"}.get(ev.get("type"), "央行/決戰" if ev.get("hot") else "總經"),
                 "title": ev["title"],
                 "hot": bool(ev.get("hot", False))
             })
