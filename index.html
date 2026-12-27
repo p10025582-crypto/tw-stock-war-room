@@ -109,6 +109,9 @@
         <button onclick="switchTab('brief', this)" id="btn-brief" class="tab-active px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
           📊 每日盤前早報
         </button>
+        <button onclick="switchTab('gauge', this)" id="btn-gauge" class="tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
+          🧭 大盤多空儀表
+        </button>
         <button onclick="switchTab('calendar', this)" id="btn-calendar" class="tab-inactive px-3 sm:px-3.5 py-2.5 rounded-xl text-sm sm:text-base transition whitespace-nowrap">
           📅 雙週財經行事曆
         </button>
@@ -249,6 +252,8 @@
         </div>
       </div>
     </section>
+
+    <section id="tab-gauge" class="hidden space-y-5"><div id="market-gauge"></div></section>
 
     <section id="tab-calendar" class="hidden space-y-5">
       <div class="card-bg rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1085,6 +1090,7 @@
         </div>
       `).join("");
 
+      renderMarketGauge(data.dashboard);
       renderIndustryFlow(data.industry_flow);
       renderChannelBrief(data.channel_brief);
       renderCalendar(pickList(data.calendar_weeks, FALLBACK_DATA.calendar_weeks), 'all');
@@ -1390,8 +1396,50 @@
       renderCalendar(pickList(currentData.calendar_weeks, FALLBACK_DATA.calendar_weeks), type);
     }
 
+    function renderMarketGauge(g) {
+      const el = document.getElementById('market-gauge');
+      if (!el) return;
+      if (!g || !g.lights) {
+        el.innerHTML = '<div class="card-bg rounded-2xl p-5 text-slate-300">大盤多空儀表將於下一個更新時段（07:00 盤前版／17:40 盤後版）產出。</div>';
+        return;
+      }
+      const dot = c => c === 'red' ? '🔴' : (c === 'green' ? '🟢' : '🟡');
+      const col = c => c === 'red' ? '#f87171' : (c === 'green' ? '#4ade80' : '#facc15');
+      const pos = Math.max(0, Math.min(100, (g.score + 10) / 20 * 100));
+      const lights = g.lights.map(l => `
+        <div class="rounded-xl px-2.5 py-2 ${l.aux ? 'opacity-80 border border-dashed border-slate-600' : ''}" style="background:rgba(30,41,59,${l.aux ? '.45' : '1'})">
+          <div class="text-[15px] font-bold">${dot(l.color)} ${escapeHtml(l.name)}</div>
+          <div class="text-[12.5px] text-slate-400">${l.aux ? '輔助' : `<b style="color:${col(l.color)}">${l.score > 0 ? '+' : ''}${l.score} 分</b>`}｜${escapeHtml(l.note)}</div>
+        </div>`).join('');
+      const cards = (g.cards || []).map(c => `
+        <div class="rounded-xl px-3.5 py-3 ${c.aux ? 'opacity-85 border border-dashed border-slate-600' : ''}" style="background:rgba(30,41,59,${c.aux ? '.45' : '1'})">
+          <div class="text-[15px] sm:text-base leading-relaxed"><b class="${c.aux ? 'text-slate-300' : 'text-amber-300'}">${escapeHtml(c.title)}</b></div>
+          ${(c.lines || []).map(line => `<div class="text-[15px] sm:text-base leading-relaxed">${escapeHtml(line)}</div>`).join('')}
+          <div class="text-sm text-slate-400 leading-relaxed">${escapeHtml(c.note || '')}</div>
+        </div>`).join('');
+      el.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xl font-bold text-amber-300">🧭 大盤多空儀表</div>
+          <div class="text-xs px-2.5 py-1 rounded-full border border-amber-500/40 text-amber-300" style="background:rgba(251,191,36,.12)">${escapeHtml(g.label || '')}</div>
+        </div>
+        <div class="text-[12.5px] text-slate-400 mt-1.5">顏色邏輯：🔴紅偏多、🟡黃中性、🟢綠偏空</div>
+        <div class="rounded-xl px-4 py-3 mt-3 border" style="background:rgba(234,179,8,.08);border-color:${col(g.verdict_color)}66">
+          <div class="flex flex-wrap items-baseline justify-between gap-1">
+            <div class="text-[22px] font-extrabold" style="color:${col(g.verdict_color)}">${dot(g.verdict_color)} ${escapeHtml(g.verdict)}</div>
+            <div class="text-[13px] text-amber-200">總分 <b class="text-lg">${g.score > 0 ? '+' : ''}${g.score}</b>（滿分 ±10，&gt;+4 多方、&lt;-4 空方）</div>
+          </div>
+          <div class="relative mt-2 mb-1" style="height:10px;border-radius:999px;background:linear-gradient(90deg,#22c55e 0%,#22c55e 30%,#eab308 30%,#eab308 70%,#ef4444 70%,#ef4444 100%)">
+            <div class="absolute bg-white" style="left:${pos}%;top:-3px;width:4px;height:16px;border-radius:2px"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400"><span>-10 空方</span><span>-4</span><span>0</span><span>+4</span><span>+10 多方</span></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 mt-3">${lights}</div>
+        <div class="flex flex-col gap-2 mt-3">${cards}</div>
+        <div class="text-xs text-slate-500 leading-relaxed mt-3">更新：07:00 盤前版／17:40 盤後版。給分：趨勢4、國際3、籌碼1、匯率1、量能1、乖離0。燈號為指標加權，僅供參考，不構成投資建議。</div>`;
+    }
+
     function switchTab(tab, btnEl) {
-      ['brief', 'calendar', 'afterhours', 'valuation', 'etf', 'guide'].forEach(t => {
+      ['brief', 'gauge', 'calendar', 'afterhours', 'valuation', 'etf', 'guide'].forEach(t => {
         const panel = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`btn-${t}`);
         if (panel) panel.classList.add('hidden');

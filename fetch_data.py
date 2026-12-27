@@ -2711,6 +2711,226 @@ def sanitize_json_obj(obj):
         return [sanitize_json_obj(v) for v in obj]
     return obj
 
+# ── 大盤多空儀表（2026-12-27 定案，獨立區塊，不影響其他分頁）──
+def _dash_fmtqik():
+    rows = []
+    base = NOW.replace(day=1)
+    for i in range(5, -1, -1):
+        y = base.year + (base.month - 1 - i) // 12
+        m = (base.month - 1 - i) % 12 + 1
+        try:
+            r = requests.get(
+                f"https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?response=json&date={y}{m:02d}01",
+                headers=HEADERS, timeout=12).json()
+            for row in r.get("data", []):
+                rows.append(row)
+        except Exception as e:
+            print(f"dashboard FMTQIK {y}{m:02d} error: {e}")
+    out = []
+    for r in rows:
+        try:
+            out.append({"date": r[0], "amount": float(str(r[2]).replace(",", "")) / 1e8,
+                        "close": float(str(r[4]).replace(",", ""))})
+        except Exception:
+            pass
+    return out
+
+def _dash_payload():
+    try:
+        r = requests.get("https://raw.githubusercontent.com/p10025582-crypto/taiwan-stock-linebot/main/charts/payload_cache.json",
+                         headers=HEADERS, timeout=12).json()
+        return r.get("text", "")
+    except Exception as e:
+        print(f"dashboard payload error: {e}")
+        return ""
+
+def _dash_nums(pattern, text):
+    return [float(x.replace(",", "")) for x in re.findall(pattern, text)]
+
+def get_market_dashboard(existing, us_market, tw_chips, mode):
+    """mode: '盤前'（07:00）或 '盤後'（17:35觸發、標示17:40）。失敗沿用舊版。"""
+    try:
+        series = _dash_fmtqik()
+        if len(series) < 65:
+            raise ValueError(f"FMTQIK 資料不足 {len(series)}")
+        closes = [s["close"] for s in series]
+        amounts = [s["amount"] for s in series]
+        last = closes[-1]; prev = closes[-2]
+        chg_pct = (last / prev - 1) * 100
+        def ma(n, end=None):
+            end = end or len(closes)
+            return sum(closes[end - n:end]) / n
+        ma5, ma10, ma20, ma60 = ma(5), ma(10), ma(20), ma(60)
+        slope20 = ma20 - ma(20, len(closes) - 5)
+        slope60 = ma60 - ma(60, len(closes) - 5)
+        bias5 = (last - ma5) / ma5 * 100
+        high20, low20 = max(closes[-20:]), min(closes[-20:])
+        deduct = closes[-20:-15]
+        vol5 = sum(amounts[-5:]) / 5
+        vol20 = sum(amounts[-20:]) / 20
+
+        text = _dash_payload()
+        inst5 = _dash_nums(r"法人:([+-]?[\d,]+\.?\d*)億", text)
+        fx_rows = re.findall(r"匯率:([\d.]+) \((升|貶)([\d.]+)\)", text)
+        short5 = _dash_nums(r"空單:([\d,]+)口", text)
+        inst_total = (tw_chips.get("institutional") or {}).get("total")
+        margin = tw_chips.get("margin") or {}
+
+        idx = {i.get("symbol"): i for i in (us_market.get("indices") or [])}
+        macro = {i.get("symbol"): i for i in (us_market.get("macro") or [])}
+        dow = (idx.get("^DJI") or {}).get("change_pct")
+        nas = (idx.get("^IXIC") or {}).get("change_pct")
+        sox = (idx.get("^SOX") or {}).get("change_pct")
+        night = next((i for i in (us_market.get("indices") or []) if "夜盤" in str(i.get("symbol", ""))), None)
+        dxy = macro.get("DX-Y.NYB") or {}
+        dxy_5d = None
+        try:
+            hist = yf.Ticker("DX-Y.NYB").history(period="10d")["Close"].dropna()
+            if len(hist) >= 6:
+                dxy_5d = float(hist.iloc[-1] / hist.iloc[-6] - 1) * 100
+        except Exception as e:
+            print(f"dashboard DXY error: {e}")
+
+        lights = {}
+        # 趨勢（4分）
+        if last < ma20:
+            lights["trend"] = ("green", -4, "月線之下")
+        elif slope20 > 0 and ma5 > ma20:
+            lights["trend"] = ("red", 4, "站上月線且上彎")
+        else:
+            lights["trend"] = ("yellow", 0, "站上月線未確認")
+        # 國際（3分）；盤後版先中性
+        if mode == "盤後":
+            lights["intl"] = ("yellow", 0, "等今晚美股")
+        elif sox is not None and sox > 0 and ((dow or 0) > 0 or (nas or 0) > 0):
+            lights["intl"] = ("red", 3, "美股收紅")
+        elif sox is not None and (sox < -1 or ((dow or 0) < 0 and (nas or 0) < 0 and sox < 0)):
+            lights["intl"] = ("green", -3, "美股收黑")
+        else:
+            lights["intl"] = ("yellow", 0, "費半逆勢" if (sox or 0) < 0 else "漲跌互見")
+        # 籌碼（1分）
+        short_now = short5[0] if short5 else None
+        short_prev = short5[1] if len(short5) > 1 else None
+        if inst_total is not None and short_now is not None and short_prev is not None:
+            if inst_total > 0 and short_now < short_prev:
+                lights["chips"] = ("red", 1, "買超空單退")
+            elif inst_total < 0 and short_now > short_prev:
+                lights["chips"] = ("green", -1, "賣超空單增")
+            else:
+                lights["chips"] = ("yellow", 0, "買現貨空期貨" if inst_total > 0 else "方向不一致")
+        else:
+            lights["chips"] = ("yellow", 0, "資料待更新")
+        # 匯率（1分）：台幣5日方向
+        fx_now = float(fx_rows[0][0]) if fx_rows else None
+        fx_5d_chg = None
+        if len(fx_rows) >= 5:
+            fx_5d_chg = float(fx_rows[4][0]) - fx_now  # 正=台幣升值
+        if fx_5d_chg is not None and fx_5d_chg > 0.02:
+            lights["fx"] = ("red", 1, "台幣5日升值")
+        elif fx_5d_chg is not None and fx_5d_chg < -0.02 and (dxy_5d or 0) > 0:
+            lights["fx"] = ("green", -1, "台幣貶美元強")
+        else:
+            lights["fx"] = ("yellow", 0, "匯率中性")
+        # 量能（1分）
+        if chg_pct > 0 and amounts[-1] > vol5:
+            lights["volume"] = ("red", 1, "量價齊揚")
+        elif chg_pct < 0 and amounts[-1] > vol5:
+            lights["volume"] = ("green", -1, "量增下殺")
+        else:
+            lights["volume"] = ("yellow", 0, "量縮" + ("反彈" if chg_pct > 0 else "整理"))
+        # 乖離（輔助，不給分）
+        if bias5 > 3:
+            lights["bias"] = ("green", 0, f"{bias5:+.2f}% 過熱")
+        elif bias5 < -3:
+            lights["bias"] = ("red", 0, f"{bias5:+.2f}% 跌深")
+        else:
+            lights["bias"] = ("yellow", 0, f"{bias5:+.2f}% 中性")
+
+        score = sum(v[1] for v in lights.values())
+        if score > 4:
+            verdict, vcolor = "偏多", "red"
+        elif score < -4:
+            verdict, vcolor = "偏空", "green"
+        else:
+            verdict = "中性（偏多）" if score > 0 else ("中性（偏空）" if score < 0 else "中性")
+            vcolor = "yellow"
+
+        tw_date = series[-1]["date"]
+        # 民國日期轉 MM/DD
+        try:
+            _, mm, dd = tw_date.split("/")
+            tw_md = f"{int(mm)}/{int(dd)}"
+        except Exception:
+            tw_md = tw_date
+        label = f"{NOW.strftime('%m/%d').lstrip('0')} {'07:00 盤前版' if mode == '盤前' else '17:40 盤後版'}・台股資料 {tw_md} 收盤"
+
+        def n0(x):
+            return f"{x:,.0f}"
+        cards = []
+        cards.append({"title": "📈 趨勢全貌", "lines": [
+            f"加權 {n0(last)}（{chg_pct:+.2f}%）",
+            f"MA5 {n0(ma5)}（差 {last-ma5:+,.0f}）・MA10 {n0(ma10)}（{'站上' if last>=ma10 else '跌破'}）・MA20 {n0(ma20)}（差 {last-ma20:+,.0f}）・MA60 {n0(ma60)}（差 {last-ma60:+,.0f}）",
+            f"斜率：MA20 近5日 {slope20:+,.0f} {'上彎' if slope20>0 else '下彎'}・MA60 近5日 {slope60:+,.0f} {'上彎' if slope60>0 else '下彎'}",
+            f"結構：近20日高 {n0(high20)}／低 {n0(low20)}；扣抵未來5日 {n0(min(deduct))}～{n0(max(deduct))}",
+        ], "note": "站上 MA20 且 MA20 上彎、排列不空頭才轉紅燈；月線下為綠燈。"})
+        if mode == "盤前":
+            intl_lines = [f"道瓊 {dow:+.2f}%、那指 {nas:+.2f}%、費半 {sox:+.2f}%" if None not in (dow, nas, sox) else "美股資料待更新"]
+            if night:
+                intl_lines.append(f"台指期夜盤 {n0(night.get('price', 0))}（{night.get('diff_pts', 0):+,.0f} 點）")
+            intl_note = "費半權重最高：費半漲且道瓊、那指至少一漲為紅燈；費半跌逾 1% 或三者全跌為綠燈。"
+        else:
+            intl_lines = ["今晚美股尚未開盤，台指期夜盤 15:00 開盤"]
+            intl_note = "國際燈先中性，隔夜結果在明早 07:00 盤前版呈現。"
+        cards.append({"title": "🌍 國際", "lines": intl_lines, "note": intl_note})
+        chip_lines = []
+        if inst_total is not None:
+            avg = f"（近5日平均 {sum(inst5)/len(inst5):+.1f} 億）" if inst5 else ""
+            chip_lines.append(f"三大法人 {inst_total:+.1f} 億{avg}")
+        if short_now is not None:
+            avg = f"（近5日平均 {sum(short5)/len(short5):,.0f} 口）" if short5 else ""
+            chip_lines.append(f"外資台指期淨空單 {short_now:,.0f} 口{avg}")
+        if inst5:
+            chip_lines.append(f"法人近5日累計 {sum(inst5):+.1f} 億")
+        cards.append({"title": "🏛️ 法人籌碼", "lines": chip_lines or ["資料待更新"],
+                      "note": "法人買超＋空單減少為紅燈；賣超＋空單增加為綠燈；方向不一致為黃燈。"})
+        fx_lines = []
+        if fx_now is not None:
+            fx_lines.append(f"台幣 {fx_now:.3f}" + (f"（5日累計{'升' if fx_5d_chg>0 else '貶'} {abs(fx_5d_chg):.3f}）" if fx_5d_chg is not None else ""))
+        if dxy.get("price"):
+            fx_lines.append(f"美元指數 {dxy['price']:.2f}" + (f"（近5日 {dxy_5d:+.2f}%）" if dxy_5d is not None else ""))
+        cards.append({"title": "💱 匯率與美元指數", "lines": fx_lines or ["資料待更新"],
+                      "note": "台幣升值伴隨外資匯入買股；台幣連續貶值＋美元指數轉強，匯率燈轉綠。"})
+        cards.append({"title": "💰 量能與融資", "lines": [
+            f"成交量 {n0(amounts[-1])} 億（近5日平均 {n0(vol5)} 億、近20日平均 {n0(vol20)} 億）",
+            f"融資上市 {n0(margin.get('twse_balance', 0))} 億（{margin.get('twse_diff', 0):+.1f} 億，{margin.get('date', '')} 定版）",
+        ], "note": "漲量增紅燈、跌量增綠燈、量縮黃燈。融資今晚 21:30 更新，明早盤前版換新定版。" if mode == "盤後" else "漲量增紅燈、跌量增綠燈、量縮黃燈。"})
+        cards.append({"title": "📐 5MA 乖離（極短線輔助，不給分）", "lines": [f"{bias5:+.2f}%"],
+                      "note": "中性區。>+3% 過熱、短線偏空；<-3% 跌深、短線偏多。", "aux": True})
+
+        order = [("trend", "趨勢"), ("intl", "國際"), ("chips", "籌碼"),
+                 ("fx", "匯率"), ("volume", "量能"), ("bias", "乖離")]
+        light_list = [{"key": k, "name": name, "color": lights[k][0],
+                       "score": lights[k][1], "note": lights[k][2],
+                       "aux": k == "bias"} for k, name in order]
+
+        history = list((existing or {}).get("history") or [])
+        today_key = NOW.strftime("%Y-%m-%d")
+        entry = {"date": today_key, "mode": mode, "score": score,
+                 "close": round(last, 2),
+                 "scores": {k: lights[k][1] for k, _ in order}}
+        history = [h for h in history if not (h.get("date") == today_key and h.get("mode") == mode)]
+        history.append(entry)
+        history = history[-250:]
+
+        return {"label": label, "mode": mode, "score": score,
+                "verdict": verdict, "verdict_color": vcolor,
+                "lights": light_list, "cards": cards, "history": history,
+                "updated_at": NOW.strftime("%Y/%m/%d %H:%M")}
+    except Exception as e:
+        print(f"dashboard error（沿用舊版）: {e}")
+        return existing or {}
+
+
 def main():
     existing_data = {}
     if os.path.exists("data.json"):
@@ -2726,6 +2946,9 @@ def main():
     if NOW.hour * 60 + NOW.minute >= 17 * 60 + 20 and existing_data.get("us_market"):
         output = dict(existing_data)
         output["industry_flow"] = get_industry_flow(existing_data.get("industry_flow", {}))
+        output["dashboard"] = get_market_dashboard(existing_data.get("dashboard", {}),
+                                                   existing_data.get("us_market", {}),
+                                                   existing_data.get("tw_chips", {}), "盤後")
         output = sanitize_json_obj(output)
         with open("data.json", "w", encoding="utf-8") as f:
             json.dump(output, f, ensure_ascii=False, indent=2, allow_nan=False)
@@ -2742,6 +2965,10 @@ def main():
         existing_48h=existing_data.get("upcoming_48h"),
         etf_rebalance=etf_rebalance
     )
+    if IS_MORNING_BRIEF:
+        dashboard = get_market_dashboard(existing_data.get("dashboard", {}), us_market, tw_chips, "盤前")
+    else:
+        dashboard = existing_data.get("dashboard", {})
     ai_brief = _to_traditional(generate_ai_brief(us_market, tw_chips, upcoming_48h, existing_brief=existing_data.get("ai_brief")))
     channel_brief = _to_traditional(generate_channel_brief(existing_data.get("channel_brief", {})))
 
@@ -2756,7 +2983,8 @@ def main():
         "channel_brief": channel_brief,
         "upcoming_48h": upcoming_48h,
         "calendar_weeks": calendar_weeks,
-        "etf_rebalance": etf_rebalance
+        "etf_rebalance": etf_rebalance,
+        "dashboard": dashboard
     })
 
     with open("data.json", "w", encoding="utf-8") as f:
