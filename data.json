@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026/12/28 07:01",
-  "version_label": "盤前早報版",
+  "updated_at": "2026/12/28 15:32",
+  "version_label": "盤後籌碼更新版",
   "us_market": {
     "indices": [
       {
@@ -178,14 +178,14 @@
     }
   },
   "tw_chips": {
-    "date": "12/24",
+    "date": "12/28",
     "is_closed": false,
-    "status_label": "顯示前日 12/24 收盤籌碼",
+    "status_label": "顯示前日 12/28 收盤籌碼",
     "institutional": {
-      "foreign": 253.0,
-      "trust": -49.9,
-      "dealer": 20.7,
-      "total": 223.8
+      "foreign": 14.7,
+      "trust": 17.9,
+      "dealer": -6.3,
+      "total": 26.3
     },
     "margin": {
       "date": "12/24",
@@ -1405,13 +1405,13 @@
     ]
   },
   "channel_brief": {
-    "video_id": "5K7Vkd187-4",
-    "title": "成交量破兆是新錢進場嗎？富時換股、外資買超 8 成在金融股｜12/18 臺股盤後",
-    "published_md": "12/18",
-    "url": "https://www.youtube.com/watch?v=5K7Vkd187-4",
-    "market_group": "臺股開高走低終場僅小漲 170 點，成交量突破兆元；盤面類股輪動快速，昨日強勢的 PCB 與玻纖布全面回檔，資金轉向機器人與 AI 伺服器組裝，指數盤中雖站上月線但隨即拉回。",
-    "news_chips": "外資雖買超 207 億元，但主要受富時指數調整與 ETF（如 0050、0056）換股影響，最後一盤爆出 2,071 億元大量，真實外資買盤需打折扣看待。",
-    "watch_points": "美光財報佳但股價下跌牽動記憶體表現，加上央行升息與日本央行政策動向，下週須留意大漲隔天開盤容易買貴的風險及技術面月線得失。"
+    "video_id": "9N0BBNZchMU",
+    "title": "鍵盤快速鍵",
+    "published_md": "12/28",
+    "url": "https://www.youtube.com/watch?v=9N0BBNZchMU",
+    "market_group": "臺股盤勢分析",
+    "news_chips": "今日影片標題為鍵盤快速鍵，主要探討盤勢相關資訊。",
+    "watch_points": "請留意相關操作技巧與盤勢變化。"
   },
   "upcoming_48h": [
     {
