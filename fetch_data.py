@@ -1626,17 +1626,41 @@ def _fetch_latest_channel_video():
     except Exception as e:
         print(f"RSS fetch error: {e}")
 
+    # RSS 失敗時的備援：爬頻道頁容易抓到無關文字當標題（如 2026-12-28「鍵盤快速鍵」事件），
+    # 每個候選影片都用 oEmbed 驗證真實標題，且標題須含盤後/財經關鍵字才採用；
+    # 日期無法確認就不寫日期（前端會隱藏），絕不硬寫今天。驗證不過就回 None 沿用舊摘要。
     try:
         res_html = requests.get(f"{CHANNEL_URL}/videos", headers=HEADERS, timeout=12)
         if res_html.status_code == 200:
-            matches = re.findall(r'"videoId":"([a-zA-Z0-9_-]{11})".*?"title":\{"runs":\[\{"text":"([^"]+)"\}\]', res_html.text)
-            if matches:
-                vid, t = matches[0]
+            matches = re.findall(r'"videoId":"([a-zA-Z0-9_-]{11})"', res_html.text)
+            seen = set()
+            for vid in matches:
+                if vid in seen:
+                    continue
+                seen.add(vid)
+                if len(seen) > 8:
+                    break
+                try:
+                    oe = requests.get(
+                        "https://www.youtube.com/oembed",
+                        params={"url": f"https://www.youtube.com/watch?v={vid}", "format": "json"},
+                        headers=HEADERS, timeout=10,
+                    )
+                    if oe.status_code != 200:
+                        continue
+                    real_title = (oe.json().get("title") or "").strip()
+                except Exception:
+                    continue
+                if not real_title:
+                    continue
+                score = _score_channel_entry({"title": real_title, "published_raw": ""})
+                if score[2] == 0 and score[3] == 0:
+                    continue
                 return {
                     "video_id": vid,
-                    "title": t,
-                    "published_raw": NOW.strftime("%Y-%m-%d"),
-                    "published_md": NOW.strftime("%m/%d"),
+                    "title": real_title,
+                    "published_raw": "",
+                    "published_md": "",
                     "url": f"https://www.youtube.com/watch?v={vid}",
                     "description": ""
                 }
@@ -1690,7 +1714,14 @@ def _build_metadata_fallback_fields(latest_vid, existing_brief, vid_changed):
 
 def generate_channel_brief(existing_brief):
     existing_brief = existing_brief if isinstance(existing_brief, dict) and existing_brief.get("market_group") else DEFAULT_CHANNEL_BRIEF
-    if not IS_MORNING_BRIEF:
+    is_fallback_content = (
+        "將於每日 07:00 更新任務自動擷取" in str(existing_brief.get("news_chips", ""))
+        or "尚未取得最新影片摘要" in str(existing_brief.get("market_group", ""))
+        or "影片尚無字幕或說明文字" in str(existing_brief.get("market_group", ""))
+        or str(existing_brief.get("news_chips", "")).startswith("今日影片標題為")
+    )
+
+    if not IS_MORNING_BRIEF and not is_fallback_content:
         # 下午版平常沿用早上摘要；但現有摘要已舊 3 天以上（選片出錯卡住）時允許自我修復
         try:
             em, ed = (int(x) for x in str(existing_brief.get("published_md", "")).split("/"))
@@ -1699,12 +1730,6 @@ def generate_channel_brief(existing_brief):
                 return existing_brief
         except Exception:
             return existing_brief
-
-    is_fallback_content = (
-        "將於每日 07:00 更新任務自動擷取" in str(existing_brief.get("news_chips", ""))
-        or "尚未取得最新影片摘要" in str(existing_brief.get("market_group", ""))
-        or "影片尚無字幕或說明文字" in str(existing_brief.get("market_group", ""))
-    )
 
     latest_vid = _fetch_latest_channel_video()
     if not latest_vid:
