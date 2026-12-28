@@ -1405,13 +1405,13 @@
     ]
   },
   "channel_brief": {
-    "video_id": "9N0BBNZchMU",
-    "title": "鍵盤快速鍵",
-    "published_md": "12/28",
-    "url": "https://www.youtube.com/watch?v=9N0BBNZchMU",
-    "market_group": "臺股盤勢分析",
-    "news_chips": "今日影片標題為鍵盤快速鍵，主要探討盤勢相關資訊。",
-    "watch_points": "請留意相關操作技巧與盤勢變化。"
+    "video_id": "u9PEbVaB9PM",
+    "title": "臺股站回 38,000，是止跌還是跌深反彈？",
+    "published_md": "12/24",
+    "url": "https://www.youtube.com/watch?v=u9PEbVaB9PM",
+    "market_group": "臺股 12/24 大漲 768 點收在 38,040 點，但成交量縮至 5,732 億，櫃買僅漲 0.1%，主要由臺積電撐起過半漲點，股王信驊則跌破萬元，屬於「量縮反彈」格局。",
+    "news_chips": "外資買超 253 億元，但扣除 ETF 換股的金融股（如文曄、大聯大）後實際買超有限；融資則減少 45 億元，籌碼正在進行清洗。",
+    "watch_points": "需關注川普對晶片法案的態度、年底前的指數區間，以及即將到來的連續假期 3 天相關風險與手中個股表現。"
   },
   "upcoming_48h": [
     {
@@ -1552,7 +1552,7 @@
   ],
   "etf_rebalance": {
     "cache_version": "v10_00878_5_11_00919_eff_date",
-    "updated_at": "2026/12/28 18:59",
+    "updated_at": "2026/12/28 19:03",
     "m1": {
       "ym": "2026/12",
       "title": "2026 年 12 月",
@@ -1727,20 +1727,54 @@
           "code": "00929",
           "index_name": "特選臺灣科技優息指數",
           "category": "HIGH_DIV",
-          "schedule": "預計公告 12/28 → 生效 12/29",
-          "announce_date": "",
-          "effective_date": "",
-          "transition_days": null,
+          "schedule": "公告 12/28 → 生效 12/29 → 過渡期 8 交易日",
+          "announce_date": "2026-12-28",
+          "effective_date": "2026-12-29",
+          "transition_days": 8,
           "transition_start": "",
           "transition_end": "",
-          "status_code": "pending",
-          "status_label": "⏳ 待官方公告",
-          "confirmed": false,
+          "status_code": "transition",
+          "status_label": "🔥 過渡期調整中",
+          "confirmed": true,
           "no_change": false,
-          "added": [],
-          "removed": [],
-          "source_title": "",
-          "source_url": "",
+          "added": [
+            "2330 台積電",
+            "2353 宏碁",
+            "2385 群光",
+            "2393 億光",
+            "2451 創見",
+            "3005 神基",
+            "3010 華立",
+            "3036 文曄",
+            "3596 智易",
+            "3680 家登",
+            "4938 和碩",
+            "6176 瑞儀",
+            "6488 環球晶",
+            "6561 是方",
+            "8299 群聯",
+            "8454 富邦媒"
+          ],
+          "removed": [
+            "2303 聯電",
+            "2317 鴻海",
+            "2377 微星",
+            "2379 瑞昱",
+            "2382 廣達",
+            "2412 中華電",
+            "3023 信邦",
+            "3044 健鼎",
+            "3231 緯創",
+            "3260 威剛",
+            "3264 欣銓",
+            "4904 遠傳",
+            "4915 致伸",
+            "5434 崇越",
+            "6257 矽格",
+            "6278 台表科"
+          ],
+          "source_title": "[臺灣指數公司] 「臺灣指數公司特選臺灣上市上櫃科技優息指數」成分股審核結果",
+          "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1385/tw",
           "official_url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF21",
           "official_label": "復華投信官網",
           "note": "一年集中換股一次，衝擊電子股"
@@ -1887,6 +1921,56 @@
         "source_hash": "3b0382bf2093ad32",
         "cache_key": "v10_00878_5_11_00919_eff_date:00919:3b0382bf2093ad32",
         "locked_at": "2026/12/19"
+      },
+      "2026-12_00929": {
+        "confirmed": true,
+        "no_change": false,
+        "added": [
+          "2330 台積電",
+          "2353 宏碁",
+          "2385 群光",
+          "2393 億光",
+          "2451 創見",
+          "3005 神基",
+          "3010 華立",
+          "3036 文曄",
+          "3596 智易",
+          "3680 家登",
+          "4938 和碩",
+          "6176 瑞儀",
+          "6488 環球晶",
+          "6561 是方",
+          "8299 群聯",
+          "8454 富邦媒"
+        ],
+        "removed": [
+          "2303 聯電",
+          "2317 鴻海",
+          "2377 微星",
+          "2379 瑞昱",
+          "2382 廣達",
+          "2412 中華電",
+          "3023 信邦",
+          "3044 健鼎",
+          "3231 緯創",
+          "3260 威剛",
+          "3264 欣銓",
+          "4904 遠傳",
+          "4915 致伸",
+          "5434 崇越",
+          "6257 矽格",
+          "6278 台表科"
+        ],
+        "announce_date": "2026-12-28",
+        "effective_date": "2026-12-29",
+        "transition_days": 8,
+        "transition_start": "",
+        "transition_end": "",
+        "source_title": "[臺灣指數公司] 「臺灣指數公司特選臺灣上市上櫃科技優息指數」成分股審核結果",
+        "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1385/tw",
+        "source_hash": "aaa6b15313e401ce",
+        "cache_key": "v10_00878_5_11_00919_eff_date:00929:aaa6b15313e401ce",
+        "locked_at": "2026/12/28"
       }
     }
   },
@@ -2028,6 +2112,6 @@
         }
       }
     ],
-    "updated_at": "2026/12/28 18:59"
+    "updated_at": "2026/12/28 19:03"
   }
 }
