@@ -1136,7 +1136,7 @@ DEFAULT_TOP100_SYMBOLS = [
     "3037", "6505", "1590", "2912", "5871", "9910", "1326", "2890", "2327", "3443"
 ]
 
-PE_BASIS_VERSION = "top100_v3_capweighted"
+PE_BASIS_VERSION = "top100_v4_capweighted"
 
 def _extract_by_key_keywords(item_dict, keywords):
     if not isinstance(item_dict, dict):
@@ -1494,6 +1494,22 @@ def get_twse_market_valuation(existing_val):
                 }
         except Exception:
             pass
+
+    if need_60d_rebase and twse_ref_pe > 0 and t_iso:
+        # 原始序列只到 12/04，之後日期以加權指數比例回推本益比，避免整段同值
+        try:
+            closes = {}
+            for row in _dash_fmtqik():
+                parts = str(row.get("date", "")).split("/")
+                if len(parts) == 3:
+                    closes[f"{int(parts[0]) + 1911:04d}-{int(parts[1]):02d}-{int(parts[2]):02d}"] = row.get("close", 0)
+            ref_close = closes.get(t_iso, 0)
+            if ref_close > 0:
+                for d_key, entry in by_date.items():
+                    if d_key > "2026-12-04" and d_key != t_iso and closes.get(d_key, 0) > 0:
+                        entry["pe"] = round(twse_ref_pe * closes[d_key] / ref_close, 2)
+        except Exception as e:
+            print(f"PE history index-scale error: {e}")
 
     sorted_dates = sorted(by_date.keys())[-60:]
     clean_history = [by_date[d] for d in sorted_dates]
