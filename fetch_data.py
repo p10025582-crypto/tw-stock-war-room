@@ -819,11 +819,6 @@ def get_tw_margin(existing_margin):
     if not IS_MORNING_BRIEF:
         return margin
 
-    _, hs_tpex_bal, hs_tpex_diff = get_tpex_margin_from_histock()
-    if hs_tpex_bal > 0:
-        margin["tpex_balance"] = hs_tpex_bal
-        margin["tpex_diff"] = hs_tpex_diff
-
     for offset in range(1, 8):
         dt = NOW - datetime.timedelta(days=offset)
         if dt.weekday() >= 5:
@@ -847,11 +842,16 @@ def get_tw_margin(existing_margin):
             print(f"TWSE margin {date_str} error: {e}")
 
         if found_twse:
-            if hs_tpex_bal <= 0:
-                post_bal, post_diff = get_tpex_margin_post(dt)
-                if post_bal > 0:
-                    margin["tpex_balance"] = post_bal
-                    margin["tpex_diff"] = post_diff
+            # 上櫃融資：櫃買官方優先，HiStock 備援且日期須吻合（避免舊值標新日期）
+            post_bal, post_diff = get_tpex_margin_post(dt)
+            if post_bal > 0:
+                margin["tpex_balance"] = post_bal
+                margin["tpex_diff"] = post_diff
+            else:
+                hs_date, hs_bal, hs_diff = get_tpex_margin_from_histock()
+                if hs_bal > 0 and hs_date == dt.strftime("%m/%d"):
+                    margin["tpex_balance"] = hs_bal
+                    margin["tpex_diff"] = hs_diff
             margin["date"] = dt.strftime("%m/%d")
             margin["status_label"] = f"{margin['date']} 最新結算"
             break
@@ -1136,7 +1136,7 @@ DEFAULT_TOP100_SYMBOLS = [
     "3037", "6505", "1590", "2912", "5871", "9910", "1326", "2890", "2327", "3443"
 ]
 
-PE_BASIS_VERSION = "top100_v2_rebased"
+PE_BASIS_VERSION = "top100_v3_capweighted"
 
 def _extract_by_key_keywords(item_dict, keywords):
     if not isinstance(item_dict, dict):
@@ -1207,13 +1207,13 @@ def _resolve_top100_symbols(existing_meta, price_map):
         return existing_meta
 
     try:
-        res_qf = safe_get_json("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", timeout=15)
+        res_qf = safe_get_json("https://openapi.twse.com.tw/v1/opendata/t187ap03_L", timeout=15)
         cap_ranked = []
         if isinstance(res_qf, list) and len(res_qf) > 100:
             for item in res_qf:
-                c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
+                c = str(_extract_by_key_keywords(item, ["公司代號", "Code"])).strip()
                 cp = price_map.get(c, 0.0)
-                issued = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
+                issued = clean_num(_extract_by_key_keywords(item, ["已發行普通股數", "IssuanceShares"]))
                 if len(c) == 4 and c.isdigit() and cp > 0 and issued > 0:
                     cap_ranked.append((issued * cp, c))
         if len(cap_ranked) >= 100:
@@ -1262,7 +1262,7 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
     earnings_map = dict(saved_earnings_map) if isinstance(saved_earnings_map, dict) else {}
 
     try:
-        res_qf = safe_get_json("https://openapi.twse.com.tw/v1/fund/MI_QFIIS", timeout=15)
+        res_qf = safe_get_json("https://openapi.twse.com.tw/v1/opendata/t187ap03_L", timeout=15)
         if isinstance(res_qf, list):
             for item in res_qf:
                 if not trade_date_iso:
@@ -1270,15 +1270,15 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
                     d_iso, d_md = _parse_roc_or_iso_date(raw_d)
                     if d_iso:
                         trade_date_iso, trade_date_md = d_iso, d_md
-                c = str(_extract_by_key_keywords(item, ["Code", "證券代號"])).strip()
+                c = str(_extract_by_key_keywords(item, ["公司代號", "Code"])).strip()
                 if c not in top100_set:
                     continue
                 cp = price_map.get(c, 0.0)
-                issued = clean_num(_extract_by_key_keywords(item, ["IssuanceShares", "發行股數"]))
+                issued = clean_num(_extract_by_key_keywords(item, ["已發行普通股數", "IssuanceShares"]))
                 if c and cp > 0 and issued > 0:
                     mkt_cap_map[c] = issued * cp
     except Exception as e:
-        print(f"TWSE MI_QFIIS cap error: {e}")
+        print(f"TWSE t187ap03_L cap error: {e}")
 
     bw_pe_map = {}
     try:
@@ -1296,7 +1296,8 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
                 if 0.5 < r_pe < 300.0:
                     bw_pe_map[c] = r_pe
                     cap = mkt_cap_map.get(c, 0.0)
-                    if cap > 0:
+                    # 獲利分母固定：只補缺漏，不每日重算（避免成分/分母變動造成本益比跳動）
+                    if cap > 0 and clean_num(earnings_map.get(c, 0.0)) <= 0:
                         earnings_map[c] = cap / r_pe
     except Exception as e:
         print(f"TWSE BWIBBU_ALL error: {e}")
@@ -1316,12 +1317,7 @@ def _fetch_twse_top100_pe_and_cap(top100_symbols, price_map, px_date_iso, px_dat
             pe = round(calc_pe, 2)
             pe_source_tag = "cap_weighted_earnings"
 
-    if pe <= 0 and bw_pe_map:
-        valid_bw = [v for v in bw_pe_map.values() if 8.0 <= v <= 45.0]
-        if valid_bw:
-            pe = round(sum(valid_bw) / len(valid_bw), 2)
-            pe_source_tag = "bwibbu_avg"
-
+    # 不用簡單平均備援（成分進出會跳動）；算不出就沿用上一版
     if pe <= 0 and fallback_pe > 0:
         pe = round(fallback_pe, 2)
         pe_source_tag = "prev_pe"
@@ -1421,7 +1417,7 @@ def get_twse_market_valuation(existing_val):
         price_map,
         px_date_iso,
         px_date_md,
-        saved_earnings_map=existing_val.get("top100_earnings_ntd"),
+        saved_earnings_map=(existing_val.get("top100_earnings_ntd") if existing_val.get("top100_earnings_month") == NOW.strftime("%Y-%m") else {}),
         fallback_pe=prev_saved_pe
     )
     twse_ref_pe = twse_pe if twse_pe > 0 else (prev_saved_pe if prev_saved_pe > 0 else 18.24)
@@ -1541,6 +1537,7 @@ def get_twse_market_valuation(existing_val):
         "market_scope": "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算",
         "top100_meta": top100_meta,
         "top100_earnings_ntd": top100_earnings_ntd,
+        "top100_earnings_month": NOW.strftime("%Y-%m"),
         "foreign_holding": {
             **fp_stats,
             "trillion_ntd": round(latest_trl, 2)
