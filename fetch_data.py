@@ -1580,7 +1580,8 @@ def _score_channel_entry(entry, target_date_str=""):
     has_after_hours = 1 if any(kw in title for kw in AFTER_HOURS_EXACT_KEYWORDS) else 0
     kw_hits = sum(1 for kw in CORE_STOCK_KEYWORDS if (kw in title) or (kw.lower() in t_lower))
 
-    return (date_match, has_after_hours, kw_hits, pub_raw)
+    # 日期新舊優先於關鍵字：假日/週末目標日無影片時，不能讓舊的「盤後」標題贏過最新一集
+    return (date_match, pub_date, has_after_hours, kw_hits, pub_raw)
 
 def _fetch_latest_channel_video():
     target_date_str = _get_target_afterhours_date_str()
@@ -1617,7 +1618,7 @@ def _fetch_latest_channel_video():
 
             if parsed_entries:
                 scored = [(_score_channel_entry(item, target_date_str=target_date_str), item) for item in parsed_entries]
-                matched = [pair for pair in scored if (pair[0][1] > 0) or (pair[0][2] > 0)]
+                matched = [pair for pair in scored if (pair[0][2] > 0) or (pair[0][3] > 0)]
                 if matched:
                     matched.sort(key=lambda pair: pair[0], reverse=True)
                     return matched[0][1]
@@ -1690,7 +1691,14 @@ def _build_metadata_fallback_fields(latest_vid, existing_brief, vid_changed):
 def generate_channel_brief(existing_brief):
     existing_brief = existing_brief if isinstance(existing_brief, dict) and existing_brief.get("market_group") else DEFAULT_CHANNEL_BRIEF
     if not IS_MORNING_BRIEF:
-        return existing_brief
+        # 下午版平常沿用早上摘要；但現有摘要已舊 3 天以上（選片出錯卡住）時允許自我修復
+        try:
+            em, ed = (int(x) for x in str(existing_brief.get("published_md", "")).split("/"))
+            existing_date = datetime.date(NOW.year - (1 if em > NOW.month else 0), em, ed)
+            if (NOW.date() - existing_date).days < 3:
+                return existing_brief
+        except Exception:
+            return existing_brief
 
     is_fallback_content = (
         "將於每日 07:00 更新任務自動擷取" in str(existing_brief.get("news_chips", ""))
@@ -1705,6 +1713,14 @@ def generate_channel_brief(existing_brief):
     vid_changed = existing_brief.get("video_id") != latest_vid["video_id"]
     if not vid_changed and not is_fallback_content:
         return existing_brief
+    # 防倒退：選到的影片比現有摘要還舊就不換（跨年 12 月→1 月視為較新）
+    try:
+        em, ed = (int(x) for x in str(existing_brief.get("published_md", "")).split("/"))
+        lm, ld = (int(x) for x in str(latest_vid.get("published_md", "")).split("/"))
+        if (lm, ld) < (em, ed) and not (em == 12 and lm == 1):
+            return existing_brief
+    except Exception:
+        pass
 
     transcript = _fetch_video_transcript_text(latest_vid["video_id"])
     desc_text = (latest_vid.get("description") or "").strip()
