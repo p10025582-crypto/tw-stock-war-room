@@ -1430,7 +1430,7 @@
         <div class="rounded-xl px-4 py-3 mt-3 border" style="background:rgba(234,179,8,.08);border-color:${col(g.verdict_color)}66">
           <div class="flex flex-wrap items-baseline justify-between gap-1">
             <div class="text-[22px] font-extrabold" style="color:${col(g.verdict_color)}">${dot(g.verdict_color)} ${escapeHtml(g.verdict)}</div>
-            <div class="text-[13px] text-amber-200">總分 <b class="text-lg">${g.score > 0 ? '+' : ''}${g.score}</b>（滿分 ±10，&gt;+4 多方、&lt;-4 空方）</div>
+            <div class="text-[15px] text-amber-200">總分 <b class="text-2xl">${g.score > 0 ? '+' : ''}${g.score}</b>（滿分 ±10，&gt;+4 多方、&lt;-4 空方）</div>
           </div>
           <div class="relative mt-2 mb-1" style="height:10px;border-radius:999px;background:linear-gradient(90deg,#22c55e 0%,#22c55e 30%,#eab308 30%,#eab308 70%,#ef4444 70%,#ef4444 100%)">
             <div class="absolute bg-white" style="left:${pos}%;top:-3px;width:4px;height:16px;border-radius:2px"></div>
