@@ -2497,11 +2497,11 @@ def _find_next_rebalance_hint(after_year, after_month):
             return {"ym_label": f"{y} 年 {m} 月", "targets_str": "、".join(matched)}
     return {"ym_label": "下一季", "targets_str": "依官方公告"}
 
-def build_etf_rebalance_data(existing_etf=None):
+def build_etf_rebalance_data(existing_etf=None, force=False):
     existing_etf = existing_etf if isinstance(existing_etf, dict) else {}
     cache_ver_ok = existing_etf.get("cache_version") == ETF_CACHE_VERSION
 
-    if not IS_MORNING_BRIEF and cache_ver_ok and existing_etf.get("m1") and existing_etf.get("m2"):
+    if not IS_MORNING_BRIEF and not force and cache_ver_ok and existing_etf.get("m1") and existing_etf.get("m2"):
         return existing_etf
 
     today = NOW.date()
@@ -2513,7 +2513,7 @@ def build_etf_rebalance_data(existing_etf=None):
         confirmed_cache = {}
 
     tip_official_items, ftse_batch_items = [], []
-    if (IS_MORNING_BRIEF or not cache_ver_ok) and m1_m in (3, 6, 9, 12):
+    if (IS_MORNING_BRIEF or force or not cache_ver_ok) and m1_m in (3, 6, 9, 12):
         tip_official_items = _fetch_tip_official_news_items(max_items=20, max_pages=6)
         ftse_batch_items = _fetch_google_news_rss(f"{m1_m}月 {FTSE_BATCH_QUERY}", max_items=15, debug_label="FTSE_BATCH")
 
@@ -3015,6 +3015,22 @@ def main():
         output["dashboard"] = get_market_dashboard(existing_data.get("dashboard", {}),
                                                    existing_data.get("us_market", {}),
                                                    existing_data.get("tw_chips", {}), "盤後")
+        # ETF 公告多在盤後 17:00 出：17:35 班順手重查待公告標的，當晚就抓得到
+        try:
+            _etf = existing_data.get("etf_rebalance", {})
+            _pending = any(i.get("status_code") == "pending"
+                           for b in (_etf.get("m1", {}), _etf.get("m2", {}))
+                           for i in b.get("items", []))
+            if _pending and NOW.month in (3, 6, 9, 12):
+                output["etf_rebalance"] = build_etf_rebalance_data(_etf, force=True)
+        except Exception as e:
+            print(f"17:35 ETF 重查失敗（沿用舊版）: {e}")
+        # 小綾摘要怪內容自我修復（正常摘要下午不重抓）
+        try:
+            output["channel_brief"] = _to_traditional(
+                generate_channel_brief(existing_data.get("channel_brief", {})))
+        except Exception as e:
+            print(f"17:35 小綾摘要修復失敗（沿用舊版）: {e}")
         output = sanitize_json_obj(output)
         with open("data.json", "w", encoding="utf-8") as f:
             json.dump(output, f, ensure_ascii=False, indent=2, allow_nan=False)
