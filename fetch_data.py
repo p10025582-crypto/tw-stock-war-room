@@ -1738,8 +1738,11 @@ def generate_channel_brief(existing_brief):
     vid_changed = existing_brief.get("video_id") != latest_vid["video_id"]
     if not vid_changed and not is_fallback_content:
         return existing_brief
-    # 防倒退：選到的影片比現有摘要還舊就不換（跨年 12 月→1 月視為較新）
+    # 防倒退：選到的影片比現有摘要還舊就不換（跨年 12 月→1 月視為較新）；
+    # 但現有是怪摘要（日期可能是假的）時不擋，允許換回較舊的正確集
     try:
+        if is_fallback_content:
+            raise ValueError('fallback repair')
         em, ed = (int(x) for x in str(existing_brief.get("published_md", "")).split("/"))
         lm, ld = (int(x) for x in str(latest_vid.get("published_md", "")).split("/"))
         if (lm, ld) < (em, ed) and not (em == 12 and lm == 1):
@@ -2558,7 +2561,7 @@ def build_etf_rebalance_data(existing_etf=None, force=False):
                 )
             else:
                 added, removed, source_title, source_url, confirmed = [], [], "", "", False
-                if (year, month) == (m1_y, m1_m) and (IS_MORNING_BRIEF or not cache_ver_ok):
+                if (year, month) == (m1_y, m1_m) and (IS_MORNING_BRIEF or force or not cache_ver_ok):
                     single_items = _fetch_google_news_rss(f"{month}月 {t['query']}", max_items=12, debug_label=t["id"])
                     target_tip_items = _official_items_for_target(t, tip_official_items)
                     merged_items = _dedupe_rss_items(
