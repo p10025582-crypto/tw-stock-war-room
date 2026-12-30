@@ -2785,6 +2785,9 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h, existing_brief=None):
     return build_rule_based_brief(market_data, tw_chips, upcoming_48h)
 
 def sanitize_json_obj(obj):
+    if isinstance(obj, str):
+        # 過濾抓取時編碼損壞產生的亂碼字元（U+FFFD）與控制字元，避免顯示 ��
+        return re.sub(r"[\ufffd\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", obj)
     if isinstance(obj, float):
         return 0.0 if (math.isnan(obj) or math.isinf(obj)) else obj
     if isinstance(obj, dict):
