@@ -604,20 +604,23 @@ def get_tx_night_session():
     expected_md = expected_dt.strftime("%m/%d")
     query_date = expected_dt.strftime("%Y/%m/%d")
 
-    try:
-        data = _parse_taifex_mis_night(expected_dt)
-        source_used = "MIS"
-        if not data:
-            data = _parse_taifex_html_night(query_date, expected_md)
-            source_used = "HTML"
-        if not data:
-            data = _parse_taifex_csv_night(query_date, expected_md)
-            source_used = "CSV"
-        if data and 15000 < data.get("price", 0) < 50000:
-            print(f"[Night Debug] source={source_used}, date={query_date}, price={data['price']}, diff={data['diff_pts']}, pct={data['change_pct']}")
-            return data
-    except Exception as e:
-        print(f"TAIFEX night session ({query_date}) error: {e}")
+    for attempt in range(3):
+        try:
+            data = _parse_taifex_mis_night(expected_dt)
+            source_used = "MIS"
+            if not data:
+                data = _parse_taifex_html_night(query_date, expected_md)
+                source_used = "HTML"
+            if not data:
+                data = _parse_taifex_csv_night(query_date, expected_md)
+                source_used = "CSV"
+            if data and 15000 < data.get("price", 0) < 50000:
+                print(f"[Night Debug] source={source_used}, date={query_date}, price={data['price']}, diff={data['diff_pts']}, pct={data['change_pct']}")
+                return data
+        except Exception as e:
+            print(f"TAIFEX night session ({query_date}) attempt {attempt+1} error: {e}")
+        if attempt < 2:
+            time.sleep(5 * (attempt + 1))
 
     return {
         "symbol": f"TXN · {expected_md}待更新",
@@ -726,14 +729,8 @@ def get_us_market(existing_us_market=None):
                     result[category].append(old_item)
 
     tx_night = get_tx_night_session()
-    if not is_valid_num(tx_night.get("price")) or tx_night.get("price", 0) <= 0 or tx_night.get("is_stale"):
-        if old_tx:
-            tx_night = dict(old_tx)
-            old_td = tx_night.get("trade_date", "前日")
-            tx_night["symbol"] = f"TXN · {old_td}夜盤"
-            tx_night["is_stale"] = False
-    if is_valid_num(tx_night.get("price")) and tx_night.get("price", 0) > 0:
-        result["indices"].append(tx_night)
+    # 抓不到就明說待更新，不拿舊夜盤充數（2026-12-31 修復）
+    result["indices"].append(tx_night)
 
     result["market_status"] = {
         "is_closed": is_us_closed,
