@@ -2765,6 +2765,7 @@ def generate_ai_brief(market_data, tw_chips, upcoming_48h, existing_brief=None):
     - 美股是否休市：{"是" if is_us_closed else "否"}
     - 指數：{json.dumps(clean_indices, ensure_ascii=False)}
     - 籌碼：{json.dumps(tw_chips, ensure_ascii=False)}
+    - 【金額標示鐵則】外資金額只能用 institutional.foreign、投信用 institutional.trust、自營用 institutional.dealer、合計 institutional.total 必須寫「三大法人合計」，嚴禁把合計金額寫成外資（或任一單一法人）的金額。
     請嚴格回傳純 JSON（不要 markdown 標記）：
     {{"one_liner": "22字內", "points": [{{"title": "...", "desc": "..."}}, {{"title": "...", "desc": "..."}}, {{"title": "...", "desc": "..."}}]}}
     """
@@ -2983,7 +2984,7 @@ def get_market_dashboard(existing, us_market, tw_chips, mode):
         cards.append({"title": "💱 匯率與美元指數", "lines": fx_lines or ["資料待更新"],
                       "note": "台幣升值伴隨外資匯入買股；台幣連續貶值＋美元指數轉強，匯率燈轉綠。"})
         cards.append({"title": "💰 量能與融資", "lines": [
-            f"成交量 {n0(amounts[-1])} 億（近5日平均 {n0(vol5)} 億、近20日平均 {n0(vol20)} 億）",
+            f"成交量 {n0(amounts[-1])} 億（含鉅額，近5日平均 {n0(vol5)} 億、近20日平均 {n0(vol20)} 億）",
             f"融資上市 {n0(margin.get('twse_balance', 0))} 億（{margin.get('twse_diff', 0):+.1f} 億，{margin.get('date', '')} 定版）",
         ], "note": "漲量增紅燈、跌量增綠燈、量縮黃燈。融資今晚 21:30 更新，明早盤前版換新定版。" if mode == "盤後" else "漲量增紅燈、跌量增綠燈、量縮黃燈。"})
         cards.append({"title": "📐 5MA 乖離（極短線輔助，不給分）", "lines": [f"{bias5:+.2f}%"],
