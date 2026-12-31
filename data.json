@@ -1,179 +1,179 @@
 {
-  "updated_at": "2026/12/31 15:32",
-  "version_label": "盤後籌碼更新版",
+  "updated_at": "2027/01/01 07:00",
+  "version_label": "盤前早報版",
   "us_market": {
     "indices": [
       {
         "symbol": "^DJI",
         "name": "道瓊指數",
-        "price": 49962.51,
-        "change_pct": -0.98
+        "price": 49520.78,
+        "change_pct": -0.88
       },
       {
         "symbol": "^GSPC",
         "name": "S&P 500",
-        "price": 7331.44,
-        "change_pct": -0.84
+        "price": 7265.61,
+        "change_pct": -0.9
       },
       {
         "symbol": "^IXIC",
         "name": "那斯達克",
-        "price": 24729.82,
-        "change_pct": -0.83
+        "price": 24493.17,
+        "change_pct": -0.96
       },
       {
         "symbol": "^SOX",
         "name": "費城半導體",
-        "price": 9491.35,
-        "change_pct": -1.49
+        "price": 9339.92,
+        "change_pct": -1.6
       },
       {
-        "symbol": "TXN · 12/30夜盤",
+        "symbol": "TXN · 12/31待更新",
         "name": "台指期夜盤",
-        "trade_date": "12/30",
-        "is_stale": false,
-        "price": 38470.0,
-        "change_pct": -1.84,
-        "diff_pts": -720.0
+        "trade_date": "12/31",
+        "is_stale": true,
+        "price": 0,
+        "change_pct": 0.0,
+        "diff_pts": 0
       }
     ],
     "mag7": [
       {
         "symbol": "AAPL",
         "name": "Apple",
-        "price": 339.98,
-        "change_pct": -1.0
+        "price": 337.33,
+        "change_pct": -0.78
       },
       {
         "symbol": "MSFT",
         "name": "Microsoft",
-        "price": 462.17,
-        "change_pct": 0.07
+        "price": 457.31,
+        "change_pct": -1.05
       },
       {
         "symbol": "NVDA",
         "name": "NVIDIA",
-        "price": 136.67,
-        "change_pct": -2.46
+        "price": 134.85,
+        "change_pct": -1.33
       },
       {
         "symbol": "GOOGL",
         "name": "Alphabet",
-        "price": 282.05,
-        "change_pct": -1.23
+        "price": 281.25,
+        "change_pct": -0.28
       },
       {
         "symbol": "AMZN",
         "name": "Amazon",
-        "price": 271.84,
-        "change_pct": -0.78
+        "price": 270.02,
+        "change_pct": -0.67
       },
       {
         "symbol": "META",
         "name": "Meta",
-        "price": 705.19,
-        "change_pct": -2.34
+        "price": 703.13,
+        "change_pct": -0.29
       },
       {
         "symbol": "TSLA",
         "name": "Tesla",
-        "price": 387.54,
-        "change_pct": 0.86
+        "price": 389.99,
+        "change_pct": 0.63
       }
     ],
     "semi": [
       {
         "symbol": "AMD",
         "name": "AMD",
-        "price": 473.05,
-        "change_pct": -0.82
+        "price": 466.37,
+        "change_pct": -1.41
       },
       {
         "symbol": "MU",
         "name": "美光",
-        "price": 698.22,
-        "change_pct": -1.98
+        "price": 680.03,
+        "change_pct": -2.61
       },
       {
         "symbol": "INTC",
         "name": "英特爾",
-        "price": 56.57,
-        "change_pct": -1.62
+        "price": 55.52,
+        "change_pct": -1.86
       },
       {
         "symbol": "AVGO",
         "name": "博通",
-        "price": 393.69,
-        "change_pct": -1.08
+        "price": 386.85,
+        "change_pct": -1.74
       },
       {
         "symbol": "MRVL",
         "name": "Marvell",
-        "price": 157.96,
-        "change_pct": -1.04
+        "price": 155.54,
+        "change_pct": -1.53
       }
     ],
     "adr": [
       {
         "symbol": "TSM",
         "name": "台積電 ADR",
-        "price": 341.38,
-        "change_pct": -0.35
+        "price": 339.09,
+        "change_pct": -0.67
       },
       {
         "symbol": "ASX",
         "name": "日月光 ADR",
-        "price": 30.63,
-        "change_pct": -0.71
+        "price": 30.53,
+        "change_pct": -0.33
       },
       {
         "symbol": "UMC",
         "name": "聯電 ADR",
-        "price": 12.38,
-        "change_pct": -0.96
+        "price": 12.31,
+        "change_pct": -0.57
       },
       {
         "symbol": "CHT",
         "name": "中華電信 ADR",
-        "price": 53.39,
-        "change_pct": 1.52
+        "price": 53.24,
+        "change_pct": -0.28
       }
     ],
     "macro": [
       {
         "symbol": "^TNX",
         "name": "美債10年期",
-        "price": 5.06,
-        "change_pct": -0.16
+        "price": 5.2,
+        "change_pct": 2.85
       },
       {
         "symbol": "BZ=F",
         "name": "布蘭特原油",
-        "price": 85.46,
-        "change_pct": -1.97
+        "price": 90.26,
+        "change_pct": 7.04
       },
       {
         "symbol": "^VIX",
         "name": "VIX恐慌指數",
-        "price": 16.82,
-        "change_pct": 8.17
+        "price": 17.69,
+        "change_pct": 5.17
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
-        "price": 106.98,
-        "change_pct": 0.16
+        "price": 107.45,
+        "change_pct": 0.42
       },
       {
         "symbol": "TWD=X",
         "name": "美元/台幣",
-        "price": 33.055,
-        "change_pct": 0.16
+        "price": 33.114,
+        "change_pct": 0.18
       }
     ],
     "market_status": {
       "is_closed": false,
-      "last_trade_date": "12/30",
+      "last_trade_date": "12/31",
       "label": ""
     }
   },
@@ -183,17 +183,17 @@
     "status_label": "顯示前日 12/31 收盤籌碼",
     "institutional": {
       "foreign": -214.7,
-      "trust": -18.7,
+      "trust": -3.9,
       "dealer": 19.3,
-      "total": -214.1
+      "total": -199.3
     },
     "margin": {
-      "date": "12/30",
-      "status_label": "12/30 最新結算",
-      "twse_balance": 4202.7,
-      "twse_diff": 17.5,
-      "tpex_balance": 1334.3,
-      "tpex_diff": 20.0
+      "date": "12/31",
+      "status_label": "12/31 最新結算",
+      "twse_balance": 4218.8,
+      "twse_diff": 16.1,
+      "tpex_balance": 1337.2,
+      "tpex_diff": 2.9
     }
   },
   "industry_flow": {
@@ -202,39 +202,39 @@
     "groups": [
       {
         "name": "半導體",
-        "today": -94.9,
-        "net5": 190.4,
-        "net20": -295.4,
-        "x": 190.4,
-        "y": 52.8,
+        "today": -77.9,
+        "net5": 206.4,
+        "net20": -263.1,
+        "x": 206.4,
+        "y": 54.4,
         "quadrant": "漲潮",
         "top_buy": [
           {
             "code": "2330",
             "name": "台積電",
-            "amount": 77.4
+            "amount": 76.5
           },
           {
             "code": "2454",
             "name": "聯發科",
-            "amount": 73.3
+            "amount": 73.7
           },
           {
             "code": "2451",
             "name": "創見",
-            "amount": 60.4
+            "amount": 62.0
           }
         ],
         "top_sell": [
           {
             "code": "3661",
             "name": "世芯-KY",
-            "amount": -12.8
+            "amount": -12.5
           },
           {
             "code": "2408",
             "name": "南亞科",
-            "amount": -11.3
+            "amount": -10.8
           },
           {
             "code": "3189",
@@ -245,17 +245,17 @@
       },
       {
         "name": "金融保險",
-        "today": -74.4,
-        "net5": -163.4,
-        "net20": -424.0,
-        "x": -163.4,
-        "y": -11.5,
+        "today": -73.9,
+        "net5": -162.6,
+        "net20": -422.0,
+        "x": -162.6,
+        "y": -11.4,
         "quadrant": "退潮",
         "top_buy": [
           {
             "code": "2851",
             "name": "中再保",
-            "amount": 4.5
+            "amount": 4.3
           },
           {
             "code": "2885",
@@ -272,12 +272,12 @@
           {
             "code": "2891",
             "name": "中信金",
-            "amount": -50.5
+            "amount": -49.9
           },
           {
             "code": "2886",
             "name": "兆豐金",
-            "amount": -27.2
+            "amount": -27.5
           },
           {
             "code": "2890",
@@ -288,27 +288,27 @@
       },
       {
         "name": "電腦及週邊",
-        "today": -4.2,
-        "net5": 160.7,
-        "net20": 566.9,
-        "x": 160.7,
-        "y": 3.8,
+        "today": -4.4,
+        "net5": 157.6,
+        "net20": 557.4,
+        "x": 157.6,
+        "y": 3.7,
         "quadrant": "漲潮",
         "top_buy": [
           {
             "code": "6669",
             "name": "緯穎",
-            "amount": 37.7
+            "amount": 36.1
           },
           {
             "code": "2382",
             "name": "廣達",
-            "amount": 26.1
+            "amount": 25.6
           },
           {
             "code": "3017",
             "name": "奇鋐",
-            "amount": 17.8
+            "amount": 17.4
           }
         ],
         "top_sell": [
@@ -331,34 +331,34 @@
       },
       {
         "name": "其他電子",
-        "today": 8.8,
-        "net5": 80.2,
-        "net20": 280.6,
-        "x": 80.2,
-        "y": 2.0,
+        "today": 9.9,
+        "net5": 80.9,
+        "net20": 281.1,
+        "x": 80.9,
+        "y": 2.1,
         "quadrant": "漲潮",
         "top_buy": [
           {
             "code": "2317",
             "name": "鴻海",
-            "amount": 40.6
+            "amount": 40.5
           },
           {
             "code": "3036",
             "name": "文曄",
-            "amount": 30.5
+            "amount": 29.5
           },
           {
             "code": "6139",
             "name": "亞翔",
-            "amount": 13.9
+            "amount": 14.8
           }
         ],
         "top_sell": [
           {
             "code": "2347",
             "name": "聯強",
-            "amount": -6.3
+            "amount": -6.1
           },
           {
             "code": "6409",
@@ -368,33 +368,33 @@
           {
             "code": "6691",
             "name": "洋基工程",
-            "amount": -3.1
+            "amount": -3.0
           }
         ]
       },
       {
         "name": "通信網路",
-        "today": 19.4,
-        "net5": 56.4,
-        "net20": 434.9,
-        "x": 56.4,
-        "y": -10.5,
+        "today": 25.2,
+        "net5": 65.7,
+        "net20": 459.7,
+        "x": 65.7,
+        "y": -9.8,
         "quadrant": "輪動",
         "top_buy": [
           {
             "code": "2345",
             "name": "智邦",
-            "amount": 32.2
+            "amount": 38.7
           },
           {
             "code": "5388",
             "name": "中磊",
-            "amount": 15.6
+            "amount": 16.7
           },
           {
             "code": "3596",
             "name": "智易",
-            "amount": 10.1
+            "amount": 11.1
           }
         ],
         "top_sell": [
@@ -417,17 +417,17 @@
       },
       {
         "name": "航運",
-        "today": 15.5,
-        "net5": 44.2,
-        "net20": 55.2,
-        "x": 44.2,
-        "y": 6.1,
+        "today": 16.2,
+        "net5": 44.7,
+        "net20": 55.7,
+        "x": 44.7,
+        "y": 6.2,
         "quadrant": "漲潮",
         "top_buy": [
           {
             "code": "2603",
             "name": "長榮",
-            "amount": 21.6
+            "amount": 21.7
           },
           {
             "code": "2609",
@@ -435,9 +435,9 @@
             "amount": 12.0
           },
           {
-            "code": "2615",
-            "name": "萬海",
-            "amount": 4.6
+            "code": "2634",
+            "name": "漢翔",
+            "amount": 4.9
           }
         ],
         "top_sell": [
@@ -460,11 +460,11 @@
       },
       {
         "name": "原物料",
-        "today": -47.2,
-        "net5": -38.8,
-        "net20": -191.6,
-        "x": -38.8,
-        "y": 1.8,
+        "today": -44.7,
+        "net5": -36.7,
+        "net20": -185.6,
+        "x": -36.7,
+        "y": 1.9,
         "quadrant": "觀望",
         "top_buy": [
           {
@@ -487,12 +487,12 @@
           {
             "code": "1303",
             "name": "南亞",
-            "amount": -32.8
+            "amount": -30.9
           },
           {
             "code": "2105",
             "name": "正新",
-            "amount": -4.7
+            "amount": -4.8
           },
           {
             "code": "1102",
@@ -502,71 +502,28 @@
         ]
       },
       {
-        "name": "電子零組件",
-        "today": -42.4,
-        "net5": 15.8,
-        "net20": -107.0,
-        "x": 15.8,
-        "y": 8.5,
-        "quadrant": "漲潮",
-        "top_buy": [
-          {
-            "code": "3037",
-            "name": "欣興",
-            "amount": 15.6
-          },
-          {
-            "code": "2327",
-            "name": "國巨*",
-            "amount": 15.0
-          },
-          {
-            "code": "2383",
-            "name": "台光電",
-            "amount": 13.7
-          }
-        ],
-        "top_sell": [
-          {
-            "code": "2059",
-            "name": "川湖",
-            "amount": -17.5
-          },
-          {
-            "code": "6213",
-            "name": "聯茂",
-            "amount": -15.1
-          },
-          {
-            "code": "6805",
-            "name": "富世達",
-            "amount": -12.7
-          }
-        ]
-      },
-      {
         "name": "生技醫療",
-        "today": 8.1,
-        "net5": 13.5,
-        "net20": 119.8,
-        "x": 13.5,
+        "today": 8.4,
+        "net5": 14.2,
+        "net20": 122.8,
+        "x": 14.2,
         "y": -3.3,
         "quadrant": "輪動",
         "top_buy": [
           {
             "code": "6446",
             "name": "藥華藥",
-            "amount": 12.7
+            "amount": 12.9
           },
           {
             "code": "1795",
             "name": "美時",
-            "amount": 3.1
+            "amount": 3.4
           },
           {
             "code": "6472",
             "name": "保瑞",
-            "amount": 2.8
+            "amount": 2.9
           }
         ],
         "top_sell": [
@@ -588,40 +545,83 @@
         ]
       },
       {
+        "name": "電子零組件",
+        "today": -43.6,
+        "net5": 13.7,
+        "net20": -109.2,
+        "x": 13.7,
+        "y": 8.2,
+        "quadrant": "漲潮",
+        "top_buy": [
+          {
+            "code": "3037",
+            "name": "欣興",
+            "amount": 15.5
+          },
+          {
+            "code": "2327",
+            "name": "國巨*",
+            "amount": 14.3
+          },
+          {
+            "code": "2383",
+            "name": "台光電",
+            "amount": 13.5
+          }
+        ],
+        "top_sell": [
+          {
+            "code": "2059",
+            "name": "川湖",
+            "amount": -17.4
+          },
+          {
+            "code": "6213",
+            "name": "聯茂",
+            "amount": -14.7
+          },
+          {
+            "code": "6805",
+            "name": "富世達",
+            "amount": -12.7
+          }
+        ]
+      },
+      {
         "name": "機電",
-        "today": -0.7,
-        "net5": -12.1,
-        "net20": 62.5,
-        "x": -12.1,
-        "y": -5.6,
+        "today": -1.2,
+        "net5": -13.0,
+        "net20": 63.1,
+        "x": -13.0,
+        "y": -5.8,
         "quadrant": "退潮",
         "top_buy": [
           {
             "code": "4540",
             "name": "全球傳動",
-            "amount": 6.8
+            "amount": 7.5
           },
           {
             "code": "1519",
             "name": "華城",
-            "amount": 5.7
+            "amount": 5.6
           },
           {
             "code": "7750",
             "name": "新代",
-            "amount": 3.0
+            "amount": 3.2
           }
         ],
         "top_sell": [
           {
             "code": "2049",
             "name": "上銀",
-            "amount": -12.4
+            "amount": -12.7
           },
           {
             "code": "4576",
             "name": "大銀微系統",
-            "amount": -9.6
+            "amount": -10.0
           },
           {
             "code": "8996",
@@ -632,34 +632,34 @@
       },
       {
         "name": "光電",
-        "today": -7.6,
-        "net5": 8.8,
-        "net20": 27.0,
-        "x": 8.8,
+        "today": -7.4,
+        "net5": 9.0,
+        "net20": 28.0,
+        "x": 9.0,
         "y": 0.4,
         "quadrant": "漲潮",
         "top_buy": [
           {
             "code": "2466",
             "name": "冠西電",
-            "amount": 3.9
+            "amount": 4.0
           },
           {
             "code": "3481",
             "name": "群創",
-            "amount": 3.7
+            "amount": 3.6
           },
           {
             "code": "6443",
             "name": "元晶",
-            "amount": 2.7
+            "amount": 2.8
           }
         ],
         "top_sell": [
           {
             "code": "3406",
             "name": "玉晶光",
-            "amount": -6.6
+            "amount": -6.4
           },
           {
             "code": "2374",
@@ -675,17 +675,17 @@
       },
       {
         "name": "消費民生",
-        "today": 2.4,
-        "net5": 6.4,
-        "net20": 42.9,
-        "x": 6.4,
+        "today": 2.6,
+        "net5": 6.5,
+        "net20": 43.4,
+        "x": 6.5,
         "y": -0.9,
         "quadrant": "輪動",
         "top_buy": [
           {
             "code": "2912",
             "name": "統一超",
-            "amount": 4.7
+            "amount": 4.8
           },
           {
             "code": "1229",
@@ -718,9 +718,9 @@
       },
       {
         "name": "建材營造",
-        "today": -3.1,
+        "today": -3.0,
         "net5": 5.5,
-        "net20": 72.5,
+        "net20": 72.1,
         "x": 5.5,
         "y": -2.5,
         "quadrant": "輪動",
@@ -728,7 +728,7 @@
           {
             "code": "2548",
             "name": "華固",
-            "amount": 6.5
+            "amount": 6.4
           },
           {
             "code": "2535",
@@ -745,7 +745,7 @@
           {
             "code": "2542",
             "name": "興富發",
-            "amount": -3.7
+            "amount": -3.6
           },
           {
             "code": "2540",
@@ -763,7 +763,7 @@
         "name": "其他",
         "today": -2.1,
         "net5": -2.5,
-        "net20": -0.2,
+        "net20": 0.0,
         "x": -2.5,
         "y": -0.5,
         "quadrant": "退潮",
@@ -788,12 +788,12 @@
           {
             "code": "5871",
             "name": "中租-KY",
-            "amount": -5.0
+            "amount": -4.9
           },
           {
             "code": "8033",
             "name": "雷虎",
-            "amount": -1.8
+            "amount": -1.9
           },
           {
             "code": "9917",
@@ -804,10 +804,10 @@
       },
       {
         "name": "能源環保",
-        "today": -6.9,
-        "net5": -2.3,
-        "net20": 9.7,
-        "x": -2.3,
+        "today": -6.6,
+        "net5": -2.0,
+        "net20": 10.1,
+        "x": -2.0,
         "y": -0.9,
         "quadrant": "退潮",
         "top_buy": [
@@ -831,7 +831,7 @@
           {
             "code": "6505",
             "name": "台塑化",
-            "amount": -4.5
+            "amount": -4.3
           },
           {
             "code": "8422",
@@ -841,15 +841,15 @@
           {
             "code": "7610",
             "name": "聯友金屬-創",
-            "amount": -1.2
+            "amount": -1.1
           }
         ]
       },
       {
         "name": "汽車",
-        "today": 3.0,
+        "today": 3.3,
         "net5": 1.2,
-        "net20": 14.4,
+        "net20": 14.5,
         "x": 1.2,
         "y": -0.5,
         "quadrant": "輪動",
@@ -862,7 +862,7 @@
           {
             "code": "1319",
             "name": "東陽",
-            "amount": 0.9
+            "amount": 1.0
           },
           {
             "code": "6605",
@@ -891,7 +891,7 @@
     ]
   },
   "market_valuation": {
-    "updated_date": "12/30",
+    "updated_date": "12/31",
     "pe_basis_version": "top100_v4_capweighted",
     "market_scope": "臺灣證券交易所 (TWSE) 上市市值前 100 名每日滾動計算",
     "top100_meta": {
@@ -951,78 +951,71 @@
       ]
     },
     "top100_earnings_ntd": {
-      "1101": 2633004356.41,
-      "1216": 23981722605.65,
-      "1301": 16808092732.44,
-      "1303": 84805290095.65,
-      "1326": 17466335147.18,
-      "1590": 11153846042.31,
-      "2207": 22797865434.01,
-      "2303": 85301541773.28,
-      "2308": 86502000599.27,
-      "2317": 232682836829.58,
-      "2327": 36232170089.9,
-      "2330": 2547572462298.42,
-      "2345": 40993197569.03,
-      "2357": 61883450066.31,
-      "2379": 14915677844.28,
-      "2382": 100647090062.69,
-      "2383": 33448204809.2,
-      "2408": 175104434469.92,
-      "2412": 42276957952.43,
-      "2454": 99769419978.98,
-      "2603": 79478230672.13,
-      "2609": 28002281897.32,
-      "2615": 51043258580.93,
-      "2880": 32895387035.86,
-      "2881": 141226519063.37,
-      "2882": 125024735861.58,
-      "2883": 45651419913.83,
-      "2884": 40761822048.93,
-      "2885": 65904130174.3,
-      "2886": 39611862457.61,
-      "2887": 74560340303.59,
-      "2890": 44738183136.59,
-      "2891": 81061350391.58,
-      "2892": 31497883709.52,
-      "2912": 11599569400.53,
-      "3008": 22694046146.15,
-      "3017": 35681850224.55,
-      "3034": 19863800906.0,
-      "3037": 31763168708.87,
-      "3231": 51012374581.22,
-      "3443": 6633435456.58,
-      "3661": 7806991222.2,
-      "3711": 78176580728.02,
-      "4938": 15307863905.61,
-      "5871": 19000958801.4,
-      "5880": 24747256391.89,
-      "6505": 72583455560.46,
-      "6669": 66214622025.39,
-      "9910": 4118303972.6
+      "1101": 2632950746.77,
+      "1216": 23977191079.5,
+      "1301": 16806012191.88,
+      "1303": 84772916278.18,
+      "1326": 17470565167.93,
+      "1590": 11153221328.64,
+      "2207": 22796021375.45,
+      "2303": 85278860998.37,
+      "2308": 86507192707.14,
+      "2317": 232695514622.72,
+      "2327": 36229490342.17,
+      "2330": 2548198568807.13,
+      "2345": 40985432679.2,
+      "2357": 61909571725.29,
+      "2379": 14914276612.94,
+      "2382": 100649297923.25,
+      "2383": 33449921168.42,
+      "2408": 175080280468.34,
+      "2412": 42275903251.17,
+      "2454": 99774192356.72,
+      "2603": 79502256357.18,
+      "2609": 27999352650.77,
+      "2615": 51042424111.25,
+      "2880": 32890427491.59,
+      "2881": 141185345151.11,
+      "2882": 124979551993.07,
+      "2883": 45675648060.75,
+      "2884": 40772913739.4,
+      "2885": 65910949075.81,
+      "2886": 39607690152.74,
+      "2887": 74590760679.07,
+      "2890": 44729777607.17,
+      "2891": 81084449072.41,
+      "2892": 31500661545.64,
+      "2912": 11601175567.92,
+      "3008": 22836482147.81,
+      "3017": 35678099267.92,
+      "3034": 19868522820.62,
+      "3037": 31762974004.07,
+      "3231": 51056897984.67,
+      "3443": 6633385040.78,
+      "3661": 7806204551.38,
+      "3711": 78193440271.84,
+      "4938": 15307183830.02,
+      "5871": 19019764124.18,
+      "5880": 24755229090.47,
+      "6505": 72565667666.05,
+      "6669": 66195142641.32,
+      "9910": 4116975575.35
     },
-    "top100_earnings_month": "2026-12",
+    "top100_earnings_month": "2027-01",
     "foreign_holding": {
       "current": 54.44,
-      "diff": -0.01,
-      "min60": 54.4,
-      "max60": 56.31,
-      "trillion_ntd": 54.73
+      "diff": -0.03,
+      "min60": 54.41,
+      "max60": 56.17,
+      "trillion_ntd": 54.27
     },
     "pe": {
-      "current": 19.74,
-      "diff": 0.21,
+      "current": 19.57,
+      "diff": -0.17,
       "min60": 16.78,
       "max60": 23.1
     },
     "history": [
-      {
-        "date": "2026-10-02",
-        "md": "10/02",
-        "foreign_pct": 56.31,
-        "foreign_trillion": 54.45,
-        "pe": 22.47
-      },
       {
         "date": "2026-10-05",
         "md": "10/05",
@@ -1397,76 +1390,83 @@
       {
         "date": "2026-12-22",
         "md": "12/22",
-        "foreign_pct": 54.4,
-        "foreign_trillion": 54.68,
+        "foreign_pct": 54.42,
+        "foreign_trillion": 54.24,
         "pe": 19.51
       },
       {
         "date": "2026-12-23",
         "md": "12/23",
-        "foreign_pct": 54.41,
-        "foreign_trillion": 54.7,
+        "foreign_pct": 54.44,
+        "foreign_trillion": 54.26,
         "pe": 18.81
       },
       {
         "date": "2026-12-24",
         "md": "12/24",
-        "foreign_pct": 54.43,
-        "foreign_trillion": 54.72,
+        "foreign_pct": 54.46,
+        "foreign_trillion": 54.28,
         "pe": 19.2
       },
       {
         "date": "2026-12-28",
         "md": "12/28",
-        "foreign_pct": 54.44,
-        "foreign_trillion": 54.73,
+        "foreign_pct": 54.46,
+        "foreign_trillion": 54.29,
         "pe": 19.11
       },
       {
         "date": "2026-12-29",
         "md": "12/29",
-        "foreign_pct": 54.45,
-        "foreign_trillion": 54.74,
+        "foreign_pct": 54.48,
+        "foreign_trillion": 54.3,
         "pe": 19.53
       },
       {
         "date": "2026-12-30",
         "md": "12/30",
-        "foreign_pct": 54.44,
-        "foreign_trillion": 54.73,
+        "foreign_pct": 54.47,
+        "foreign_trillion": 54.29,
         "pe": 19.74
+      },
+      {
+        "date": "2026-12-31",
+        "md": "12/31",
+        "foreign_pct": 54.44,
+        "foreign_trillion": 54.27,
+        "pe": 19.57
       }
     ]
   },
   "ai_brief": {
-    "one_liner": "美股四大指數集體拉回，臺指期夜盤重挫，內資偏向觀望。",
+    "one_liner": "美股四大指數集體拉回震盪，內資與市場聚焦開年重磅展會動態。",
     "points": [
       {
-        "title": "外資調節與融資",
-        "desc": "外資現貨賣超80.8億，融資餘額持續增加，顯示散戶籌碼凌亂，短線面臨籌碼面洗盤壓力。"
+        "title": "美股拉回與籌碼調節",
+        "desc": "美股四大指數全面走跌，費半重挫1.6%。臺股前日外資賣超214.7億元，三大法人合計賣超199.3億元，融資餘額持續攀升。"
       },
       {
-        "title": "元旦休市與展會",
-        "desc": "臺美股市元旦休市一日，市場重心轉向4日登場的CES 2027展會新品發表與科技股動向。"
+        "title": "連假休市與展會預告",
+        "desc": "臺美股市今日因元旦休市一天。市場目光轉向週一（1/4）登場的CES 2027媒體日，科技新品發表將成盤面焦點。"
       },
       {
-        "title": "防禦避險與VIX",
-        "desc": "美股全面收黑且費半重跌1.49%，臺指期夜盤大跌720點，應嚴控部位並留意匯率波動。"
+        "title": "避險觀望與資金防禦",
+        "desc": "面對美股回檔與長假效應，內資心態轉趨審慎，操作宜嚴控持股水位，留意國際匯市波動與VIX指數變化以策安全。"
       }
     ]
   },
   "channel_brief": {
-    "video_id": "kG1AnRl6HEQ",
-    "title": "臺股漲 301 點，你的股票怎麼沒動？臺積電一家就貢獻 280 點，39,000 點站得穩嗎？",
-    "published_md": "12/30",
-    "url": "https://www.youtube.com/watch?v=kG1AnRl6HEQ",
-    "market_group": "臺股大漲 301 點收在 39,075 點，但漲勢集中在尾盤，且高達 280 點由臺積電貢獻，導致多數投資人感嘆「股票沒動」；櫃買指數則呈現量增下跌，反映中小型股表現與大盤不同步。",
-    "news_chips": "外資轉為賣超 164 億元、中止連 4 買，期貨淨空單增加至 10 萬 4,552 口，同時成交量僅剩 4,584 億元，創下今年第二低量。",
-    "watch_points": "需留意 39,000 點站回後的紮實度，關註明天的封關日表現，以及 1 月 4 號開盤後市場所面臨的各項技術面與籌碼面考驗。"
+    "video_id": "jZJq_vZGdVw",
+    "title": "臺股封關跌 240 點，上漲的股票卻比較多？臺積電被賣，錢跑去哪裡｜1/4 開盤先看這兩個訊號",
+    "published_md": "12/31",
+    "url": "https://www.youtube.com/watch?v=jZJq_vZGdVw",
+    "market_group": "臺股封關日加權指數下跌240點，但因臺積電單檔拖累約196點，實際上漲家數（567檔）大於下跌家數（425檔），資金明顯轉向網通、機器人及矽晶圓等中小股與題材族群。",
+    "news_chips": "外資封關日賣超214億元且期貨空單減少，融資單日暴增37.5億元；外資雖大買金融股但背後動機不一，加上成交量放大人氣回溫但需留意籌碼變化。",
+    "watch_points": "1月4日開盤需密切關注月線支撐力道與連假期間國際訊息影響，並留意融資大增後的籌碼安定度與盤勢方向測試。"
   },
   "upcoming_48h": [
     {
-      "time": "明日 全日",
+      "time": "今日 全日",
       "tag": "休市",
       "title": "🇹🇼 台股元旦休市・🇺🇸 美股元旦休市",
       "hot": false
@@ -1500,14 +1500,7 @@
           "md": "12/29",
           "is_today": false,
           "is_past": true,
-          "events": [
-            {
-              "time": "13:30",
-              "type": "ETF",
-              "title": "📊 00929 換股生效（尾盤調整）",
-              "hot": false
-            }
-          ]
+          "events": []
         },
         {
           "date": "週三 12/30",
@@ -1519,14 +1512,14 @@
         {
           "date": "週四 12/31",
           "md": "12/31",
-          "is_today": true,
-          "is_past": false,
+          "is_today": false,
+          "is_past": true,
           "events": []
         },
         {
           "date": "週五 01/01",
           "md": "01/01",
-          "is_today": false,
+          "is_today": true,
           "is_past": false,
           "events": [
             {
@@ -1603,245 +1596,47 @@
   ],
   "etf_rebalance": {
     "cache_version": "v10_00878_5_11_00919_eff_date",
-    "updated_at": "2026/12/31 07:18",
+    "updated_at": "2027/01/01 07:00",
     "m1": {
-      "ym": "2026/12",
-      "title": "2026 年 12 月",
-      "is_current": true,
-      "items": [
-        {
-          "id": "0050",
-          "code": "0050 / 006208",
-          "index_name": "富時臺灣 50 指數",
-          "category": "FTSE",
-          "schedule": "公告 12/04 → 生效 12/18",
-          "announce_date": "2026-12-04",
-          "effective_date": "2026-12-18",
-          "transition_days": null,
-          "transition_start": "",
-          "transition_end": "",
-          "status_code": "effective",
-          "status_label": "✅ 已生效",
-          "confirmed": true,
-          "no_change": false,
-          "added": [
-            "1301 台塑"
-          ],
-          "removed": [
-            "2449 京元電子（轉入 0051）"
-          ],
-          "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
-          "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
-          "official_url": "https://www.taiwanindex.com.tw/news",
-          "official_label": "臺灣指數公司公告",
-          "note": "首週五公告、第三週五盤後生效"
-        },
-        {
-          "id": "0051",
-          "code": "0051",
-          "index_name": "富時臺灣中型 100 指數",
-          "category": "FTSE",
-          "schedule": "公告 12/04 → 生效 12/18",
-          "announce_date": "2026-12-04",
-          "effective_date": "2026-12-18",
-          "transition_days": null,
-          "transition_start": "",
-          "transition_end": "",
-          "status_code": "effective",
-          "status_label": "✅ 已生效",
-          "confirmed": true,
-          "no_change": false,
-          "added": [
-            "2466 冠西電",
-            "3406 玉晶光",
-            "2449 京元電子（自 0050 轉入）",
-            "2855 統一證"
-          ],
-          "removed": [
-            "2467 志聖",
-            "1301 台塑",
-            "7610 聯友金屬-創",
-            "6949 沛爾*-創"
-          ],
-          "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
-          "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
-          "official_url": "https://www.taiwanindex.com.tw/news",
-          "official_label": "臺灣指數公司公告",
-          "note": "搭配 0050 觀察中大型股升降"
-        },
-        {
-          "id": "0052",
-          "code": "0052",
-          "index_name": "富時臺灣資訊科技指數",
-          "category": "FTSE",
-          "schedule": "公告 12/04 → 生效 12/18",
-          "announce_date": "2026-12-04",
-          "effective_date": "2026-12-18",
-          "transition_days": null,
-          "transition_start": "",
-          "transition_end": "",
-          "status_code": "effective",
-          "status_label": "✅ 已生效",
-          "confirmed": true,
-          "no_change": false,
-          "added": [
-            "2466 冠西電",
-            "3406 玉晶光"
-          ],
-          "removed": [
-            "2467 志聖"
-          ],
-          "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
-          "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
-          "official_url": "https://www.taiwanindex.com.tw/news",
-          "official_label": "臺灣指數公司公告",
-          "note": "高度集中半導體與 AI 權值股"
-        },
-        {
-          "id": "0056",
-          "code": "0056",
-          "index_name": "富時臺灣高股息指數",
-          "category": "FTSE",
-          "schedule": "公告 12/04 → 生效 12/18 → 過渡期 12/21~12/28",
-          "announce_date": "2026-12-04",
-          "effective_date": "2026-12-18",
-          "transition_days": 5,
-          "transition_start": "2026-12-21",
-          "transition_end": "2026-12-28",
-          "status_code": "effective",
-          "status_label": "✅ 已生效",
-          "confirmed": true,
-          "no_change": false,
-          "added": [
-            "5269 祥碩",
-            "6505 台塑化",
-            "6213 聯茂",
-            "3706 神達",
-            "6669 緯穎"
-          ],
-          "removed": [
-            "3711 日月光投控",
-            "2105 正新",
-            "2880 華南金",
-            "2454 聯發科",
-            "2886 兆豐金"
-          ],
-          "source_title": "[臺灣指數公司] 臺灣證券交易所與富時國際有限公司合編之臺灣指數系列及臺灣高股息指數成分股定期審核結果",
-          "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1361/tw",
-          "official_url": "https://www.taiwanindex.com.tw/news",
-          "official_label": "臺灣指數公司公告",
-          "note": "生效日後 5 日過渡期引發投信連續調整"
-        },
-        {
-          "id": "00919",
-          "code": "00919",
-          "index_name": "臺灣精選高息指數",
-          "category": "HIGH_DIV",
-          "schedule": "公告 12/16 → 生效 12/17 → 過渡期 8 交易日",
-          "announce_date": "2026-12-16",
-          "effective_date": "2026-12-17",
-          "transition_days": 8,
-          "transition_start": "",
-          "transition_end": "",
-          "status_code": "effective",
-          "status_label": "✅ 已生效",
-          "confirmed": true,
-          "no_change": false,
-          "added": [
-            "2376 技嘉",
-            "2451 創見",
-            "2548 華固",
-            "2851 中再保",
-            "3036 文曄",
-            "3260 威剛",
-            "3702 大聯大",
-            "8926 台汽電"
-          ],
-          "removed": [
-            "2211 長榮鋼",
-            "2379 瑞昱",
-            "2618 長榮航",
-            "2891 中信金",
-            "3293 鈊象",
-            "4763 材料*-KY",
-            "4915 致伸",
-            "6890 來億-KY"
-          ],
-          "source_title": "[臺灣指數公司] 「臺灣指數公司特選臺灣上市上櫃精選高息指數」成分股審核結果",
-          "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1369/tw",
-          "official_url": "https://www.capitalfund.com.tw/etf/product/detail/399/portfolio",
-          "official_label": "群益投信官網",
-          "note": "對中小型高息股拉抬／調節明顯"
-        },
-        {
-          "id": "00929",
-          "code": "00929",
-          "index_name": "特選臺灣科技優息指數",
-          "category": "HIGH_DIV",
-          "schedule": "公告 12/28 → 生效 12/29 → 過渡期 8 交易日",
-          "announce_date": "2026-12-28",
-          "effective_date": "2026-12-29",
-          "transition_days": 8,
-          "transition_start": "",
-          "transition_end": "",
-          "status_code": "transition",
-          "status_label": "🔥 過渡期調整中",
-          "confirmed": true,
-          "no_change": false,
-          "added": [
-            "2330 台積電",
-            "2353 宏碁",
-            "2385 群光",
-            "2393 億光",
-            "2451 創見",
-            "3005 神基",
-            "3010 華立",
-            "3036 文曄",
-            "3596 智易",
-            "3680 家登",
-            "4938 和碩",
-            "6176 瑞儀",
-            "6488 環球晶",
-            "6561 是方",
-            "8299 群聯",
-            "8454 富邦媒"
-          ],
-          "removed": [
-            "2303 聯電",
-            "2317 鴻海",
-            "2377 微星",
-            "2379 瑞昱",
-            "2382 廣達",
-            "2412 中華電",
-            "3023 信邦",
-            "3044 健鼎",
-            "3231 緯創",
-            "3260 威剛",
-            "3264 欣銓",
-            "4904 遠傳",
-            "4915 致伸",
-            "5434 崇越",
-            "6257 矽格",
-            "6278 台表科"
-          ],
-          "source_title": "[臺灣指數公司] 「臺灣指數公司特選臺灣上市上櫃科技優息指數」成分股審核結果",
-          "source_url": "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1385/tw",
-          "official_url": "https://www.fhtrust.com.tw/ETF/etf_detail/ETF21",
-          "official_label": "復華投信官網",
-          "note": "一年集中換股一次，衝擊電子股"
-        }
-      ],
-      "next_hint": null
-    },
-    "m2": {
       "ym": "2027/01",
       "title": "2027 年 1 月",
-      "is_current": false,
+      "is_current": true,
       "items": [],
       "next_hint": {
         "ym_label": "2027 年 2 月",
         "targets_str": "MSCI 台灣指數"
       }
+    },
+    "m2": {
+      "ym": "2027/02",
+      "title": "2027 年 2 月",
+      "is_current": false,
+      "items": [
+        {
+          "id": "MSCI",
+          "code": "MSCI 台灣指數",
+          "index_name": "MSCI 台灣指數（標準型／小型型）",
+          "category": "MSCI",
+          "schedule": "預計月中公告 → 生效 02/26 13:30",
+          "announce_date": "",
+          "effective_date": "",
+          "transition_days": null,
+          "transition_start": "",
+          "transition_end": "",
+          "status_code": "pending",
+          "status_label": "⏳ 待官方公告",
+          "confirmed": false,
+          "no_change": false,
+          "added": [],
+          "removed": [],
+          "source_title": "",
+          "source_url": "",
+          "official_url": "https://www.msci.com/index-review",
+          "official_label": "MSCI 官方公告",
+          "note": "生效日最後一盤（13:25）爆量"
+        }
+      ],
+      "next_hint": null
     },
     "confirmed_cache": {
       "2026-12_0050": {
@@ -2026,11 +1821,11 @@
     }
   },
   "dashboard": {
-    "label": "12/31 17:40 盤後版・台股資料 12/31 收盤",
-    "mode": "盤後",
-    "score": -1,
-    "verdict": "中性（偏空）",
-    "verdict_color": "yellow",
+    "label": "1/01 07:00 盤前版・台股資料 12/31 收盤",
+    "mode": "盤前",
+    "score": -5,
+    "verdict": "偏空",
+    "verdict_color": "green",
     "lights": [
       {
         "key": "trend",
@@ -2043,25 +1838,25 @@
       {
         "key": "intl",
         "name": "國際",
-        "color": "yellow",
-        "score": 0,
-        "note": "等今晚美股",
+        "color": "green",
+        "score": -3,
+        "note": "美股收黑",
         "aux": false
       },
       {
         "key": "chips",
         "name": "籌碼",
-        "color": "green",
-        "score": -1,
-        "note": "賣超空單增",
+        "color": "yellow",
+        "score": 0,
+        "note": "方向不一致",
         "aux": false
       },
       {
         "key": "fx",
         "name": "匯率",
-        "color": "red",
-        "score": 1,
-        "note": "台幣5日升值",
+        "color": "green",
+        "score": -1,
+        "note": "台幣貶美元強",
         "aux": false
       },
       {
@@ -2095,24 +1890,24 @@
       {
         "title": "🌍 國際",
         "lines": [
-          "今晚美股尚未開盤，台指期夜盤 15:00 開盤"
+          "道瓊 -0.88%、那指 -0.96%、費半 -1.60%"
         ],
-        "note": "國際燈先中性，隔夜結果在明早 07:00 盤前版呈現。"
+        "note": "費半權重最高：費半漲且道瓊、那指至少一漲為紅燈；費半跌逾 1% 或三者全跌為綠燈。"
       },
       {
         "title": "🏛️ 法人籌碼",
         "lines": [
-          "三大法人 -214.1 億（近5日平均 +100.8 億）",
-          "外資台指期淨空單 104,552 口（近5日平均 100,653 口）",
-          "法人近5日累計 +504.2 億"
+          "三大法人 -199.3 億（近5日平均 +68.8 億）",
+          "外資台指期淨空單 102,910 口（近5日平均 101,514 口）",
+          "法人近5日累計 +344.2 億"
         ],
         "note": "法人買超＋空單減少為紅燈；賣超＋空單增加為綠燈；方向不一致為黃燈。"
       },
       {
         "title": "💱 匯率與美元指數",
         "lines": [
-          "台幣 33.050（5日累計升 0.046）",
-          "美元指數 106.98（近5日 +0.58%）"
+          "台幣 33.088（5日累計貶 0.045）",
+          "美元指數 107.45（近5日 +1.01%）"
         ],
         "note": "台幣升值伴隨外資匯入買股；台幣連續貶值＋美元指數轉強，匯率燈轉綠。"
       },
@@ -2120,9 +1915,9 @@
         "title": "💰 量能與融資",
         "lines": [
           "成交量 5,501 億（含鉅額，近5日平均 5,411 億、近20日平均 6,846 億）",
-          "融資上市 4,203 億（+17.5 億，12/30 定版）"
+          "融資上市 4,219 億（+16.1 億，12/31 定版）"
         ],
-        "note": "漲量增紅燈、跌量增綠燈、量縮黃燈。融資今晚 21:30 更新，明早盤前版換新定版。"
+        "note": "漲量增紅燈、跌量增綠燈、量縮黃燈。"
       },
       {
         "title": "📐 5MA 乖離（極短線輔助，不給分）",
@@ -2245,8 +2040,22 @@
           "volume": -1,
           "bias": 0
         }
+      },
+      {
+        "date": "2027-01-01",
+        "mode": "盤前",
+        "score": -5,
+        "close": 38835.27,
+        "scores": {
+          "trend": 0,
+          "intl": -3,
+          "chips": 0,
+          "fx": -1,
+          "volume": -1,
+          "bias": 0
+        }
       }
     ],
-    "updated_at": "2026/12/31 17:35"
+    "updated_at": "2027/01/01 07:00"
   }
 }
