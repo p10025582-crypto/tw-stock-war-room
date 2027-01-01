@@ -612,6 +612,37 @@ def _parse_taifex_csv_night(query_date, md_label):
                             }
     return None
 
+def _parse_histock_night(expected_dt):
+    # 備援：期交所三來源全失敗時抓 HiStock 台指期頁，更新日期須為夜盤結束當日清晨才採用
+    res = requests.get("https://histock.tw/index-tw/FITX", headers=HEADERS, timeout=15)
+    if res.status_code != 200:
+        return None
+    text = re.sub(r"<[^>]+>", " ", res.text)
+    text = re.sub(r"\s+", " ", text)
+    m = re.search(r"本地時間\s*\d{1,2}:\d{2}\s*([\d,]+\.\d)\s*([▲▼])\s*([\d,]+\.\d)\s*[▲▼]\s*([\d.]+)%", text)
+    u = re.search(r"更新\s*(\d{2})/(\d{2})\s*(\d{1,2}):(\d{2})", text)
+    if not m or not u:
+        return None
+    upd_md = f"{u.group(1)}/{u.group(2)}"
+    ok_mds = {(expected_dt + datetime.timedelta(days=d)).strftime("%m/%d") for d in (0, 1)}
+    if upd_md not in ok_mds or int(u.group(3)) >= 8:
+        return None
+    close_p = clean_num(m.group(1))
+    diff_val = clean_num(m.group(3)) * (1 if m.group(2) == "▲" else -1)
+    pct = clean_num(m.group(4)) * (1 if m.group(2) == "▲" else -1)
+    if not (15000 < close_p < 50000 and abs(diff_val) < 3000 and abs(pct) <= 15.0):
+        return None
+    md_label = expected_dt.strftime("%m/%d")
+    return {
+        "symbol": f"TXN · {md_label}夜盤",
+        "name": "台指期夜盤",
+        "trade_date": md_label,
+        "is_stale": False,
+        "price": round(close_p, 0),
+        "change_pct": round(pct, 2),
+        "diff_pts": round(diff_val, 0)
+    }
+
 def get_tx_night_session():
     expected_dt = _get_expected_night_trade_date()
     expected_md = expected_dt.strftime("%m/%d")
@@ -627,6 +658,9 @@ def get_tx_night_session():
             if not data:
                 data = _parse_taifex_csv_night(query_date, expected_md)
                 source_used = "CSV"
+            if not data:
+                data = _parse_histock_night(expected_dt)
+                source_used = "HiStock"
             if data and 15000 < data.get("price", 0) < 50000:
                 print(f"[Night Debug] source={source_used}, date={query_date}, price={data['price']}, diff={data['diff_pts']}, pct={data['change_pct']}")
                 return data
