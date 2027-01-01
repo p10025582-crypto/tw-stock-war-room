@@ -121,7 +121,18 @@ CENTRAL_BANK_EVENTS = {
     ],
     "2027-04-28": [{"time": "11:00", "type": "MACRO", "title": "🇯🇵 日本央行 (BOJ) 利率決策 & 經濟展望報告", "hot": True}],
     "2027-04-29": [{"time": "02:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議（02:30 記者會）", "hot": True}],
-    "2027-06-17": [{"time": "02:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議 & 點陣圖（02:30 記者會）", "hot": True}]
+    "2027-06-10": [{"time": "02:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議 & 點陣圖（02:30 記者會）", "hot": True}],
+    "2027-06-11": [{"time": "11:00", "type": "MACRO", "title": "🇯🇵 日本央行 (BOJ) 利率決策會議結果", "hot": True}],
+    "2027-06-17": [{"time": "16:30", "type": "MACRO", "title": "🇹🇼 台灣央行第二季理監事會利率決議 & 記者會", "hot": True}],
+    "2027-07-22": [{"time": "11:00", "type": "MACRO", "title": "🇯🇵 日本央行 (BOJ) 利率決策 & 經濟展望報告", "hot": True}],
+    "2027-07-29": [{"time": "02:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議（02:30 記者會）", "hot": True}],
+    "2027-09-16": [{"time": "02:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議 & 點陣圖（02:30 記者會）", "hot": True}],
+    "2027-09-22": [{"time": "11:00", "type": "MACRO", "title": "🇯🇵 日本央行 (BOJ) 利率決策會議結果", "hot": True}],
+    "2027-09-23": [{"time": "16:30", "type": "MACRO", "title": "🇹🇼 台灣央行第三季理監事會利率決議 & 記者會", "hot": True}],
+    "2027-10-29": [{"time": "11:00", "type": "MACRO", "title": "🇯🇵 日本央行 (BOJ) 利率決策 & 經濟展望報告", "hot": True}],
+    "2027-11-18": [{"time": "03:00", "type": "MACRO", "title": "🔥 美國聯準會 FOMC 利率決議 & 點陣圖（03:30 記者會）", "hot": True}],
+    "2027-12-16": [{"time": "16:30", "type": "MACRO", "title": "🇹🇼 台灣央行第四季理監事會利率決議 & 記者會", "hot": True}],
+    "2027-12-17": [{"time": "11:00", "type": "MACRO", "title": "🇯🇵 日本央行 (BOJ) 利率決策會議結果", "hot": True}]
 }
 
 
@@ -141,17 +152,21 @@ MARKET_HOLIDAY_EVENTS = {
     "2027-02-02": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股春節休市開始（僅交割，2/11 開紅盤）", "hot": False}],
     "2027-02-15": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股總統日休市", "hot": False}],
     "2027-03-01": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股和平紀念日補假休市", "hot": False}],
-    "2027-04-02": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股耶穌受難日休市", "hot": False}],
+    "2027-03-26": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股耶穌受難日休市", "hot": False}],
     "2027-04-05": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股清明節休市", "hot": False}],
     "2027-04-06": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股兒童節補假休市", "hot": False}],
     "2027-04-30": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股勞動節補假休市", "hot": False}],
     "2027-05-31": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股陣亡將士紀念日休市", "hot": False}],
+    "2027-06-09": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股端午節休市", "hot": False}],
     "2027-06-18": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股六月節補假休市", "hot": False}],
     "2027-07-05": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股獨立日補假休市", "hot": False}],
     "2027-09-06": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股勞動節休市", "hot": False}],
     "2027-09-15": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股中秋節休市", "hot": False}],
     "2027-09-28": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股教師節休市", "hot": False}],
+    "2027-10-11": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股國慶日補假休市", "hot": False}],
+    "2027-10-25": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股光復節休市", "hot": False}],
     "2027-11-25": [{"time": "全日", "type": "HOLIDAY", "title": "🇺🇸 美股感恩節休市", "hot": False}],
+    "2027-11-26": [{"time": "02:00", "type": "HOLIDAY", "title": "🇺🇸 美股感恩節翌日提前休市（美東 13:00 收盤）", "hot": False}],
     "2027-12-24": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股行憲紀念日補假休市・🇺🇸 美股聖誕節補假休市", "hot": False}],
     "2027-12-31": [{"time": "全日", "type": "HOLIDAY", "title": "🇹🇼 台股元旦補假休市", "hot": False}],
 }
@@ -212,9 +227,7 @@ US_INFLATION_EVENTS = {
 }
 
 # 追蹤 ETF 已知換股日程（官方公告前先行標示，公告後以 etf_rebalance 實際日期為準）
-ETF_KNOWN_SCHEDULE = {
-    "00929": {"announce_date": "2026-12-28", "effective_date": "2026-12-29"},
-}
+ETF_KNOWN_SCHEDULE = {}
 
 TRACKED_EARNINGS_COMPANIES = [
     {"symbol": "NVDA", "name": "NVIDIA 輝達", "market": "US", "hot": True},
